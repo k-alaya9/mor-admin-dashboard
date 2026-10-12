@@ -11,13 +11,19 @@ import { useEffect, useState } from "react";
 import { dataProvider } from "@providers/data-provider";
 import { authProvider } from "@providers/auth-provider";
 import { ColorModeContextProvider } from "@contexts/color-mode";
+import { ConfigProvider } from "antd";
+import arEG from "antd/locale/ar_EG";
+import enUS from "antd/locale/en_US";
+import { useLocale } from "@contexts/locale";
 import { DevtoolsProvider } from "@providers/devtools";
 import {
   DashboardOutlined,
   UserOutlined,SafetyCertificateOutlined,
   LockOutlined ,
   FileSearchOutlined ,
-  SettingOutlined 
+  SettingOutlined ,
+  ClockCircleOutlined,
+  TrophyOutlined
 } from "@ant-design/icons";
 import { usePathname } from "next/navigation";
 import { Header } from "@components/header";
@@ -28,7 +34,8 @@ type Props = {
 };
 export default function RefineClient({ children, defaultMode }: Props) {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
-
+const { locale } = useLocale();
+const isArabic = locale === "ar";
 useEffect(() => {
   try {
     const storedUser = localStorage.getItem("trix_user");
@@ -84,11 +91,19 @@ const pathname = usePathname();
         ]
       : []),
       {
-  name: "change-password",
-  list: "/change-password",
+  name: "tournaments",
+  list: "/tournaments",
   meta: {
-    label: "Change Password",
-    icon: <LockOutlined />,
+    label: "Tournaments",
+    icon: <TrophyOutlined />,
+  },
+},
+{
+  name: "tournament-slots",
+  list: "/tournament-slots",
+  meta: {
+    label: "Tournament Slots",
+    icon: <ClockCircleOutlined />,
   },
 },
 {
@@ -97,6 +112,14 @@ const pathname = usePathname();
   meta: {
     label: "Audit Logs",
     icon: <FileSearchOutlined />,
+  },
+},
+      {
+  name: "change-password",
+  list: "/change-password",
+  meta: {
+    label: "Change Password",
+    icon: <LockOutlined />,
   },
 },
 {

@@ -1433,7 +1433,12 @@
                 "MATCH_VIEW",
                 "MATCH_CANCEL",
                 "ROOM_CLOSE",
-                "RATING_ADJUST"
+                "RATING_ADJUST",
+                "TOURNAMENT_SLOT_CREATE",
+                "TOURNAMENT_SLOT_UPDATE",
+                "TOURNAMENT_SLOT_DELETE",
+                "TOURNAMENT_CANCEL",
+                "TOURNAMENT_FORCE_ADVANCE"
               ]
             }
           },
@@ -1447,7 +1452,9 @@
                 "User",
                 "AppSetting",
                 "Match",
-                "Room"
+                "Room",
+                "TournamentSlot",
+                "Tournament"
               ]
             }
           },
@@ -2844,6 +2851,553 @@
         ]
       }
     },
+    "/api/v1/tournaments/today": {
+      "get": {
+        "description": "Each one with its status, how many players are registered, and whether the caller is.",
+        "operationId": "TournamentsController_today",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Today's tournaments (Damascus date), earliest first",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/v1/tournaments/{id}": {
+      "get": {
+        "description": "The bracket is empty until the draw. Each node has its players, the winner and how he was found, and the live total while the match is being played. `tournament:update` says when to read it again.",
+        "operationId": "TournamentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One tournament with its whole bracket",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/v1/tournaments/{id}/my-next-match": {
+      "get": {
+        "description": "The earliest match of the caller that is not decided: waiting for its opponent, about to start, or being played (join `matchId` with `match:join`). `eliminated` says there is none left.",
+        "operationId": "TournamentsController_myNextMatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyNextMatchDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The caller's next match in this tournament",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/v1/tournaments/{id}/register": {
+      "post": {
+        "description": "While registration is open. Needs an active subscription (`SUBSCRIPTION_REQUIRED`). Refused when the player is registered in another tournament whose expected time overlaps this one (`TOURNAMENT_TIME_OVERLAP`, `details.tournamentId`).",
+        "operationId": "TournamentsController_register",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register for a tournament",
+        "tags": [
+          "tournaments"
+        ]
+      },
+      "delete": {
+        "description": "While registration is open. There is no penalty for leaving before it closes.",
+        "operationId": "TournamentsController_unregister",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave a tournament",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/v1/admin/tournament-slots": {
+      "get": {
+        "description": "Show them ordered by `sortOrder` and `startsAt`; there are only a handful.",
+        "operationId": "AdminTournamentSlotsController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The daily tournament slots, oldest first",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Times are Damascus time, `HH:mm`. From the next day on, a tournament is made from the slot every day while it is enabled.",
+        "operationId": "AdminTournamentSlotsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSlotDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a daily slot",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/tournament-slots/{id}": {
+      "patch": {
+        "description": "Applies from the next tournament made from the slot. A tournament that exists already keeps the names and times it was made with.",
+        "operationId": "AdminTournamentSlotsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSlotDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a slot",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "description": "A slot that tournaments were made from cannot be deleted (`TOURNAMENT_SLOT_IN_USE`): disable it instead.",
+        "operationId": "AdminTournamentSlotsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a slot nobody has used",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/tournaments": {
+      "get": {
+        "description": "Filter by `status` or by the Damascus `date`. Cancelled and finished ones are included.",
+        "operationId": "AdminTournamentsController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHEDULED",
+                "REGISTRATION_OPEN",
+                "REGISTRATION_CLOSED",
+                "IN_PROGRESS",
+                "FINISHED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The Damascus date of the tournament",
+            "schema": {
+              "example": "2026-10-12",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTournamentListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The tournaments, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/tournaments/{id}": {
+      "get": {
+        "operationId": "AdminTournamentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One tournament with its whole bracket",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/tournaments/{id}/cancel": {
+      "post": {
+        "description": "The registered players are told and the matches being played are cancelled. Rating given for pairings already decided stays (correct it with a rating adjustment). Written in the audit log.",
+        "operationId": "AdminTournamentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelTournamentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a tournament that has not ended",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/tournaments/{id}/matches/{nodeId}/force-advance": {
+      "post": {
+        "description": "For emergencies. One of the two players goes through (or nobody, `winnerId: null`); the match being played, if any, is cancelled; the pairing changes no rating (use a rating adjustment for that); the next pairing opens as if the match had been played, and deciding the final gives its winner the title and the bonus as usual. Written in the audit log.",
+        "operationId": "AdminTournamentsController_forceAdvance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nodeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForceAdvanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decide a pairing by hand",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/rating/tiers": {
       "get": {
         "description": "The rating a player needs for each tier, its suit and its title in Arabic and English. A rating below the first tier belongs to the first tier. Admins can change them from the dashboard.",
@@ -2869,6 +3423,110 @@
         "summary": "The rating tiers, lowest first",
         "tags": [
           "rating"
+        ]
+      }
+    },
+    "/api/v1/leaderboard/top": {
+      "get": {
+        "description": "The king is always first (rank 1). A player who was the king and is suspended for not playing appears below him, in rating order, without the title (`kingSuspended`).",
+        "operationId": "LeaderboardController_top",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardTopResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The king of the game and the next nine, for the home screen",
+        "tags": [
+          "leaderboard"
+        ]
+      }
+    },
+    "/api/v1/leaderboard/me": {
+      "get": {
+        "operationId": "LeaderboardController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardMeResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The caller's own rank, rating and tier",
+        "tags": [
+          "leaderboard"
+        ]
+      }
+    },
+    "/api/v1/leaderboard": {
+      "get": {
+        "description": "Only players who have played at least one rated tournament match are on it. The cursor is a position: a rating that changes between two pages can move a row from one page to the other.",
+        "operationId": "LeaderboardController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardPageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The whole leaderboard, page by page",
+        "tags": [
+          "leaderboard"
         ]
       }
     },
@@ -4054,7 +4712,12 @@
               "MATCH_VIEW",
               "MATCH_CANCEL",
               "ROOM_CLOSE",
-              "RATING_ADJUST"
+              "RATING_ADJUST",
+              "TOURNAMENT_SLOT_CREATE",
+              "TOURNAMENT_SLOT_UPDATE",
+              "TOURNAMENT_SLOT_DELETE",
+              "TOURNAMENT_CANCEL",
+              "TOURNAMENT_FORCE_ADVANCE"
             ]
           },
           "targetType": {
@@ -4063,7 +4726,9 @@
               "User",
               "AppSetting",
               "Match",
-              "Room"
+              "Room",
+              "TournamentSlot",
+              "Tournament"
             ]
           },
           "targetId": {
@@ -5131,6 +5796,611 @@
           "reason"
         ]
       },
+      "TournamentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slotId": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "الفجر"
+          },
+          "nameEn": {
+            "type": "string",
+            "example": "Dawn"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "REGISTRATION_OPEN",
+              "REGISTRATION_CLOSED",
+              "IN_PROGRESS",
+              "FINISHED",
+              "CANCELLED"
+            ]
+          },
+          "slotDate": {
+            "type": "string",
+            "example": "2026-10-12",
+            "description": "The Damascus date the tournament belongs to"
+          },
+          "registrationOpensAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "registrationClosesAt": {
+            "type": "string",
+            "description": "ISO 8601; registration closes a few minutes before the start"
+          },
+          "startsAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "expectedEndsAt": {
+            "type": "string",
+            "description": "ISO 8601; when the tournament is expected to be over (`tournament.expectedDurationMinutes`)"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "`NOT_ENOUGH_PLAYERS` or `ADMIN`, once cancelled"
+          },
+          "winnerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "registeredCount": {
+            "type": "number",
+            "description": "Players registered now"
+          },
+          "minPlayers": {
+            "type": "number",
+            "description": "A tournament with fewer players than this when it starts is cancelled"
+          },
+          "registered": {
+            "type": "boolean",
+            "description": "The caller is registered"
+          }
+        },
+        "required": [
+          "id",
+          "slotId",
+          "nameAr",
+          "nameEn",
+          "mode",
+          "status",
+          "slotDate",
+          "registrationOpensAt",
+          "registrationClosesAt",
+          "startsAt",
+          "expectedEndsAt",
+          "startedAt",
+          "finishedAt",
+          "cancelledAt",
+          "cancelReason",
+          "winnerId",
+          "registeredCount",
+          "minPlayers",
+          "registered"
+        ]
+      },
+      "TournamentListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Today's tournaments, earliest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TournamentSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "BracketNodeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "round": {
+            "type": "number",
+            "description": "1 is the first round; the last round is the final"
+          },
+          "position": {
+            "type": "number",
+            "description": "Place within the round"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "HUMAN",
+              "COMPUTER"
+            ],
+            "description": "`COMPUTER`: one human against a bot opposite him (a round with an odd number of players)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "READY",
+              "IN_PROGRESS",
+              "DONE"
+            ]
+          },
+          "playerA": {
+            "nullable": true,
+            "description": "Seat 0",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicProfileResponseDto"
+              }
+            ]
+          },
+          "playerB": {
+            "nullable": true,
+            "description": "Seat 2",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicProfileResponseDto"
+              }
+            ]
+          },
+          "winnerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedBy": {
+            "type": "string",
+            "enum": [
+              "SCORE",
+              "LAST_DEAL",
+              "TRIX_FINISH",
+              "COIN_FLIP",
+              "NO_SHOW",
+              "WALKOVER",
+              "COMPUTER_AUTO",
+              "ABANDON",
+              "ADMIN"
+            ],
+            "nullable": true
+          },
+          "scoreA": {
+            "type": "number",
+            "nullable": true,
+            "description": "The final total, or the running total while the match is being played"
+          },
+          "scoreB": {
+            "type": "number",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601: when the match is made"
+          },
+          "matchId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The match to join (`match:join`)"
+          },
+          "nextNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextSide": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "position",
+          "kind",
+          "status",
+          "playerA",
+          "playerB",
+          "winnerId",
+          "decidedBy",
+          "scoreA",
+          "scoreB",
+          "startsAt",
+          "matchId",
+          "nextNodeId",
+          "nextSide"
+        ]
+      },
+      "TournamentDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slotId": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "الفجر"
+          },
+          "nameEn": {
+            "type": "string",
+            "example": "Dawn"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "REGISTRATION_OPEN",
+              "REGISTRATION_CLOSED",
+              "IN_PROGRESS",
+              "FINISHED",
+              "CANCELLED"
+            ]
+          },
+          "slotDate": {
+            "type": "string",
+            "example": "2026-10-12",
+            "description": "The Damascus date the tournament belongs to"
+          },
+          "registrationOpensAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "registrationClosesAt": {
+            "type": "string",
+            "description": "ISO 8601; registration closes a few minutes before the start"
+          },
+          "startsAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "expectedEndsAt": {
+            "type": "string",
+            "description": "ISO 8601; when the tournament is expected to be over (`tournament.expectedDurationMinutes`)"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "`NOT_ENOUGH_PLAYERS` or `ADMIN`, once cancelled"
+          },
+          "winnerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "registeredCount": {
+            "type": "number",
+            "description": "Players registered now"
+          },
+          "minPlayers": {
+            "type": "number",
+            "description": "A tournament with fewer players than this when it starts is cancelled"
+          },
+          "registered": {
+            "type": "boolean",
+            "description": "The caller is registered"
+          },
+          "rounds": {
+            "type": "number",
+            "description": "Rounds in the bracket (0 until the draw)"
+          },
+          "bracket": {
+            "description": "The whole bracket, round by round. Empty until the draw.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BracketNodeDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slotId",
+          "nameAr",
+          "nameEn",
+          "mode",
+          "status",
+          "slotDate",
+          "registrationOpensAt",
+          "registrationClosesAt",
+          "startsAt",
+          "expectedEndsAt",
+          "startedAt",
+          "finishedAt",
+          "cancelledAt",
+          "cancelReason",
+          "winnerId",
+          "registeredCount",
+          "minPlayers",
+          "registered",
+          "rounds",
+          "bracket"
+        ]
+      },
+      "MyNextMatchDto": {
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "boolean",
+            "description": "The caller is registered (and not taken out of the draw)"
+          },
+          "eliminated": {
+            "type": "boolean",
+            "description": "The caller played in the bracket and has no match left"
+          },
+          "match": {
+            "nullable": true,
+            "description": "The caller’s earliest match that is not decided: waiting for its opponent (`PENDING`), about to start (`READY`) or being played (`IN_PROGRESS`, join `matchId`)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BracketNodeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "registered",
+          "eliminated",
+          "match"
+        ]
+      },
+      "SlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "registrationOpensAt": {
+            "type": "string",
+            "example": "04:00"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "05:00"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "nameEn",
+          "mode",
+          "registrationOpensAt",
+          "startsAt",
+          "enabled",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SlotListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CreateSlotDto": {
+        "type": "object",
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "example": "الفجر",
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "example": "Dawn",
+            "maxLength": 60
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "registrationOpensAt": {
+            "type": "string",
+            "example": "04:00",
+            "description": "Damascus time, HH:mm"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "05:00",
+            "description": "Damascus time, HH:mm; after registrationOpensAt"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0,
+            "description": "Where the slot is listed (lowest first)"
+          }
+        },
+        "required": [
+          "nameAr",
+          "nameEn",
+          "mode",
+          "registrationOpensAt",
+          "startsAt"
+        ]
+      },
+      "UpdateSlotDto": {
+        "type": "object",
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "registrationOpensAt": {
+            "type": "string",
+            "example": "04:00"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "05:00"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        }
+      },
+      "AdminTournamentListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TournamentSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CancelTournamentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Kept in the audit log; players are only told it was cancelled"
+          }
+        }
+      },
+      "ForceAdvanceDto": {
+        "type": "object",
+        "properties": {
+          "winnerId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The player who goes through: one of the two players of the pairing, or null when nobody does (the other side then has a walkover)"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Why: kept in the audit log"
+          }
+        },
+        "required": [
+          "winnerId",
+          "reason"
+        ]
+      },
       "RatingTierDto": {
         "type": "object",
         "properties": {
@@ -5174,6 +6444,108 @@
         },
         "required": [
           "tiers"
+        ]
+      },
+      "LeaderboardRowDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "description": "1 for the king; everybody else in rating order below him"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PublicProfileResponseDto"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/RatingTierDto"
+          },
+          "isKing": {
+            "type": "boolean",
+            "description": "The king of the game: the best eligible player who is not suspended"
+          },
+          "kingSuspended": {
+            "type": "boolean",
+            "description": "The player was the king and played no tournament match on his day: he keeps his rating but not the title, until he plays again"
+          }
+        },
+        "required": [
+          "rank",
+          "user",
+          "rating",
+          "tier",
+          "isKing",
+          "kingSuspended"
+        ]
+      },
+      "LeaderboardTopResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The king and the next nine",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardRowDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "LeaderboardMeResponseDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "nullable": true,
+            "description": "The place on the leaderboard, or null until the player has played a rated tournament match"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/RatingTierDto"
+          },
+          "isKing": {
+            "type": "boolean"
+          },
+          "kingSuspended": {
+            "type": "boolean"
+          },
+          "gamesPlayed": {
+            "type": "number",
+            "description": "Rated tournament matches played"
+          }
+        },
+        "required": [
+          "rank",
+          "rating",
+          "tier",
+          "isKing",
+          "kingSuspended",
+          "gamesPlayed"
+        ]
+      },
+      "LeaderboardPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardRowDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true,
+            "description": "Pass as ?cursor= for the next page"
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "RatingAdjustDto": {

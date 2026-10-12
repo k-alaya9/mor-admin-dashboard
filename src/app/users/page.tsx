@@ -9,6 +9,7 @@ import {
   Card,
   Col,
   Descriptions,
+  Divider,
   Drawer,
   Input,
   Modal,
@@ -93,7 +94,56 @@ const formatDate = (value?: string | null) => {
     : date.toLocaleString();
 };
 
+type RatingReason =
+  | "MATCH_WIN"
+  | "MATCH_LOSS"
+  | "WITHDRAW"
+  | "TOURNAMENT_BONUS"
+  | "ADMIN_ADJUST";
+
+type RatingChange = {
+  id: string;
+  userId: string;
+  delta: number;
+  before: number;
+  after: number;
+  reason: RatingReason;
+  matchId?: string | null;
+  tournamentId?: string | null;
+  actorId?: string | null;
+  note?: string | null;
+  createdAt: string;
+};
+
+type RatingTier = Record<string, unknown>;
+
+type RatingHistoryResponse = {
+  items: RatingChange[];
+  nextCursor: string | Record<string, unknown> | null;
+};
+
+type RatingAdjustResponse = {
+  change: RatingChange;
+  tier: RatingTier;
+};
+
 export default function UsersPage() {
+  
+const [ratingHistory, setRatingHistory] = useState<RatingChange[]>([]);
+const [ratingCursor, setRatingCursor] = useState<
+  RatingHistoryResponse["nextCursor"]
+>(null);
+const [ratingLoading, setRatingLoading] = useState(false);
+const [ratingLoadingMore, setRatingLoadingMore] = useState(false);
+const [ratingError, setRatingError] = useState("");
+
+const [ratingModalOpen, setRatingModalOpen] = useState(false);
+const [ratingDelta, setRatingDelta] = useState("");
+const [ratingReason, setRatingReason] = useState("");
+const [ratingSubmitting, setRatingSubmitting] = useState(false);
+const [ratingResult, setRatingResult] =
+  useState<RatingAdjustResponse | null>(null);
+
   const { modal, message: messageApi } = App.useApp();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
@@ -113,6 +163,97 @@ export default function UsersPage() {
   const [actionLoading, setActionLoading] = useState(false);
 
   const requestId = useRef(0);
+
+const loadRatingHistory = async (
+  userId: string,
+  cursor?: RatingHistoryResponse["nextCursor"],
+  append = false,
+) => {
+  if (append) {
+    setRatingLoadingMore(true);
+  } else {
+    setRatingLoading(true);
+    setRatingError("");
+  }
+
+  try {
+    const params: Record<string, string | number> = { limit: 20 };
+
+    if (cursor) {
+      params.cursor =
+        typeof cursor === "string" ? cursor : JSON.stringify(cursor);
+    }
+
+    const response = await api.get<RatingHistoryResponse>(
+      `/api/v1/admin/users/${encodeURIComponent(userId)}/rating-history`,
+      { params },
+    );
+
+    const result = response.data;
+
+    setRatingHistory((previous) =>
+      append ? [...previous, ...result.items] : result.items,
+    );
+    setRatingCursor(result.nextCursor ?? null);
+  } catch (err: any) {
+    setRatingError(
+      err.response?.data?.message ?? "Failed to load rating history.",
+    );
+  } finally {
+    setRatingLoading(false);
+    setRatingLoadingMore(false);
+  }
+};
+
+const submitRatingAdjustment = async () => {
+  if (!selectedUser) return;
+
+  const delta = Number(ratingDelta);
+  const reason = ratingReason.trim();
+
+  if (
+    ratingDelta.trim() === "" ||
+    !Number.isFinite(delta) ||
+    !Number.isInteger(delta) ||
+    delta === 0 ||
+    delta < -10000 ||
+    delta > 10000
+  ) {
+    messageApi.error(
+      "Enter a non-zero whole number between -10000 and 10000.",
+    );
+    return;
+  }
+
+  if (reason.length < 3 || reason.length > 200) {
+    messageApi.error("Reason must be between 3 and 200 characters.");
+    return;
+  }
+
+  setRatingSubmitting(true);
+
+  try {
+    const response = await api.post<RatingAdjustResponse>(
+      `/api/v1/admin/users/${encodeURIComponent(selectedUser.id)}/rating-adjust`,
+      { delta, reason },
+    );
+
+    setRatingResult(response.data);
+    setRatingModalOpen(false);
+    setRatingDelta("");
+    setRatingReason("");
+
+    await loadRatingHistory(selectedUser.id);
+
+    messageApi.success("Player rating adjusted successfully.");
+  } catch (err: any) {
+    messageApi.error(
+      err.response?.data?.message ?? "Failed to adjust player rating.",
+    );
+  } finally {
+    setRatingSubmitting(false);
+  }
+};
 
   const loadUsers = useCallback(
     async (cursor?: string, append = false, currentFilters = filters) => {
@@ -199,6 +340,10 @@ export default function UsersPage() {
       );
 
       setSelectedUser(response.data);
+      setRatingHistory([]);
+setRatingCursor(null);
+setRatingError("");
+void loadRatingHistory(user.id);
     } catch (err: any) {
       messageApi.error(
         err.response?.data?.message ?? "Failed to load user details.",
@@ -236,6 +381,8 @@ export default function UsersPage() {
   };
 
 
+
+
 const unbanUser = (user: User) => {
   modal.confirm({
     title: "Unban this user?",
@@ -259,6 +406,8 @@ const unbanUser = (user: User) => {
     },
   });
 };
+
+
 
   const columns: TableColumnsType<User> = [
     {
@@ -586,6 +735,111 @@ const unbanUser = (user: User) => {
               </Col>
             </Row>
 
+<Divider />
+
+<Space
+  style={{
+    width: "100%",
+    justifyContent: "space-between",
+  }}
+>
+  <Title level={5} style={{ margin: 0 }}>
+    Rating History
+  </Title>
+
+  <Button
+    type="primary"
+    onClick={() => {
+      setRatingDelta("");
+      setRatingReason("");
+      setRatingResult(null);
+      setRatingModalOpen(true);
+    }}
+  >
+    Adjust Rating
+  </Button>
+</Space>
+
+{ratingError && (
+  <Alert
+    type="error"
+    showIcon
+    message={ratingError}
+    action={
+      <Button
+        size="small"
+        onClick={() => void loadRatingHistory(selectedUser.id)}
+      >
+        Retry
+      </Button>
+    }
+  />
+)}
+
+<Table<RatingChange>
+  rowKey="id"
+  size="small"
+  loading={ratingLoading}
+  pagination={false}
+  scroll={{ x: 650 }}
+  dataSource={ratingHistory}
+  columns={[
+    {
+      title: "Date",
+      dataIndex: "createdAt",
+      render: formatDate,
+    },
+    {
+      title: "Change",
+      dataIndex: "delta",
+      render: (value: number) => (
+        <Tag color={value > 0 ? "success" : "error"}>
+          {value > 0 ? `+${value}` : value}
+        </Tag>
+      ),
+    },
+    {
+      title: "Before",
+      dataIndex: "before",
+    },
+    {
+      title: "After",
+      dataIndex: "after",
+    },
+    {
+      title: "Reason",
+      dataIndex: "reason",
+      render: (value: RatingReason) => (
+        <Tag color={value === "ADMIN_ADJUST" ? "purple" : "default"}>
+          {value}
+        </Tag>
+      ),
+    },
+    {
+      title: "Note",
+      dataIndex: "note",
+      render: (value?: string | null) => value || "—",
+    },
+  ]}
+/>
+
+{ratingCursor && (
+  <Button
+    block
+    loading={ratingLoadingMore}
+    disabled={ratingLoading}
+    onClick={() =>
+      void loadRatingHistory(
+        selectedUser.id,
+        ratingCursor,
+        true,
+      )
+    }
+  >
+    Load more rating history
+  </Button>
+)}
+
             <Title level={5}>Recent sessions</Title>
             {selectedUser.recentSessions?.length ? (
               selectedUser.recentSessions.map((session) => (
@@ -637,6 +891,118 @@ const unbanUser = (user: User) => {
           style={{ marginTop: 16 }}
         />
       </Modal>
+      <Modal
+  title={`Adjust Rating — @${selectedUser?.username ?? ""}`}
+  open={ratingModalOpen}
+  confirmLoading={ratingSubmitting}
+  okText="Apply Adjustment"
+  cancelText="Cancel"
+  onCancel={() => setRatingModalOpen(false)}
+  onOk={() => void submitRatingAdjustment()}
+  destroyOnHidden
+>
+  <Alert
+    type="info"
+    showIcon
+    message="Positive values add points; negative values subtract points."
+    description="The adjustment is recorded in the rating ledger and audit log."
+    style={{ marginBottom: 16 }}
+  />
+
+  <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+    <div>
+      <Text strong>Points adjustment</Text>
+      <Input
+        type="number"
+        value={ratingDelta}
+        onChange={(event) => setRatingDelta(event.target.value)}
+        placeholder="Example: 100 or -50"
+        min={-10000}
+        max={10000}
+        style={{ marginTop: 8 }}
+      />
+    </div>
+
+    <div>
+      <Text strong>Reason</Text>
+      <Input.TextArea
+        value={ratingReason}
+        onChange={(event) => setRatingReason(event.target.value)}
+        placeholder="Explain why this adjustment is needed"
+        minLength={3}
+        maxLength={200}
+        showCount
+        rows={4}
+        style={{ marginTop: 8 }}
+      />
+    </div>
+  </Space>
+</Modal>
+<Modal
+  title="Rating Adjustment Result"
+  open={Boolean(ratingResult)}
+  footer={[
+    <Button
+      key="close"
+      type="primary"
+      onClick={() => setRatingResult(null)}
+    >
+      Close
+    </Button>,
+  ]}
+  onCancel={() => setRatingResult(null)}
+>
+  {ratingResult && (
+
+<Descriptions bordered column={1} size="middle">
+  <Descriptions.Item label="النقاط المعدّلة">
+    <Typography.Text
+      strong
+      type={ratingResult.change.delta > 0 ? "success" : "danger"}
+    >
+      {ratingResult.change.delta > 0 ? "+" : ""}
+      {ratingResult.change.delta}
+    </Typography.Text>
+  </Descriptions.Item>
+
+  <Descriptions.Item label="التقييم قبل التعديل">
+    {ratingResult.change.before}
+  </Descriptions.Item>
+
+  <Descriptions.Item label="التقييم بعد التعديل">
+    <Typography.Text strong>
+      {ratingResult.change.after}
+    </Typography.Text>
+  </Descriptions.Item>
+
+  <Descriptions.Item label="السبب">
+    {ratingResult.change.note ||
+      ratingResult.change.reason ||
+      "—"}
+  </Descriptions.Item>
+
+  <Descriptions.Item label="الفئة">
+    <Space direction="vertical" size={2}>
+      <Typography.Text strong>
+        {ratingResult.tier.titleAr}
+      </Typography.Text>
+      <Typography.Text type="secondary">
+        {ratingResult.tier.titleEn}
+      </Typography.Text>
+    </Space>
+  </Descriptions.Item>
+
+  <Descriptions.Item label="الحد الأدنى للفئة">
+    {ratingResult.tier.min}
+  </Descriptions.Item>
+
+  <Descriptions.Item label="نوع الفئة">
+    {ratingResult.tier.suit}
+  </Descriptions.Item>
+</Descriptions>
+
+  )}
+</Modal>
     </div>
   );
 }
