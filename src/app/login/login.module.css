@@ -1,0 +1,191 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  background: radial-gradient(ellipse 120% 90% at 30% -10%, #16402f 0%, #0b1e17 55%, #070f0c 100%);
+  color: #eeede6;
+}
+
+.formSide {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.formBox {
+  width: 100%;
+  max-width: 380px;
+}
+
+.mobileBrand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.heading {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 700;
+  color: #eeede6;
+  line-height: 1.2;
+}
+
+.sub {
+  margin: 0 0 30px;
+  font-size: 14px;
+  color: #9aa7a0;
+}
+
+.formBox :global(.ant-form-item-label > label) {
+  color: #9aa7a0;
+  font-size: 13px;
+}
+
+.formBox :global(.ant-input-affix-wrapper) {
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.formBox :global(.ant-input-affix-wrapper input) {
+  background: transparent;
+}
+
+.submit {
+  height: 50px !important;
+  border-radius: 14px !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  color: #2a1c04 !important;
+  background: linear-gradient(180deg, #f2d27e 0%, #c99a3c 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(201, 154, 60, 0.28) !important;
+}
+
+.submit:hover {
+  filter: brightness(1.06);
+}
+
+.foot {
+  margin-top: 28px;
+  font-size: 12px;
+  color: #6f7c76;
+}
+
+/* Brand panel (right) */
+.felt {
+  position: relative;
+  width: 46%;
+  max-width: 640px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 38%, #1e6e4f 0%, #114330 68%, #0c3022 100%);
+  box-shadow: inset 1px 0 0 rgba(217, 180, 92, 0.3);
+}
+
+.felt::before {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(217, 180, 92, 0.16);
+  border-radius: 28px;
+  pointer-events: none;
+}
+
+.fan {
+  position: relative;
+  width: 300px;
+  height: 190px;
+  margin-bottom: 6px;
+}
+
+.card {
+  position: absolute;
+  width: 96px;
+  height: 138px;
+  border-radius: 12px;
+  background: #fbf7ee;
+  border: 1px solid #e2d8c3;
+  box-sizing: border-box;
+  color: #1c1c1c;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 120%;
+  transition: transform 0.35s ease;
+}
+
+.red {
+  color: #c2332c;
+}
+
+.rank {
+  position: absolute;
+  top: 7px;
+  left: 9px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rankBottom {
+  top: auto;
+  left: auto;
+  bottom: 7px;
+  right: 9px;
+  transform: rotate(180deg);
+}
+
+.suit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+}
+
+.c1 { left: 28px; top: 34px; transform: rotate(-22deg); }
+.c2 { left: 80px; top: 12px; transform: rotate(-8deg); }
+.c3 { left: 128px; top: 12px; transform: rotate(8deg); }
+.c4 { left: 176px; top: 34px; transform: rotate(22deg); }
+
+.felt:hover .c1 { transform: rotate(-27deg) translateY(-4px); }
+.felt:hover .c4 { transform: rotate(27deg) translateY(-4px); }
+
+.wordmark {
+  font-size: 88px;
+  line-height: 1;
+  color: #f0cf7a;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+}
+
+.admin {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  color: #e2be68;
+  opacity: 0.85;
+}
+
+.tagline {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #cfe3d9;
+}
+
+@media (max-width: 900px) {
+  .felt {
+    display: none;
+  }
+  .mobileBrand {
+    display: flex;
+  }
+}

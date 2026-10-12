@@ -1,0 +1,5301 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The Health Check is successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "degraded"
+                      ],
+                      "example": "ok"
+                    },
+                    "info": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {
+
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The Health Check is not successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "shutting_down"
+                      ],
+                      "example": "error"
+                    },
+                    "info": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        },
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "MeController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My account and stats",
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "MeController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit my display name, username or language",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "description": "Erases the profile and picture, frees the phone number and the email, signs out every device. Players only; this cannot be undone.",
+        "operationId": "AccountController_deleteMe",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete my account",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/avatar": {
+      "post": {
+        "description": "multipart/form-data with one `avatar` file: jpeg, png or webp, at most 2 MB. It is cropped to a 256×256 webp; the previous avatar is deleted.",
+        "operationId": "MeController_uploadAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "avatar": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload my avatar",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/users/search": {
+      "get": {
+        "description": "Alphabetical by username, cursor-paginated. Banned and deleted players, admins, yourself, players who have not finished their profile and players you blocked or who blocked you are not listed.",
+        "operationId": "UsersController_search",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Start of a username or display name. Arabic spelling variants (أ/ا, ة/ه, ى/ي) match each other.",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSearchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Find players by the start of their username or display name",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "operationId": "UsersController_getProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A player's public profile (never includes the phone number)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "AdminSettingsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every setting with its current value, default, description and schema",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/settings/{key}": {
+      "patch": {
+        "description": "Unknown keys are SETTING_NOT_FOUND (404); a value of the wrong type is SETTING_INVALID (400). The change is audited.",
+        "operationId": "AdminSettingsController_update",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a setting",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/request": {
+      "post": {
+        "operationId": "AuthController_requestOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequestResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send a 6-digit login code by SMS",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "operationId": "AuthController_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpLoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify the code; creates the account on first sign-in",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/email/request": {
+      "post": {
+        "description": "The answer is the same whether or not the address has an account (and for an address that belongs to staff, which gets no code: staff sign in with a password).",
+        "operationId": "AuthController_requestEmailOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmailOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequestResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send a 6-digit login code by email",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/email/verify": {
+      "post": {
+        "operationId": "AuthController_verifyEmailOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpLoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify the emailed code; creates the account on first sign-in",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/admin/login": {
+      "post": {
+        "operationId": "AuthController_adminLogin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Admin dashboard sign-in (email + password)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Exchange a refresh token for a new access + refresh token pair",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out this device",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out every device",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/admin/change-password": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the signed-in admin's password; other devices are signed out",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "SessionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List my active sessions (devices)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "SessionsController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out one of my devices",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/me/push-token": {
+      "patch": {
+        "operationId": "PushTokenController_setPushToken",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Store this device's FCM push token on the current session",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/email/request": {
+      "post": {
+        "operationId": "IdentifiersController_requestEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEmailOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequestResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a code to an email I want to sign in with",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/email/verify": {
+      "post": {
+        "description": "Adds my email, or replaces the one I have. `EMAIL_TAKEN` (409) when another account holds it: said only now, after the code proved the address is mine. Answers with my account.",
+        "operationId": "IdentifiersController_verifyEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EMAIL_TAKEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make that email mine, with the code that was sent to it",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/phone/request": {
+      "post": {
+        "operationId": "IdentifiersController_requestPhone",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequestResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send an SMS code to a phone number I want to sign in with",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/phone/verify": {
+      "post": {
+        "description": "Adds my phone, or replaces the one I have. `PHONE_TAKEN` (409) when another account holds it: said only now, after the code proved the number is mine. Answers with my account.",
+        "operationId": "IdentifiersController_verifyPhone",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PHONE_TAKEN"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make that phone number mine, with the code that was sent to it",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/email": {
+      "delete": {
+        "description": "Only while I still have a phone: `LAST_LOGIN_IDENTIFIER` (409) otherwise. Nothing to remove is not an error.",
+        "operationId": "IdentifiersController_removeEmail",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "LAST_LOGIN_IDENTIFIER"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop signing in with my email",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/phone": {
+      "delete": {
+        "description": "Only while I still have an email: `LAST_LOGIN_IDENTIFIER` (409) otherwise. Nothing to remove is not an error.",
+        "operationId": "IdentifiersController_removePhone",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "LAST_LOGIN_IDENTIFIER"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop signing in with my phone",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "description": "Includes banned and deleted accounts and admins. Filter by role, status or deleted; `q` searches username, display name, email, phone and id.",
+        "operationId": "AdminUsersController_listUsers",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Start of a username, display name, email or phone number (international form, +963…), or a whole user id",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PLAYER",
+                "ADMIN",
+                "SUPER_ADMIN"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "BANNED"
+              ]
+            }
+          },
+          {
+            "name": "deleted",
+            "required": false,
+            "in": "query",
+            "description": "true = only deleted (anonymized) accounts, false = only live ones, omitted = both",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List users, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "get": {
+        "operationId": "AdminUsersController_getUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One user with their newest sessions",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/ban": {
+      "post": {
+        "description": "An ADMIN can ban players; a SUPER_ADMIN can also ban admins. Nobody can ban themselves or a SUPER_ADMIN (demote first).",
+        "operationId": "AdminUsersController_ban",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BanUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ban an account and sign it out everywhere",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/unban": {
+      "post": {
+        "operationId": "AdminUsersController_unban",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lift a ban. The player signs in again as usual.",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/admins": {
+      "post": {
+        "operationId": "AdminUsersController_createAdmin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdminDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an admin account (SUPER_ADMIN only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/role": {
+      "patch": {
+        "description": "Players cannot be given a staff role here, and you cannot change your own role, so the last super admin cannot be demoted.",
+        "operationId": "AdminUsersController_changeRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Switch an admin between ADMIN and SUPER_ADMIN (SUPER_ADMIN only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "description": "Who did what to what: bans, role changes, admin creation, password changes and setting updates. Read-only.",
+        "operationId": "AdminAuditController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "description": "The admin who acted",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ADMIN_CREATE",
+                "ADMIN_PASSWORD_CHANGE",
+                "USER_BAN",
+                "USER_UNBAN",
+                "USER_ROLE_CHANGE",
+                "SETTING_UPDATE",
+                "MATCH_VIEW",
+                "MATCH_CANCEL",
+                "ROOM_CLOSE",
+                "RATING_ADJUST"
+              ]
+            }
+          },
+          {
+            "name": "targetType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "User",
+                "AppSetting",
+                "Match",
+                "Room"
+              ]
+            }
+          },
+          {
+            "name": "targetId",
+            "required": false,
+            "in": "query",
+            "description": "A user id, or a setting key for AppSetting entries",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Entries at or after this time (ISO 8601)",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Entries at or before this time (ISO 8601)",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The audit log, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/social/summary": {
+      "get": {
+        "operationId": "SocialController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialSummaryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Counts for the badges: friends, requests waiting for my answer, requests I sent, blocks",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/friends": {
+      "get": {
+        "description": "Each friend is ONLINE, IN_MATCH or OFFLINE (with when they were last seen). Connected friends come first, then the rest by how recently they were seen. Cursor-paginated; a friend who connects or leaves between two pages can move, so a client refreshes from the first page when it matters (the `social:*` events say when).",
+        "operationId": "SocialController_friends",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My friends, connected ones first",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/friends/{userId}": {
+      "delete": {
+        "operationId": "SocialController_removeFriend",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a friend",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/requests": {
+      "get": {
+        "operationId": "SocialController_requests",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "direction",
+            "required": true,
+            "in": "query",
+            "description": "`incoming`: sent to me. `outgoing`: sent by me and not answered yet.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "incoming",
+                "outgoing"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendRequestListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Friend requests waiting for an answer, sent to me or by me",
+        "tags": [
+          "social"
+        ]
+      },
+      "post": {
+        "description": "If that player already asked you, their request is accepted instead (`result: NOW_FRIENDS`). Refused for yourself, for players who are gone, for existing friends and open requests, past the limits (`social.maxFriends`, `social.maxPendingOutgoing`), and when you blocked the player. A player who blocked you answers USER_NOT_FOUND.",
+        "operationId": "SocialController_sendRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendRequestResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask a player to be friends",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/requests/{id}/accept": {
+      "post": {
+        "operationId": "SocialController_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept a request sent to me",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/requests/{id}/decline": {
+      "post": {
+        "operationId": "SocialController_decline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decline a request sent to me",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/requests/{id}": {
+      "delete": {
+        "operationId": "SocialController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a request I sent",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/blocks": {
+      "get": {
+        "operationId": "SocialController_blocks",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The players I blocked",
+        "tags": [
+          "social"
+        ]
+      },
+      "post": {
+        "description": "Ends the friendship and every open request between us, hides us from each other in search, and refuses requests and invitations either way. Blocking twice is fine.",
+        "operationId": "SocialController_block",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockedUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Block a player",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/blocks/{userId}": {
+      "delete": {
+        "operationId": "SocialController_unblock",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unblock a player (a friendship is not restored)",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/invite-link": {
+      "get": {
+        "description": "The code is stable: the same one every time. The page behind the link sends people to the store and keeps the code for the app to pass to `POST /social/invite/:code` after sign-in.",
+        "operationId": "SocialController_inviteLink",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteLinkResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My invite link and a message to share it",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/invite/{code}": {
+      "post": {
+        "description": "The same answer and rules as `POST /social/requests`. An unknown, malformed or dead code is INVITE_CODE_NOT_FOUND.",
+        "operationId": "SocialController_acceptInvite",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendRequestResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open someone's invite link: ask its owner to be friends",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/admin/matches": {
+      "get": {
+        "description": "Active and finished, from the database. Filter by `status`, `contextType` or a player (`userId`). Shows scores and placements once a match has ended; never any hand.",
+        "operationId": "AdminMatchesController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WAITING_FOR_PLAYERS",
+                "IN_PROGRESS",
+                "FINISHED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "contextType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNRANKED_BOTS",
+                "PRIVATE_ROOM",
+                "TOURNAMENT"
+              ]
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Only matches this user holds a seat in",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMatchListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Matches, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/matches/{id}": {
+      "get": {
+        "description": "Every read is written to the audit log (`MATCH_VIEW`).",
+        "operationId": "AdminMatchesController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMatchDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One match with its game, every hand included",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/matches/{id}/replay": {
+      "get": {
+        "description": "For settling a claim that a deal was unfair. A match still being played shows only the deals dealt so far. Every read is written to the audit log (`MATCH_VIEW`).",
+        "operationId": "AdminMatchesController_replay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMatchReplayDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The moves of a match and the hands of each deal as dealt",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/matches/{id}/cancel": {
+      "post": {
+        "description": "The players are told (`match:ended`, reason `CANCELLED`), nobody is placed, and the result is handed on like any other. Cancelling a cancelled match changes nothing; a match that was played out cannot be cancelled (409). The audit entry (`MATCH_CANCEL`, with the reason) is written in the same transaction as the match's end.",
+        "operationId": "AdminMatchesController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelMatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMatchDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a match that has not finished",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/dev/client": {
+      "get": {
+        "description": "Development only. One HTML file; it speaks the protocol of `docs/protocol.md` and shows every message it sends and receives.",
+        "operationId": "DevController_client",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "A web page that signs in, makes a match against bots and plays it",
+        "tags": [
+          "dev"
+        ]
+      }
+    },
+    "/api/v1/dev/socket.io.js": {
+      "get": {
+        "operationId": "DevController_socketIo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The browser build of the socket.io client, for the page above",
+        "tags": [
+          "dev"
+        ]
+      }
+    },
+    "/api/v1/dev/matches/bots": {
+      "post": {
+        "description": "Development only. Join it over the socket (`match:join`); it starts when you do (and your partner, if you named one). It is cancelled if nobody joins within two minutes.",
+        "operationId": "DevController_createBotsMatch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBotsMatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBotsMatchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A match with you in seat 0 and bots in the other seats",
+        "tags": [
+          "dev"
+        ]
+      }
+    },
+    "/api/v1/unranked/bots": {
+      "post": {
+        "description": "Makes a match with me in seat 0 and three bots (with `teamMode: \"PARTNERSHIP\"` the bot in seat 2 is my partner against the two bots in seats 1 and 3), and answers with its id: join it over the socket (`match:join`). It counts for nothing: no rating, no stats. A player is in one match at a time: if I am in one already (of any kind) the answer is `ALREADY_IN_MATCH` with `details.matchId`, the match to go back to.",
+        "operationId": "UnrankedController_startBots",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartBotsMatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartBotsMatchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Play against three bots",
+        "tags": [
+          "unranked"
+        ]
+      }
+    },
+    "/api/v1/unranked/active-match": {
+      "get": {
+        "description": "For a restarted app: if there is one (`matchId` is not null), join it again with `match:join` and the server sends the current state. Covers every kind of match.",
+        "operationId": "UnrankedController_activeMatch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveMatchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The match I am in right now",
+        "tags": [
+          "unranked"
+        ]
+      }
+    },
+    "/api/v1/unranked/matches/{id}/leave": {
+      "post": {
+        "description": "A bot plays my seat to the end and I am free to start another match. Allowed for matches against bots and private rooms; nothing is lost. If every human has left, the match ends. Leaving twice is fine. `MATCH_NOT_FOUND` for a match that is not mine, `MATCH_NOT_PLAYABLE` for one that is over.",
+        "operationId": "UnrankedController_leave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave an unranked match",
+        "tags": [
+          "unranked"
+        ]
+      }
+    },
+    "/api/v1/rooms": {
+      "post": {
+        "description": "I am its host, in seat 0. The answer is the whole room (code, link, members); the same arrives as `room:state` on every connected device. A player is in one room at a time: `ALREADY_IN_ROOM` with `details.roomId` otherwise.",
+        "operationId": "RoomsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open a room",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/join": {
+      "post": {
+        "description": "Anyone with the code can join while the room is in the lobby and has a free seat. `ROOM_NOT_FOUND` for an unknown code and for a room with someone who blocked me or whom I blocked; `ROOM_FULL`; `ROOM_KICKED` if the host removed me; `ROOM_NOT_IN_LOBBY` while a match is played. Joining a room I am in already just shows it again.",
+        "operationId": "RoomsController_join",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinRoomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Join a room by its code",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/current": {
+      "get": {
+        "description": "For a restarted app, or one that missed events: `{ room }`, or `{ room: null }` when I am in none.",
+        "operationId": "RoomsController_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentRoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The room I am in",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{id}": {
+      "get": {
+        "operationId": "RoomsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A room I am in (`ROOM_NOT_FOUND` for any other)",
+        "tags": [
+          "rooms"
+        ]
+      },
+      "patch": {
+        "description": "Send `mode`, `teamMode` or both (at least one). Partnership is seats 0 + 2 against seats 1 + 3: move players with the seat call to choose who partners whom. Everybody gets the new room as `room:update` (`MODE_CHANGED`, or `TEAM_MODE_CHANGED` when only the team mode changed).",
+        "operationId": "RoomsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host: choose the mode and solo or partnership for the next match (lobby only)",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{id}/leave": {
+      "post": {
+        "description": "During a match my seat is given up too (a bot plays it). If I was the host, the player who has been here longest is host now; the last one out closes the room.",
+        "operationId": "RoomsController_leave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave the room",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{id}/kick": {
+      "post": {
+        "description": "In the lobby only. The player gets `room:kicked` and cannot come back to this room (`ROOM_KICKED`).",
+        "operationId": "RoomsController_kick",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host: remove a player",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{id}/seat": {
+      "post": {
+        "description": "Whoever sat there takes the seat that was left. Empty seats are played by bots.",
+        "operationId": "RoomsController_moveSeat",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveSeatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host: put a player in a seat (lobby only)",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{id}/invite": {
+      "post": {
+        "description": "The friend gets a `ROOM_INVITE` notification with the code. Friends only (`NOT_FRIENDS`); it ends with the room. Anyone with the code can join without an invitation.",
+        "operationId": "RoomsController_invite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host: invite a friend",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{id}/start": {
+      "post": {
+        "description": "Each member sits where the room says and bots take the empty seats. Everyone gets `room:started { matchId }` and joins over the socket (`match:join`); anyone who does not within 30 seconds gets a bot in their seat. When the match ends the room goes back to the lobby with the same players. `ALREADY_IN_MATCH` (`details.blocked`) if somebody is in another match.",
+        "operationId": "RoomsController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartRoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host: start the match",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/admin/rooms": {
+      "get": {
+        "description": "Every room that exists right now (read from Redis), with its code, mode, who is in it and whether a match is being played. Filter by `status`. A room that closes while you look is simply missing.",
+        "operationId": "AdminRoomsController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "`LOBBY`: players are gathering. `PLAYING`: a match is being played.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOBBY",
+                "PLAYING"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoomListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open private rooms, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/rooms/{id}/close": {
+      "post": {
+        "description": "Everyone in it gets `room:closed` (reason `ADMIN`), the code is free again and its players can open or join other rooms. A match the room is playing is **not** stopped: cancel it with `POST /admin/matches/:id/cancel`. The audit entry (`ROOM_CLOSE`, with the reason) is written in the same transaction as the history row, before the room is removed. A room that is not open (any more) is `ROOM_NOT_FOUND`.",
+        "operationId": "AdminRoomsController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseRoomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoomDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Close a room",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/rating/tiers": {
+      "get": {
+        "description": "The rating a player needs for each tier, its suit and its title in Arabic and English. A rating below the first tier belongs to the first tier. Admins can change them from the dashboard.",
+        "operationId": "RatingController_tiers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingTiersResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rating tiers, lowest first",
+        "tags": [
+          "rating"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/rating-adjust": {
+      "post": {
+        "description": "Writes a ledger row (reason ADMIN_ADJUST) and an audit entry in the same transaction as the change. If the new rating is in another tier, the player is told.",
+        "operationId": "AdminRatingController_adjust",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingAdjustDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingAdjustResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add or take away rating points by hand",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/rating-history": {
+      "get": {
+        "operationId": "AdminRatingController_history",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingHistoryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A player's rating ledger, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Trix API",
+    "description": "Backend for the Trix card game. Every error is `{ code, message, details }`.",
+    "version": "0.1.0",
+    "contact": {
+
+    }
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "PlayerStatsResponseDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "example": 1500
+          },
+          "gamesPlayed": {
+            "type": "number"
+          },
+          "wins": {
+            "type": "number"
+          },
+          "losses": {
+            "type": "number"
+          },
+          "tournamentsWon": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rating",
+          "gamesPlayed",
+          "wins",
+          "losses",
+          "tournamentsWon"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "PLAYER",
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "BANNED"
+            ]
+          },
+          "phone": {
+            "type": "object",
+            "nullable": true,
+            "example": "+963933123456"
+          },
+          "email": {
+            "type": "object",
+            "nullable": true
+          },
+          "phoneVerified": {
+            "type": "boolean",
+            "description": "The phone was proved with a code (always true for a player who has one; an admin has no phone)"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "description": "The email was proved with a code: true for a player who has one, false for an admin (whose email a super admin typed in)"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          },
+          "isProfileComplete": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "stats": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayerStatsResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "status",
+          "phoneVerified",
+          "emailVerified",
+          "username",
+          "language",
+          "isProfileComplete",
+          "createdAt"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "خالد العلي",
+            "description": "2–20 Arabic or English letters, digits, spaces or _. Extra spaces are collapsed."
+          },
+          "username": {
+            "type": "string",
+            "example": "khaled_01",
+            "description": "Unique handle for friend search: 3–20 of a-z 0-9 _ (upper case is lower-cased)."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          }
+        }
+      },
+      "PublicProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true
+          },
+          "rating": {
+            "type": "number",
+            "example": 1500
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "rating"
+        ]
+      },
+      "UserSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProfileResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true,
+            "description": "Pass as ?cursor= to get the next page; null when there is none"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SettingResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "general.maintenanceMode"
+          },
+          "value": {
+            "type": "object",
+            "description": "Current value (the default until someone changes it)"
+          },
+          "default": {
+            "type": "object"
+          },
+          "description": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "object",
+            "description": "JSON Schema of the value, for rendering the right input"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "True while nobody has changed it from the default"
+          },
+          "updatedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "updatedById": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "default",
+          "description",
+          "schema",
+          "isDefault"
+        ]
+      },
+      "SettingsListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UpdateSettingDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "object",
+            "description": "The new value. Its type depends on the setting: see `schema` in GET /admin/settings.",
+            "example": true
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "RequestOtpDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0933 123 456",
+            "description": "Any common way of writing the number; normalized to E.164 on the server"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "OtpRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "expiresInSeconds": {
+            "type": "number",
+            "example": 300
+          },
+          "resendAfterSeconds": {
+            "type": "number",
+            "example": 60
+          }
+        },
+        "required": [
+          "expiresInSeconds",
+          "resendAfterSeconds"
+        ]
+      },
+      "DeviceDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "description": "Stable id generated once per app install",
+            "example": "a3f1c2d4-5b6e-7f80-9a1b-2c3d4e5f6a7b"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "IOS",
+              "ANDROID",
+              "WEB"
+            ]
+          },
+          "appVersion": {
+            "type": "string",
+            "example": "1.4.2"
+          }
+        },
+        "required": [
+          "deviceId",
+          "platform",
+          "appVersion"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+963933123456"
+          },
+          "code": {
+            "type": "string",
+            "example": "042917"
+          },
+          "device": {
+            "$ref": "#/components/schemas/DeviceDto"
+          }
+        },
+        "required": [
+          "phone",
+          "code",
+          "device"
+        ]
+      },
+      "OtpLoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT, send as `Authorization: Bearer \u003Ctoken\u003E`"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque. Single use: every refresh returns a new one."
+          },
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expiresIn": {
+            "type": "number",
+            "example": 900,
+            "description": "Access token lifetime in seconds"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          },
+          "isNewUser": {
+            "type": "boolean",
+            "description": "True when this sign-in created the account"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "tokenType",
+          "expiresIn",
+          "user",
+          "isNewUser"
+        ]
+      },
+      "RequestEmailOtpDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ali@example.com",
+            "description": "Case and stray spaces do not matter"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "VerifyEmailOtpDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ali@example.com",
+            "description": "Case and stray spaces do not matter"
+          },
+          "code": {
+            "type": "string",
+            "example": "042917"
+          },
+          "device": {
+            "$ref": "#/components/schemas/DeviceDto"
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "device"
+        ]
+      },
+      "AdminLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@example.com"
+          },
+          "password": {
+            "type": "string"
+          },
+          "device": {
+            "description": "Optional for the dashboard; the server then uses a fresh web device id",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeviceDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT, send as `Authorization: Bearer \u003Ctoken\u003E`"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque. Single use: every refresh returns a new one."
+          },
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expiresIn": {
+            "type": "number",
+            "example": 900,
+            "description": "Access token lifetime in seconds"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "tokenType",
+          "expiresIn",
+          "user"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "TokenPairResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT, send as `Authorization: Bearer \u003Ctoken\u003E`"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque. Single use: every refresh returns a new one."
+          },
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expiresIn": {
+            "type": "number",
+            "example": 900,
+            "description": "Access token lifetime in seconds"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "tokenType",
+          "expiresIn"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "SessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "IOS",
+              "ANDROID",
+              "WEB"
+            ]
+          },
+          "appVersion": {
+            "type": "object",
+            "nullable": true
+          },
+          "ip": {
+            "type": "object",
+            "nullable": true
+          },
+          "userAgent": {
+            "type": "object",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "The session making this request"
+          }
+        },
+        "required": [
+          "id",
+          "deviceId",
+          "platform",
+          "appVersion",
+          "ip",
+          "userAgent",
+          "createdAt",
+          "lastUsedAt",
+          "current"
+        ]
+      },
+      "SessionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PushTokenDto": {
+        "type": "object",
+        "properties": {
+          "fcmToken": {
+            "type": "string",
+            "description": "Firebase Cloud Messaging registration token of this device"
+          }
+        },
+        "required": [
+          "fcmToken"
+        ]
+      },
+      "EmailCodeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ali@example.com",
+            "description": "Case and stray spaces do not matter"
+          },
+          "code": {
+            "type": "string",
+            "example": "042917"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ]
+      },
+      "PhoneCodeDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+963933123456"
+          },
+          "code": {
+            "type": "string",
+            "example": "042917"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
+      },
+      "AdminUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "PLAYER",
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "BANNED"
+            ]
+          },
+          "phone": {
+            "type": "object",
+            "nullable": true
+          },
+          "email": {
+            "type": "object",
+            "nullable": true
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          },
+          "isProfileComplete": {
+            "type": "boolean"
+          },
+          "banReason": {
+            "type": "object",
+            "nullable": true
+          },
+          "bannedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "bannedById": {
+            "type": "object",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "deletedAt": {
+            "type": "object",
+            "nullable": true,
+            "description": "Set once the account was deleted (anonymized)"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "stats": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayerStatsResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "status",
+          "username",
+          "language",
+          "isProfileComplete",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminUserListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUserResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AdminSessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "IOS",
+              "ANDROID",
+              "WEB"
+            ]
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "appVersion": {
+            "type": "object",
+            "nullable": true
+          },
+          "ip": {
+            "type": "object",
+            "nullable": true
+          },
+          "userAgent": {
+            "type": "object",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "revokeReason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "LOGOUT",
+              "LOGOUT_ALL",
+              "REUSE_DETECTED",
+              "BAN",
+              "ACCOUNT_DELETED",
+              "ADMIN_REVOKED",
+              "PASSWORD_CHANGED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "deviceId",
+          "createdAt",
+          "lastUsedAt",
+          "expiresAt"
+        ]
+      },
+      "AdminUserSocialDto": {
+        "type": "object",
+        "properties": {
+          "friends": {
+            "type": "number",
+            "description": "How many friends they have"
+          },
+          "blocksGiven": {
+            "type": "number",
+            "description": "How many players they blocked"
+          },
+          "blocksReceived": {
+            "type": "number",
+            "description": "How many players blocked them: many is a sign of a player others avoid"
+          }
+        },
+        "required": [
+          "friends",
+          "blocksGiven",
+          "blocksReceived"
+        ]
+      },
+      "AdminUserDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "PLAYER",
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "BANNED"
+            ]
+          },
+          "phone": {
+            "type": "object",
+            "nullable": true
+          },
+          "email": {
+            "type": "object",
+            "nullable": true
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          },
+          "isProfileComplete": {
+            "type": "boolean"
+          },
+          "banReason": {
+            "type": "object",
+            "nullable": true
+          },
+          "bannedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "bannedById": {
+            "type": "object",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "deletedAt": {
+            "type": "object",
+            "nullable": true,
+            "description": "Set once the account was deleted (anonymized)"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "stats": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayerStatsResponseDto"
+              }
+            ]
+          },
+          "recentSessions": {
+            "description": "The newest sessions, active or not",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSessionResponseDto"
+            }
+          },
+          "social": {
+            "description": "Friends and blocks, as numbers (never who)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminUserSocialDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "status",
+          "username",
+          "language",
+          "isProfileComplete",
+          "createdAt",
+          "updatedAt",
+          "recentSessions",
+          "social"
+        ]
+      },
+      "BanUserDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Kept on the account and in the audit log"
+          }
+        }
+      },
+      "CreateAdminDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "new.admin@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Sara",
+            "description": "2–20 Arabic or English letters, digits, spaces or _"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "SUPER_ADMIN"
+            ],
+            "default": "ADMIN"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ChangeRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "SUPER_ADMIN"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "AuditActorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true
+          },
+          "email": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "username"
+        ]
+      },
+      "AuditLogResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Null when the system itself acted (seed script)"
+          },
+          "actor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditActorDto"
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ADMIN_CREATE",
+              "ADMIN_PASSWORD_CHANGE",
+              "USER_BAN",
+              "USER_UNBAN",
+              "USER_ROLE_CHANGE",
+              "SETTING_UPDATE",
+              "MATCH_VIEW",
+              "MATCH_CANCEL",
+              "ROOM_CLOSE",
+              "RATING_ADJUST"
+            ]
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "User",
+              "AppSetting",
+              "Match",
+              "Room"
+            ]
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "description": "What changed, e.g. { from, to } or { reason }. Never contains secrets."
+          },
+          "ip": {
+            "type": "object",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "targetType",
+          "targetId",
+          "payload",
+          "createdAt"
+        ]
+      },
+      "AuditLogListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SocialSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "friends": {
+            "type": "number"
+          },
+          "incomingRequests": {
+            "type": "number",
+            "description": "The badge: requests waiting for my answer"
+          },
+          "outgoingRequests": {
+            "type": "number",
+            "description": "Requests I sent that nobody answered yet"
+          },
+          "blocks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "friends",
+          "incomingRequests",
+          "outgoingRequests",
+          "blocks"
+        ]
+      },
+      "FriendResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/PublicProfileResponseDto"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ONLINE",
+              "IN_MATCH",
+              "OFFLINE"
+            ]
+          },
+          "lastSeenAt": {
+            "type": "object",
+            "nullable": true,
+            "description": "When they were last connected; only for OFFLINE friends"
+          },
+          "since": {
+            "type": "string",
+            "description": "When you became friends"
+          }
+        },
+        "required": [
+          "user",
+          "status",
+          "since"
+        ]
+      },
+      "FriendListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true,
+            "description": "Pass as ?cursor= to get the next page; null when there is none"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "FriendRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "user": {
+            "description": "The other player: the sender of an incoming request, the receiver of an outgoing one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicProfileResponseDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user",
+          "createdAt"
+        ]
+      },
+      "FriendRequestListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendRequestResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true,
+            "description": "Pass as ?cursor= to get the next page; null when there is none. A page can hold fewer than `limit` items (requests from players who left are skipped)."
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "TargetUserDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The other player (from search, a friend list or a profile)"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "SendRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "REQUEST_SENT",
+              "NOW_FRIENDS"
+            ],
+            "description": "`NOW_FRIENDS` when that player had already asked you: the request was accepted instead."
+          },
+          "requestId": {
+            "type": "object",
+            "nullable": true,
+            "description": "The new request; null for NOW_FRIENDS"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PublicProfileResponseDto"
+          }
+        },
+        "required": [
+          "result",
+          "user"
+        ]
+      },
+      "BlockedUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/PublicProfileResponseDto"
+          },
+          "blockedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user",
+          "blockedAt"
+        ]
+      },
+      "BlockListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedUserResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true,
+            "description": "Pass as ?cursor= to get the next page; null when there is none"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ShareTextDto": {
+        "type": "object",
+        "properties": {
+          "ar": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ar",
+          "en"
+        ]
+      },
+      "InviteLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "K7M2QX4P",
+            "description": "My stable personal code"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://trix.example.com/i/K7M2QX4P"
+          },
+          "shareText": {
+            "description": "A message with the link, for the share sheet",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShareTextDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "url",
+          "shareText"
+        ]
+      },
+      "AdminMatchSeatDto": {
+        "type": "object",
+        "properties": {
+          "seat": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "userId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Null for a bot"
+          },
+          "username": {
+            "type": "object",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true
+          },
+          "isBot": {
+            "type": "boolean"
+          },
+          "finalScore": {
+            "type": "object",
+            "nullable": true,
+            "description": "Once the match has ended"
+          },
+          "placement": {
+            "type": "object",
+            "nullable": true,
+            "description": "Once the match has ended; ties share a rank"
+          },
+          "abandoned": {
+            "type": "boolean",
+            "description": "Stayed away past the reconnect window, or gave the seat up"
+          },
+          "team": {
+            "type": "object",
+            "nullable": true,
+            "description": "In a partnership match: 0 for seats 0 and 2, 1 for seats 1 and 3. Null in a solo match"
+          }
+        },
+        "required": [
+          "seat",
+          "isBot",
+          "abandoned"
+        ]
+      },
+      "AdminMatchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ]
+          },
+          "contextType": {
+            "type": "string",
+            "enum": [
+              "UNRANKED_BOTS",
+              "PRIVATE_ROOM",
+              "TOURNAMENT"
+            ]
+          },
+          "contextRefId": {
+            "type": "object",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING_FOR_PLAYERS",
+              "IN_PROGRESS",
+              "FINISHED",
+              "CANCELLED"
+            ]
+          },
+          "endReason": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "CANCELLED",
+              "FORFEIT"
+            ],
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "endedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminMatchSeatDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "teamMode",
+          "contextType",
+          "status",
+          "createdAt",
+          "seats"
+        ]
+      },
+      "AdminMatchListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminMatchDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AdminMatchLiveSeatDto": {
+        "type": "object",
+        "properties": {
+          "seat": {
+            "type": "number"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "controlledByBot": {
+            "type": "boolean"
+          },
+          "forfeited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "seat",
+          "connected",
+          "controlledByBot",
+          "forfeited"
+        ]
+      },
+      "AdminMatchDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ]
+          },
+          "contextType": {
+            "type": "string",
+            "enum": [
+              "UNRANKED_BOTS",
+              "PRIVATE_ROOM",
+              "TOURNAMENT"
+            ]
+          },
+          "contextRefId": {
+            "type": "object",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING_FOR_PLAYERS",
+              "IN_PROGRESS",
+              "FINISHED",
+              "CANCELLED"
+            ]
+          },
+          "endReason": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "CANCELLED",
+              "FORFEIT"
+            ],
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "endedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminMatchSeatDto"
+            }
+          },
+          "live": {
+            "type": "boolean",
+            "description": "The match is still in Redis (waiting or being played, or just ended)"
+          },
+          "liveSeats": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminMatchLiveSeatDto"
+            }
+          },
+          "game": {
+            "type": "object",
+            "nullable": true,
+            "description": "The game: `config`, `phase`, `currentSeat`, `totals`, `completedDeals` and, while a deal is being played, `deal` with every seat's **hand**. For a match that has ended it is rebuilt from the log (no deal left). Null if there is no game (it never started). Reading this is written to the audit log."
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "teamMode",
+          "contextType",
+          "status",
+          "createdAt",
+          "seats",
+          "live"
+        ]
+      },
+      "AdminMatchReplayDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING_FOR_PLAYERS",
+              "IN_PROGRESS",
+              "FINISHED",
+              "CANCELLED"
+            ]
+          },
+          "endReason": {
+            "type": "object",
+            "nullable": true
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "actions": {
+            "description": "Every move: seq, seat, action, source, time",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "deals": {
+            "description": "The hands of each deal as dealt (`startingHands`), for the deals played so far. A match still being played does not reveal the deals to come.",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "result": {
+            "type": "object",
+            "nullable": true,
+            "description": "The result, once the match has ended"
+          },
+          "config": {
+            "type": "object",
+            "nullable": true,
+            "description": "The game settings. With `deckPlan` and `actions`, the game can be replayed exactly."
+          },
+          "deckPlan": {
+            "nullable": true,
+            "description": "The shuffled 52-card order of every deal. Only for a match that has ended: while it is being played it would give away the deals to come.",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "matchId",
+          "mode",
+          "status",
+          "live",
+          "actions",
+          "deals"
+        ]
+      },
+      "CancelMatchDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why: kept in the audit log",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateBotsMatchDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ],
+            "default": "SOLO",
+            "description": "`PARTNERSHIP`: seats 0 + 2 against 1 + 3. With a `partnerUserId` the second human is your partner (seat 2)"
+          },
+          "partnerUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A second human, seated at seat 2 (seat 1 and 3 stay bots). The match starts when both have joined. The load script uses it."
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "CreateBotsMatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Join it over the socket: `match:join`"
+          }
+        },
+        "required": [
+          "matchId"
+        ]
+      },
+      "StartBotsMatchDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ],
+            "default": "SOLO",
+            "description": "`PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3; I am in seat 0, so my partner is the bot in seat 2"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "StartBotsMatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Join it over the socket with `match:join` (docs/protocol.md). The match starts when you do, and is cancelled if you do not within a minute."
+          }
+        },
+        "required": [
+          "matchId"
+        ]
+      },
+      "ActiveMatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The match I am in right now, whatever started it (join it again with `match:join`); null when I am in none"
+          }
+        }
+      },
+      "CreateRoomDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ],
+            "default": "SOLO",
+            "description": "`PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3 (the host can change it, and the seats, in the lobby)"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "RoomMemberResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/PublicProfileResponseDto"
+          },
+          "seat": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "isHost": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": "number",
+            "description": "Milliseconds since the epoch"
+          },
+          "team": {
+            "type": "number",
+            "enum": [0, 1],
+            "nullable": true,
+            "description": "In a partnership room the team of this seat (seats 0 and 2: team 0, seats 1 and 3: team 1); two players are partners when it is the same. Null in a solo room"
+          }
+        },
+        "required": [
+          "user",
+          "seat",
+          "isHost",
+          "joinedAt"
+        ]
+      },
+      "RoomResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "TRX-1234"
+          },
+          "link": {
+            "type": "string",
+            "example": "https://trix.example.com/r/TRX-1234"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "LOBBY",
+              "PLAYING"
+            ]
+          },
+          "matchId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "hostId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "members": {
+            "description": "In seat order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomMemberResponseDto"
+            }
+          },
+          "version": {
+            "type": "number",
+            "description": "Goes up with every change; ignore anything not newer than what you hold"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "link",
+          "mode",
+          "teamMode",
+          "status",
+          "hostId",
+          "members",
+          "version"
+        ]
+      },
+      "JoinRoomDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "TRX-1234",
+            "description": "The room code, as typed or taken from a link (case, spaces and a missing dash do not matter)"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "CurrentRoomResponseDto": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomResponseDto"
+              }
+            ]
+          }
+        }
+      },
+      "RoomUserDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "UpdateRoomDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ],
+            "description": "At least one of `mode` and `teamMode` is required"
+          }
+        }
+      },
+      "MoveSeatDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The player to move (the host may move themselves too)"
+          },
+          "seat": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "userId",
+          "seat"
+        ]
+      },
+      "StartRoomResponseDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Join it over the socket with `match:join`"
+          }
+        },
+        "required": [
+          "matchId"
+        ]
+      },
+      "AdminRoomMemberDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "object",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "object",
+            "nullable": true
+          },
+          "seat": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "isHost": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "seat",
+          "isHost",
+          "joinedAt"
+        ]
+      },
+      "AdminRoomDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "TRX-1234"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRIX",
+              "COMPLEX"
+            ]
+          },
+          "teamMode": {
+            "type": "string",
+            "enum": [
+              "SOLO",
+              "PARTNERSHIP"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "LOBBY",
+              "PLAYING"
+            ]
+          },
+          "matchId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The match being played"
+          },
+          "hostId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "members": {
+            "description": "In seat order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRoomMemberDto"
+            }
+          },
+          "matchesStarted": {
+            "type": "number",
+            "description": "How many matches the room has started"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "description": "The last change; the room closes `rooms.idleMinutes` after it"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "mode",
+          "teamMode",
+          "status",
+          "hostId",
+          "members",
+          "matchesStarted",
+          "createdAt",
+          "lastActivityAt"
+        ]
+      },
+      "AdminRoomListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRoomDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CloseRoomDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why: kept in the audit log",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RatingTierDto": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "number",
+            "description": "The rating a player needs to be in this tier"
+          },
+          "suit": {
+            "type": "string",
+            "enum": [
+              "DIAMONDS",
+              "CLUBS",
+              "HEARTS",
+              "SPADES"
+            ]
+          },
+          "titleAr": {
+            "type": "string"
+          },
+          "titleEn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "min",
+          "suit",
+          "titleAr",
+          "titleEn"
+        ]
+      },
+      "RatingTiersResponseDto": {
+        "type": "object",
+        "properties": {
+          "tiers": {
+            "description": "Lowest tier first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingTierDto"
+            }
+          }
+        },
+        "required": [
+          "tiers"
+        ]
+      },
+      "RatingAdjustDto": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000,
+            "description": "Points to add (negative to take away); not zero"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Why: kept in the ledger and the audit log"
+          }
+        },
+        "required": [
+          "delta",
+          "reason"
+        ]
+      },
+      "RatingChangeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "delta": {
+            "type": "number"
+          },
+          "before": {
+            "type": "number"
+          },
+          "after": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "MATCH_WIN",
+              "MATCH_LOSS",
+              "WITHDRAW",
+              "TOURNAMENT_BONUS",
+              "ADMIN_ADJUST"
+            ]
+          },
+          "matchId": {
+            "type": "object",
+            "nullable": true
+          },
+          "tournamentId": {
+            "type": "object",
+            "nullable": true
+          },
+          "actorId": {
+            "type": "object",
+            "nullable": true,
+            "description": "The admin, for a manual adjustment"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true,
+            "description": "The admin's reason, for a manual adjustment"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "delta",
+          "before",
+          "after",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "RatingAdjustResponseDto": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/RatingChangeResponseDto"
+          },
+          "tier": {
+            "description": "The tier the new rating belongs to",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RatingTierDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "change",
+          "tier"
+        ]
+      },
+      "RatingHistoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingChangeResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      }
+    }
+  }
+}
