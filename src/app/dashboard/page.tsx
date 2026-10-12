@@ -1,25 +1,109 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Card, Col, Row, Skeleton, Tag, theme, Typography } from "antd";
-import { TeamOutlined, ThunderboltOutlined, TrophyOutlined } from "@ant-design/icons";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { Alert, Button, Card, Col, Empty, List, Row, Skeleton, Space, Tag, theme, Typography } from "antd";
+import {
+  AppstoreOutlined,
+  ReloadOutlined,
+  TeamOutlined,
+  ThunderboltOutlined,
+  TrophyOutlined,
+  FireOutlined,
+} from "@ant-design/icons";
 import { api } from "@/lib/api";
+import { useFormat, useT } from "@i18n";
+import type { AdminMatch, AdminRoom, Paged } from "@/types/admin";
+import { ModeTags, SeatLine } from "@components/admin-ui";
 
 const { Title, Text } = Typography;
 
-type StatProps = {
+type TournamentRow = {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  mode: "TRIX" | "COMPLEX";
+  status: string;
+  startsAt: string;
+  registeredCount: number;
+  minPlayers: number;
+};
+
+type Count = { value: number; capped: boolean };
+
+const TOURNAMENT_STATUS_COLOR: Record<string, string> = {
+  SCHEDULED: "blue",
+  REGISTRATION_OPEN: "green",
+  REGISTRATION_CLOSED: "orange",
+  IN_PROGRESS: "processing",
+  FINISHED: "default",
+  CANCELLED: "red",
+};
+
+/**
+ * The backend has no totals endpoint yet, so counts walk the cursor pages (100 per page) up to a cap.
+ * `stop` ends the walk early on a newest-first list (e.g. the first match created before today).
+ */
+async function countPaged<T>(
+  endpoint: string,
+  params: Record<string, string | number>,
+  { maxPages = 10, stop }: { maxPages?: number; stop?: (item: T) => boolean } = {},
+): Promise<Count & { first: T[] }> {
+  let cursor: string | null = null;
+  let value = 0;
+  let first: T[] = [];
+  for (let page = 0; page < maxPages; page++) {
+    const res: { data: Paged<T> } = await api.get<Paged<T>>(endpoint, {
+      params: { ...params, limit: 100, ...(cursor ? { cursor } : {}) },
+    });
+    const items = res.data.items ?? [];
+    if (page === 0) first = items;
+    if (stop) {
+      const cut = items.findIndex(stop);
+      if (cut >= 0) return { value: value + cut, capped: false, first };
+    }
+    value += items.length;
+    cursor = res.data.nextCursor ?? null;
+    if (!cursor) return { value, capped: false, first };
+  }
+  return { value, capped: true, first };
+}
+
+function damascusToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Damascus" }).format(new Date());
+}
+
+function startOfToday(): number {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function StatCard({
+  title,
+  value,
+  icon,
+  tint,
+  loading,
+  hint,
+  onClick,
+}: {
   title: string;
   value: ReactNode;
   icon: ReactNode;
   tint: string;
   loading?: boolean;
-  pending?: boolean;
-};
-
-function StatCard({ title, value, icon, tint, loading, pending }: StatProps) {
+  hint?: ReactNode;
+  onClick?: () => void;
+}) {
   const { token } = theme.useToken();
   return (
-    <Card styles={{ body: { padding: 20 } }} style={{ height: "100%" }}>
+    <Card
+      hoverable={!!onClick}
+      onClick={onClick}
+      styles={{ body: { padding: 20 } }}
+      style={{ height: "100%", cursor: onClick ? "pointer" : undefined }}
+    >
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
           <Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>
@@ -28,33 +112,26 @@ function StatCard({ title, value, icon, tint, loading, pending }: StatProps) {
           {loading ? (
             <Skeleton.Input active size="small" style={{ width: 72, minWidth: 72 }} />
           ) : (
-            <span
-              style={{
-                fontSize: 30,
-                fontWeight: 700,
-                lineHeight: 1.1,
-                fontVariantNumeric: "tabular-nums",
-                color: pending ? token.colorTextTertiary : token.colorText,
-              }}
-            >
+            <span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: "tabular-nums", color: token.colorText }}>
               {value}
             </span>
           )}
-          {pending && (
-            <Tag bordered={false} style={{ width: "fit-content", marginTop: 2 }}>
-              Coming soon
-            </Tag>
+          {hint && !loading && (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {hint}
+            </Text>
           )}
         </div>
         <span
+          aria-hidden
           style={{
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
+            flexShrink: 0,
             borderRadius: 12,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 20,
+            display: "grid",
+            placeItems: "center",
+            fontSize: 19,
             color: tint,
             background: `${tint}1F`,
           }}
@@ -67,66 +144,226 @@ function StatCard({ title, value, icon, tint, loading, pending }: StatProps) {
 }
 
 export default function DashboardPage() {
+  const t = useT();
+  const { date, locale } = useFormat();
+  const router = useRouter();
   const { token } = theme.useToken();
-  const [usersCount, setUsersCount] = useState<number | null>(null);
+
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
+  const [players, setPlayers] = useState<Count | null>(null);
+  const [live, setLive] = useState<Count | null>(null);
+  const [liveMatches, setLiveMatches] = useState<AdminMatch[]>([]);
+  const [today, setToday] = useState<Count | null>(null);
+  const [rooms, setRooms] = useState<{ open: number; playing: number } | null>(null);
+  const [tournaments, setTournaments] = useState<TournamentRow[]>([]);
+  const [tournamentsOk, setTournamentsOk] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const failed: string[] = [];
+    const since = startOfToday();
+
+    const tasks: Promise<void>[] = [
+      countPaged("/api/v1/admin/users", { role: "PLAYER" })
+        .then((c) => setPlayers(c))
+        .catch(() => {
+          failed.push(t("Players"));
+        }),
+      countPaged<AdminMatch>("/api/v1/admin/matches", { status: "IN_PROGRESS" }, { maxPages: 5 })
+        .then((c) => {
+          setLive(c);
+          setLiveMatches(c.first.slice(0, 6));
+        })
+        .catch(() => {
+          failed.push(t("Live matches"));
+        }),
+      countPaged<AdminMatch>("/api/v1/admin/matches", {}, { stop: (m) => new Date(m.createdAt).getTime() < since })
+        .then((c) => setToday(c))
+        .catch(() => {
+          failed.push(t("Matches today"));
+        }),
+      countPaged<AdminRoom>("/api/v1/admin/rooms", {}, { maxPages: 5 })
+        .then((c) => setRooms({ open: c.value, playing: c.first.filter((r) => r.status === "PLAYING").length }))
+        .catch(() => {
+          failed.push(t("Open rooms"));
+        }),
+      api
+        .get<Paged<TournamentRow>>("/api/v1/admin/tournaments", { params: { date: damascusToday(), limit: 50 } })
+        .then((r) => {
+          setTournamentsOk(true);
+          setTournaments([...(r.data.items ?? [])].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()));
+        })
+        .catch(() => {
+          setTournamentsOk(false);
+          failed.push(t("Tournaments today"));
+        }),
+    ];
+
+    await Promise.all(tasks);
+    setErrors(failed);
+    setLoading(false);
+  }, [t]);
 
   useEffect(() => {
-    api
-      .get("/api/v1/admin/users")
-      .then((response) => {
-        const result = response.data;
+    void load();
+  }, [load]);
 
-        const users = Array.isArray(result) ? result : result.data ?? result.items ?? [];
-
-        setUsersCount(
-          typeof result.total === "number"
-            ? result.total
-            : typeof result.meta?.total === "number"
-              ? result.meta.total
-              : users.length,
-        );
-      })
-      .catch((err) => {
-        setError(err.response?.data?.message ?? "Failed to load dashboard statistics.");
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  const today = new Date().toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const fmt = (c: Count | null) => (c ? `${c.value}${c.capped ? "+" : ""}` : "—");
+  const time = (v: string) =>
+    new Date(v).toLocaleTimeString(locale === "ar" ? "ar-SY-u-nu-latn" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+  const running = tournaments.filter((x) => x.status === "IN_PROGRESS").length;
 
   return (
     <div>
-      <div style={{ marginBottom: 24 }}>
-        <Title level={3} style={{ margin: 0 }}>
-          Overview
-        </Title>
-        <Text type="secondary">{today}</Text>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
+        <div>
+          <Title level={3} style={{ margin: 0 }}>
+            {t("Overview")}
+          </Title>
+          <Text type="secondary">{date(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Text>
+        </div>
+        <Button icon={<ReloadOutlined />} onClick={() => void load()} loading={loading}>
+          {t("Refresh")}
+        </Button>
       </div>
 
-      {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 20 }} />}
+      {errors.length > 0 && (
+        <Alert
+          type="error"
+          showIcon
+          message={t("Could not load: {what}", { what: errors.join(locale === "ar" ? "، " : ", ") })}
+          style={{ marginBottom: 20 }}
+        />
+      )}
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} lg={8}>
+        <Col xs={24} sm={12} xl={6}>
           <StatCard
-            title="Players"
-            value={usersCount ?? 0}
+            title={t("Players")}
+            value={fmt(players)}
             icon={<TeamOutlined />}
             tint={token.colorPrimary}
-            loading={loading}
+            loading={loading && !players}
+            onClick={() => router.push("/users")}
           />
         </Col>
-        <Col xs={24} sm={12} lg={8}>
-          <StatCard title="Matches today" value="—" icon={<ThunderboltOutlined />} tint="#4CC38A" pending />
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            title={t("Live matches")}
+            value={fmt(live)}
+            icon={<FireOutlined />}
+            tint="#E8774A"
+            loading={loading && !live}
+            hint={today ? t("{n} matches today", { n: fmt(today) }) : undefined}
+            onClick={() => router.push("/matches?status=IN_PROGRESS")}
+          />
         </Col>
-        <Col xs={24} sm={12} lg={8}>
-          <StatCard title="Tournaments today" value="—" icon={<TrophyOutlined />} tint="#6AA9E0" pending />
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            title={t("Tournaments today")}
+            value={tournamentsOk ? tournaments.length : "—"}
+            icon={<TrophyOutlined />}
+            tint="#6AA9E0"
+            loading={loading && tournaments.length === 0}
+            hint={running ? t("{n} running now", { n: running }) : undefined}
+            onClick={() => router.push("/tournaments")}
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            title={t("Open rooms")}
+            value={rooms ? rooms.open : "—"}
+            icon={<AppstoreOutlined />}
+            tint="#4CC38A"
+            loading={loading && !rooms}
+            hint={rooms && rooms.playing ? t("{n} playing now", { n: rooms.playing }) : undefined}
+            onClick={() => router.push("/rooms")}
+          />
+        </Col>
+
+        <Col xs={24} xl={12}>
+          <Card
+            title={
+              <Space>
+                <TrophyOutlined style={{ color: "#6AA9E0" }} />
+                {t("Today's tournaments")}
+              </Space>
+            }
+            extra={<a onClick={() => router.push("/tournaments")}>{t("View all")}</a>}
+            style={{ height: "100%" }}
+            styles={{ body: { paddingTop: 4, paddingBottom: 4 } }}
+          >
+            {loading && tournaments.length === 0 ? (
+              <Skeleton active paragraph={{ rows: 4 }} style={{ padding: "16px 0" }} />
+            ) : tournaments.length === 0 ? (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("No tournaments today.")} />
+            ) : (
+              <List
+                dataSource={tournaments}
+                renderItem={(x) => (
+                  <List.Item
+                    style={{ cursor: "pointer" }}
+                    onClick={() => router.push(`/tournaments/${x.id}`)}
+                    extra={<Tag color={TOURNAMENT_STATUS_COLOR[x.status]}>{t(x.status)}</Tag>}
+                  >
+                    <Space size={14}>
+                      <Text strong style={{ fontVariantNumeric: "tabular-nums", minWidth: 46, display: "inline-block" }}>
+                        {time(x.startsAt)}
+                      </Text>
+                      <Space direction="vertical" size={0}>
+                        <Text strong>{locale === "ar" ? x.nameAr : x.nameEn}</Text>
+                        <Space size={6}>
+                          <ModeTags mode={x.mode} />
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {t("{n} registered", { n: x.registeredCount })}
+                          </Text>
+                        </Space>
+                      </Space>
+                    </Space>
+                  </List.Item>
+                )}
+              />
+            )}
+          </Card>
+        </Col>
+
+        <Col xs={24} xl={12}>
+          <Card
+            title={
+              <Space>
+                <ThunderboltOutlined style={{ color: "#E8774A" }} />
+                {t("Live matches")}
+              </Space>
+            }
+            extra={<a onClick={() => router.push("/matches?status=IN_PROGRESS")}>{t("View all")}</a>}
+            style={{ height: "100%" }}
+            styles={{ body: { paddingTop: 4, paddingBottom: 4 } }}
+          >
+            {loading && liveMatches.length === 0 ? (
+              <Skeleton active paragraph={{ rows: 4 }} style={{ padding: "16px 0" }} />
+            ) : liveMatches.length === 0 ? (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("No match is being played right now.")} />
+            ) : (
+              <List
+                dataSource={liveMatches}
+                renderItem={(m) => (
+                  <List.Item style={{ cursor: "pointer" }} onClick={() => router.push(`/matches/${m.id}`)} extra={<Tag>{t(m.contextType)}</Tag>}>
+                    <Space direction="vertical" size={2}>
+                      <ModeTags mode={m.mode} teamMode={m.teamMode} />
+                      <Space size={14} wrap>
+                        {[...m.seats]
+                          .filter((s) => !s.isBot)
+                          .map((s) => (
+                            <SeatLine key={s.seat} seat={s} showScore={false} />
+                          ))}
+                      </Space>
+                    </Space>
+                  </List.Item>
+                )}
+              />
+            )}
+          </Card>
         </Col>
       </Row>
     </div>

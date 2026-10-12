@@ -20,6 +20,8 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import { api } from "@lib/api";
 import { useRouter } from "next/navigation";
+import { useFormat, useT } from "@i18n";
+import { useLocale } from "@contexts/locale";
 type AdminRole = "ADMIN" | "SUPER_ADMIN";
 
 type AdminUser = {
@@ -70,6 +72,11 @@ async function fetchAllAdmins(role: AdminRole) {
 
 export default function AdminsPage() {
     const router = useRouter();
+  const t = useT();
+  const { locale } = useLocale();
+  const { date: formatDay } = useFormat();
+  const roleLabel = (role: AdminRole) =>
+    locale === "ar" ? t(`role.${role}`) : role;
 const [authorized, setAuthorized] = useState(false);
 const [checkingAccess, setCheckingAccess] = useState(true);
 
@@ -132,12 +139,12 @@ useEffect(() => {
     } catch (error: any) {
       message.error(
         error.response?.data?.message ??
-          "Failed to load administrators",
+          t("Failed to load administrators"),
       );
     } finally {
       setLoading(false);
     }
-  }, [message]);
+  }, [message, t]);
 
   useEffect(() => {
     try {
@@ -167,14 +174,14 @@ useEffect(() => {
         role: values.role,
       });
 
-      message.success("Administrator created successfully");
+      message.success(t("Administrator created successfully"));
       setCreateOpen(false);
       form.resetFields();
       await loadAdmins();
     } catch (error: any) {
       message.error(
         error.response?.data?.message ??
-          "Failed to create administrator",
+          t("Failed to create administrator"),
       );
     } finally {
       setCreating(false);
@@ -183,7 +190,7 @@ useEffect(() => {
 
   const changeRole = (admin: AdminUser) => {
     if (admin.id === currentUserId) {
-      message.warning("You cannot change your own role");
+      message.warning(t("You cannot change your own role"));
       return;
     }
 
@@ -191,19 +198,29 @@ useEffect(() => {
       admin.role === "ADMIN" ? "SUPER_ADMIN" : "ADMIN";
 
     modal.confirm({
-      title: "Change administrator role?",
+      title: t("Change administrator role?"),
       content: (
         <>
-          Change{" "}
-          <strong>
-            {admin.displayName || admin.email || admin.id}
-          </strong>{" "}
-          from <strong>{admin.role}</strong> to{" "}
-          <strong>{newRole}</strong>?
+          {t("Change {name} from {from} to {to}?")
+            .split(/(\{\w+\})/)
+            .map((part, index) => {
+              const values: Record<string, string> = {
+                "{name}": admin.displayName || admin.email || admin.id,
+                "{from}": roleLabel(admin.role),
+                "{to}": roleLabel(newRole),
+              };
+              const value = values[part];
+
+              return value !== undefined ? (
+                <strong key={index}>{value}</strong>
+              ) : (
+                part
+              );
+            })}
         </>
       ),
-      okText: "Confirm",
-      cancelText: "Cancel",
+      okText: t("Confirm"),
+      cancelText: t("Cancel"),
       onOk: async () => {
         try {
           await api.patch(
@@ -211,12 +228,12 @@ useEffect(() => {
             { role: newRole },
           );
 
-          message.success(`Role changed to ${newRole}`);
+          message.success(t("Role changed to {role}", { role: roleLabel(newRole) }));
           await loadAdmins();
         } catch (error: any) {
           message.error(
             error.response?.data?.message ??
-              "Failed to change administrator role",
+              t("Failed to change administrator role"),
           );
           throw error;
         }
@@ -226,48 +243,47 @@ useEffect(() => {
 
   const columns: ColumnsType<AdminUser> = [
     {
-      title: "Administrator",
+      title: t("Administrator"),
       key: "administrator",
       render: (_, admin) => (
         <Space direction="vertical" size={0}>
           <Typography.Text strong>
-            {admin.displayName || admin.username || "Unnamed"}
+            {admin.displayName || admin.username || t("Unnamed")}
           </Typography.Text>
           <Typography.Text type="secondary">
-            {admin.email || "No email"}
+            {admin.email || t("No email")}
           </Typography.Text>
         </Space>
       ),
     },
     {
-      title: "Role",
+      title: t("Role"),
       dataIndex: "role",
       key: "role",
       render: (role: AdminRole) => (
         <Tag color={role === "SUPER_ADMIN" ? "purple" : "blue"}>
-          {role}
+          {roleLabel(role)}
         </Tag>
       ),
     },
     {
-      title: "Status",
+      title: t("Status"),
       dataIndex: "status",
       key: "status",
       render: (status: AdminUser["status"]) => (
         <Tag color={status === "ACTIVE" ? "green" : "red"}>
-          {status}
+          {t(status)}
         </Tag>
       ),
     },
     {
-      title: "Created",
+      title: t("Created"),
       dataIndex: "createdAt",
       key: "createdAt",
-      render: (date: string) =>
-        date ? new Date(date).toLocaleDateString() : "—",
+      render: (date: string) => formatDay(date),
     },
     {
-      title: "Actions",
+      title: t("Actions"),
       key: "actions",
       render: (_, admin) => (
         <Button
@@ -275,8 +291,8 @@ useEffect(() => {
           onClick={() => changeRole(admin)}
         >
           {admin.role === "ADMIN"
-            ? "Promote to Super Admin"
-            : "Demote to Admin"}
+            ? t("Promote to Super Admin")
+            : t("Demote to Admin")}
         </Button>
       ),
     },
@@ -302,10 +318,10 @@ if (!authorized) {
       >
         <div>
           <Typography.Title level={2} style={{ margin: 0 }}>
-            Administrator Management
+            {t("Administrator Management")}
           </Typography.Title>
           <Typography.Text type="secondary">
-            Create administrators and manage staff roles.
+            {t("Create administrators and manage staff roles.")}
           </Typography.Text>
         </div>
 
@@ -317,15 +333,15 @@ if (!authorized) {
             setCreateOpen(true);
           }}
         >
-          Create Administrator
+          {t("Create Administrator")}
         </Button>
       </div>
 
       <Alert
         type="info"
         showIcon
-        message="Restricted access"
-        description="These operations require SUPER_ADMIN privileges. The backend remains responsible for enforcing permissions and preventing invalid role changes."
+        message={t("Restricted access")}
+        description={t("These operations require SUPER_ADMIN privileges. The backend remains responsible for enforcing permissions and preventing invalid role changes.")}
       />
 
       <Card>
@@ -336,7 +352,7 @@ if (!authorized) {
             dataSource={admins}
             pagination={{ pageSize: 10, showSizeChanger: true }}
             locale={{
-              emptyText: "No administrators found",
+              emptyText: t("No administrators found"),
             }}
             scroll={{ x: 850 }}
           />
@@ -344,11 +360,11 @@ if (!authorized) {
       </Card>
 
       <Modal
-        title="Create Administrator"
+        title={t("Create Administrator")}
         open={createOpen}
         onCancel={() => setCreateOpen(false)}
         onOk={() => form.submit()}
-        okText="Create"
+        okText={t("Create")}
         confirmLoading={creating}
         destroyOnHidden
       >
@@ -360,10 +376,10 @@ if (!authorized) {
         >
           <Form.Item
             name="email"
-            label="Email"
+            label={t("Email")}
             rules={[
-              { required: true, message: "Email is required" },
-              { type: "email", message: "Enter a valid email" },
+              { required: true, message: t("Email is required") },
+              { type: "email", message: t("Enter a valid email") },
             ]}
           >
             <Input
@@ -375,59 +391,59 @@ if (!authorized) {
 
           <Form.Item
             name="password"
-            label="Password"
+            label={t("Password")}
             rules={[
-              { required: true, message: "Password is required" },
+              { required: true, message: t("Password is required") },
               {
                 min: 12,
-                message: "Password must be at least 12 characters",
+                message: t("Password must be at least 12 characters"),
               },
               {
                 max: 128,
-                message: "Password cannot exceed 128 characters",
+                message: t("Password cannot exceed 128 characters"),
               },
             ]}
           >
             <Input.Password
               autoComplete="new-password"
-              placeholder="At least 12 characters"
+              placeholder={t("At least 12 characters")}
             />
           </Form.Item>
 
           <Form.Item
             name="displayName"
-            label="Display Name (optional)"
+            label={t("Display Name (optional)")}
             rules={[
               {
                 min: 2,
-                message: "Display name must be at least 2 characters",
+                message: t("Display name must be at least 2 characters"),
               },
               {
                 max: 20,
-                message: "Display name cannot exceed 20 characters",
+                message: t("Display name cannot exceed 20 characters"),
               },
               {
                 pattern: /^[\p{L}\p{M}\d _]+$/u,
                 message:
-                  "Use Arabic or English letters, digits, spaces or underscores",
+                  t("Use Arabic or English letters, digits, spaces or underscores"),
               },
             ]}
           >
             <Input
               maxLength={20}
-              placeholder="Display name"
+              placeholder={t("Display name")}
             />
           </Form.Item>
 
           <Form.Item
             name="role"
-            label="Role"
+            label={t("Role")}
             rules={[{ required: true }]}
           >
             <Select
               options={[
-                { label: "Admin", value: "ADMIN" },
-                { label: "Super Admin", value: "SUPER_ADMIN" },
+                { label: locale === "ar" ? t("role.ADMIN") : "Admin", value: "ADMIN" },
+                { label: locale === "ar" ? t("role.SUPER_ADMIN") : "Super Admin", value: "SUPER_ADMIN" },
               ]}
             />
           </Form.Item>

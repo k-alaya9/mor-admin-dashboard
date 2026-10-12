@@ -11,9 +11,6 @@ import { useEffect, useState } from "react";
 import { dataProvider } from "@providers/data-provider";
 import { authProvider } from "@providers/auth-provider";
 import { ColorModeContextProvider } from "@contexts/color-mode";
-import { ConfigProvider } from "antd";
-import arEG from "antd/locale/ar_EG";
-import enUS from "antd/locale/en_US";
 import { useLocale } from "@contexts/locale";
 import { DevtoolsProvider } from "@providers/devtools";
 import {
@@ -23,8 +20,11 @@ import {
   FileSearchOutlined ,
   SettingOutlined ,
   ClockCircleOutlined,
-  TrophyOutlined
+  TrophyOutlined,
+  ThunderboltOutlined,
+  AppstoreOutlined,
 } from "@ant-design/icons";
+import { useT } from "@i18n";
 import { usePathname } from "next/navigation";
 import { Header } from "@components/header";
 import { BrandTitle } from "@components/brand";
@@ -34,8 +34,18 @@ type Props = {
 };
 export default function RefineClient({ children, defaultMode }: Props) {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
-const { locale } = useLocale();
-const isArabic = locale === "ar";
+const { locale, setLocale } = useLocale();
+const t = useT();
+const i18nProvider = {
+  // Refine calls translate(key, defaultMessage) or translate(key, options, defaultMessage).
+  translate: (key: string, options?: unknown, defaultMessage?: string) => {
+    const fallback = typeof options === "string" ? options : defaultMessage;
+    const vars = options && typeof options === "object" ? (options as Record<string, string>) : undefined;
+    return t(fallback ?? key, vars);
+  },
+  changeLocale: async (lang: string) => setLocale(lang === "ar" ? "ar" : "en"),
+  getLocale: () => locale,
+};
 useEffect(() => {
   try {
     const storedUser = localStorage.getItem("trix_user");
@@ -61,12 +71,13 @@ const pathname = usePathname();
   dataProvider={dataProvider}
   authProvider={authProvider}
   notificationProvider={useNotificationProvider}
+  i18nProvider={i18nProvider}
   resources={[
     {
       name: "dashboard",
       list: "/dashboard",
       meta: {
-        label: "Dashboard",
+        label: t("Dashboard"),
         icon: <DashboardOutlined />,
       },
     },
@@ -74,7 +85,7 @@ const pathname = usePathname();
       name: "users",
       list: "/users",
       meta: {
-        label: "Users",
+        label: t("Users"),
         icon: <UserOutlined />,
       },
     },
@@ -84,7 +95,7 @@ const pathname = usePathname();
             name: "admins",
             list: "/admins",
             meta: {
-              label: "Administrators",
+              label: t("Administrators"),
               icon: <SafetyCertificateOutlined />,
             },
           },
@@ -94,7 +105,7 @@ const pathname = usePathname();
   name: "tournaments",
   list: "/tournaments",
   meta: {
-    label: "Tournaments",
+    label: t("Tournaments"),
     icon: <TrophyOutlined />,
   },
 },
@@ -102,15 +113,32 @@ const pathname = usePathname();
   name: "tournament-slots",
   list: "/tournament-slots",
   meta: {
-    label: "Tournament Slots",
+    label: t("Tournament Slots"),
     icon: <ClockCircleOutlined />,
+  },
+},
+{
+  name: "matches",
+  list: "/matches",
+  show: "/matches/:id",
+  meta: {
+    label: t("Matches"),
+    icon: <ThunderboltOutlined />,
+  },
+},
+{
+  name: "rooms",
+  list: "/rooms",
+  meta: {
+    label: t("Rooms"),
+    icon: <AppstoreOutlined />,
   },
 },
 {
   name: "audit-logs",
   list: "/audit-logs",
   meta: {
-    label: "Audit Logs",
+    label: t("Audit Logs"),
     icon: <FileSearchOutlined />,
   },
 },
@@ -118,7 +146,7 @@ const pathname = usePathname();
   name: "change-password",
   list: "/change-password",
   meta: {
-    label: "Change Password",
+    label: t("Change Password"),
     icon: <LockOutlined />,
   },
 },
@@ -126,7 +154,7 @@ const pathname = usePathname();
   name: "settings",
   list: "/settings",
   meta: {
-    label: "Settings",
+    label: t("Settings"),
     icon: <SettingOutlined />,
   },
 },
@@ -134,7 +162,7 @@ const pathname = usePathname();
   name: "sessions",
   list: "/sessions",
   meta: {
-    label: "Active Sessions",
+    label: t("Active Sessions"),
     icon: <SafetyCertificateOutlined />,
   },
 },

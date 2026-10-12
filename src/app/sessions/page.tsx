@@ -23,6 +23,7 @@ import {
   SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
+import { useFormat, useT } from "@i18n";
 
 const { Title, Text } = Typography;
 
@@ -44,22 +45,16 @@ type SessionListResponse = {
   items: Session[];
 };
 
-function formatDate(value: string) {
-  const date = new Date(value);
+type Translate = (key: string) => string;
 
-  if (Number.isNaN(date.getTime())) return value;
-
-  return date.toLocaleString();
-}
-
-function getPlatformLabel(platform: Platform) {
+function getPlatformLabel(platform: Platform, t: Translate) {
   switch (platform) {
     case "IOS":
       return "iOS";
     case "ANDROID":
       return "Android";
     case "WEB":
-      return "Web";
+      return t("Web");
     default:
       return platform;
   }
@@ -77,17 +72,19 @@ function PlatformIcon({ platform }: { platform: Platform }) {
   return <DesktopOutlined />;
 }
 
-function getErrorMessage(error: any) {
+function getErrorMessage(error: any, t: Translate) {
   const value =
     error?.response?.data?.message ??
     error?.message ??
-    "Something went wrong.";
+    t("Something went wrong.");
 
   return Array.isArray(value) ? value.join(", ") : value;
 }
 
 export default function SessionsPage() {
   const { message, modal } = App.useApp();
+  const t = useT();
+  const { dateTime: formatDate } = useFormat();
 
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(false);
@@ -104,11 +101,11 @@ export default function SessionsPage() {
 
       setSessions(response.data.items ?? []);
     } catch (error: any) {
-      message.error(getErrorMessage(error));
+      message.error(getErrorMessage(error, t));
     } finally {
       setLoading(false);
     }
-  }, [message]);
+  }, [message, t]);
 
   useEffect(() => {
     void loadSessions();
@@ -124,13 +121,13 @@ export default function SessionsPage() {
 
       message.success(
         session.current
-          ? "Current session revoked. You may need to sign in again."
-          : "Device signed out successfully.",
+          ? t("Current session revoked. You may need to sign in again.")
+          : t("Device signed out successfully."),
       );
 
       await loadSessions();
     } catch (error: any) {
-      message.error(getErrorMessage(error));
+      message.error(getErrorMessage(error, t));
     } finally {
       setRevokingId(null);
     }
@@ -138,12 +135,12 @@ export default function SessionsPage() {
 
   const revokeAllSessions = () => {
     modal.confirm({
-      title: "Sign out all devices?",
+      title: t("Sign out all devices?"),
       content:
-        "This will revoke all active sessions, potentially including this device. You may need to sign in again.",
-      okText: "Sign out all",
+        t("This will revoke all active sessions, potentially including this device. You may need to sign in again."),
+      okText: t("Sign out all"),
       okButtonProps: { danger: true },
-      cancelText: "Cancel",
+      cancelText: t("Cancel"),
       onOk: async () => {
         setRevokingAll(true);
 
@@ -151,14 +148,14 @@ export default function SessionsPage() {
           await api.post("/api/v1/auth/logout-all");
 
           message.success(
-            "All sessions have been revoked. You may need to sign in again.",
+            t("All sessions have been revoked. You may need to sign in again."),
           );
 
           // Avoid another authenticated request here: the current session
           // may already have been revoked.
           setSessions([]);
         } catch (error: any) {
-          message.error(getErrorMessage(error));
+          message.error(getErrorMessage(error, t));
           throw error;
         } finally {
           setRevokingAll(false);
@@ -169,7 +166,7 @@ export default function SessionsPage() {
 
   const columns: TableColumnsType<Session> = [
     {
-      title: "Device",
+      title: t("Device"),
       key: "device",
       render: (_, record) => (
         <Space align="start">
@@ -179,20 +176,20 @@ export default function SessionsPage() {
 
           <Space direction="vertical" size={2}>
             <Space wrap>
-              <Text strong>{getPlatformLabel(record.platform)}</Text>
+              <Text strong>{getPlatformLabel(record.platform, t)}</Text>
 
               {record.current && (
-                <Tag color="success">Current session</Tag>
+                <Tag color="success">{t("Current session")}</Tag>
               )}
             </Space>
 
             <Text type="secondary" style={{ fontSize: 12 }}>
-              Device ID: {record.deviceId}
+              {t("Device ID: {id}", { id: record.deviceId })}
             </Text>
 
             {record.appVersion && (
               <Text type="secondary" style={{ fontSize: 12 }}>
-                App version: {record.appVersion}
+                {t("App version: {version}", { version: record.appVersion })}
               </Text>
             )}
 
@@ -216,38 +213,38 @@ export default function SessionsPage() {
       ),
     },
     {
-      title: "IP Address",
+      title: t("IP Address"),
       dataIndex: "ip",
       key: "ip",
       render: (ip: string | null) => ip || "—",
     },
     {
-      title: "Created",
+      title: t("Created"),
       dataIndex: "createdAt",
       key: "createdAt",
       render: (value: string) => formatDate(value),
       responsive: ["md"],
     },
     {
-      title: "Last Active",
+      title: t("Last Active"),
       dataIndex: "lastUsedAt",
       key: "lastUsedAt",
       render: (value: string) => formatDate(value),
     },
     {
-      title: "Actions",
+      title: t("Actions"),
       key: "actions",
-      align: "right",
+      align: "end",
       render: (_, record) => (
         <Popconfirm
-          title="Sign out this device?"
+          title={t("Sign out this device?")}
           description={
             record.current
-              ? "You may need to sign in again on this device."
-              : "This device will need to sign in again."
+              ? t("You may need to sign in again on this device.")
+              : t("This device will need to sign in again.")
           }
-          okText="Sign out"
-          cancelText="Cancel"
+          okText={t("Sign out")}
+          cancelText={t("Cancel")}
           okButtonProps={{ danger: true }}
           onConfirm={() => revokeSession(record)}
         >
@@ -257,7 +254,7 @@ export default function SessionsPage() {
             loading={revokingId === record.id}
             disabled={revokingAll}
           >
-            Sign out
+            {t("Sign out")}
           </Button>
         </Popconfirm>
       ),
@@ -286,10 +283,10 @@ export default function SessionsPage() {
 
           <div>
             <Title level={2} style={{ margin: 0 }}>
-              Active Sessions
+              {t("Active Sessions")}
             </Title>
             <Text type="secondary">
-              Review devices signed in to your account and revoke access.
+              {t("Review devices signed in to your account and revoke access.")}
             </Text>
           </div>
         </Space>
@@ -301,7 +298,7 @@ export default function SessionsPage() {
             loading={loading}
             disabled={revokingAll}
           >
-            Refresh
+            {t("Refresh")}
           </Button>
 
           <Button
@@ -311,7 +308,7 @@ export default function SessionsPage() {
             loading={revokingAll}
             disabled={sessions.length === 0 || !!revokingId}
           >
-            Sign out all devices
+            {t("Sign out all devices")}
           </Button>
         </Space>
       </Space>
@@ -319,14 +316,14 @@ export default function SessionsPage() {
       <Card style={{ marginBottom: 16 }}>
         <Space size="large" wrap>
           <div>
-            <Text type="secondary">Active sessions</Text>
+            <Text type="secondary">{t("Active sessions")}</Text>
             <Title level={3} style={{ margin: 0 }}>
               {sessions.length}
             </Title>
           </div>
 
           <div>
-            <Text type="secondary">Current session</Text>
+            <Text type="secondary">{t("Current session")}</Text>
             <Title level={3} style={{ margin: 0 }}>
               {currentSessions}
             </Title>
@@ -345,10 +342,10 @@ export default function SessionsPage() {
             pageSize: 10,
             showSizeChanger: true,
             pageSizeOptions: [10, 20, 50],
-            showTotal: (total) => `${total} sessions`,
+            showTotal: (total) => t("{total} sessions", { total }),
           }}
           locale={{
-            emptyText: "No active sessions found.",
+            emptyText: t("No active sessions found."),
           }}
         />
       </Card>

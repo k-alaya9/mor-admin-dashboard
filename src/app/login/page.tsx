@@ -6,6 +6,8 @@ import { Alert, Button, Form, Input } from "antd";
 import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import { Libre_Baskerville, Reem_Kufi } from "next/font/google";
 import { BrandMark } from "@components/brand";
+import { useT } from "@i18n";
+import { useLocale } from "@contexts/locale";
 import styles from "./login.module.css";
 
 const kufi = Reem_Kufi({ subsets: ["arabic"], weight: ["700"], display: "swap" });
@@ -20,6 +22,8 @@ const CARDS = [
 
 export default function LoginPage() {
   const { mutate: login, isPending } = useLogin();
+  const t = useT();
+  const { locale, setLocale } = useLocale();
   const [error, setError] = useState("");
 
   const onFinish = (values: { email: string; password: string }) => {
@@ -32,7 +36,7 @@ export default function LoginPage() {
       },
       {
         onError: (err) => {
-          setError(err.message || "Login failed");
+          setError(err.message || t("Login failed"));
         },
       },
     );
@@ -42,22 +46,30 @@ export default function LoginPage() {
     <div className={styles.page}>
       {/* Form (left) */}
       <section className={styles.formSide}>
+        <Button
+          type="text"
+          onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
+          aria-label={locale === "ar" ? t("Switch to English") : t("Switch to Arabic")}
+          style={{ position: "absolute", top: 20, insetInlineEnd: 20, color: "#eeede6", fontWeight: 700 }}
+        >
+          {locale === "ar" ? "EN" : "ع"}
+        </Button>
         <div className={styles.formBox}>
           <div className={styles.mobileBrand}>
             <BrandMark size={40} />
-            <span style={{ fontWeight: 700, fontSize: 18 }}>Trix Admin</span>
+            <span style={{ fontWeight: 700, fontSize: 18 }}>{t("Trix Admin")}</span>
           </div>
 
-          <h1 className={styles.heading}>Welcome back</h1>
-          <p className={styles.sub}>Sign in to manage players, matches and tournaments.</p>
+          <h1 className={styles.heading}>{t("Welcome back")}</h1>
+          <p className={styles.sub}>{t("Sign in to manage players, matches and tournaments.")}</p>
 
           <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
             <Form.Item
-              label="Email"
+              label={t("Email")}
               name="email"
               rules={[
-                { required: true, message: "Enter your email" },
-                { type: "email", message: "Enter a valid email" },
+                { required: true, message: t("Enter your email") },
+                { type: "email", message: t("Enter a valid email") },
               ]}
             >
               <Input
@@ -69,14 +81,14 @@ export default function LoginPage() {
             </Form.Item>
 
             <Form.Item
-              label="Password"
+              label={t("Password")}
               name="password"
-              rules={[{ required: true, message: "Enter your password" }]}
+              rules={[{ required: true, message: t("Enter your password") }]}
             >
               <Input.Password
                 size="large"
                 prefix={<LockOutlined style={{ color: "#7F8C86" }} />}
-                placeholder="Password"
+                placeholder={t("Password")}
                 autoComplete="current-password"
               />
             </Form.Item>
@@ -84,11 +96,11 @@ export default function LoginPage() {
             {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
 
             <Button htmlType="submit" size="large" block loading={isPending} className={styles.submit}>
-              Sign In
+              {t("Sign In")}
             </Button>
           </Form>
 
-          <div className={styles.foot}>Administrators only. All actions are recorded in the audit log.</div>
+          <div className={styles.foot}>{t("Administrators only. All actions are recorded in the audit log.")}</div>
         </div>
       </section>
 
@@ -104,8 +116,10 @@ export default function LoginPage() {
           ))}
         </div>
         <span className={`${styles.wordmark} ${kufi.className}`}>تركس</span>
-        <span className={styles.admin}>ADMIN PANEL</span>
-        <span className={styles.tagline}>Daily tournaments · Ranking · Play with friends</span>
+        <span className={styles.admin} style={locale === "ar" ? { letterSpacing: 0 } : undefined}>
+          {t("ADMIN PANEL")}
+        </span>
+        <span className={styles.tagline}>{t("Daily tournaments · Ranking · Play with friends")}</span>
       </section>
     </div>
   );

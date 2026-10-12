@@ -26,6 +26,7 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
+import { useFormat, useT, type TranslateVars } from "@i18n";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -84,18 +85,20 @@ const SUITS = [
   { value: "SPADES", label: "Spades — ♠" },
 ];
 
-function formatValue(value: unknown): string {
+type Translate = (key: string, vars?: TranslateVars) => string;
+
+function formatValue(value: unknown, t: Translate): string {
   if (value === null || value === undefined) return "—";
-  if (typeof value === "boolean") return value ? "Enabled" : "Disabled";
+  if (typeof value === "boolean") return value ? t("Enabled") : t("Disabled");
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
 
-function getErrorMessage(error: any): string {
+function getErrorMessage(error: any, t: Translate): string {
   const value = error?.response?.data?.message ?? error?.message;
   return Array.isArray(value)
     ? value.join(", ")
-    : value || "Something went wrong.";
+    : value || t("Something went wrong.");
 }
 
 function getLimits(schema?: SettingSchema) {
@@ -113,6 +116,14 @@ function SettingCard({
   onSaved: () => Promise<void>;
 }) {
   const { message } = App.useApp();
+  const t = useT();
+  const { dateTime, locale } = useFormat();
+
+  const translatedLabel = t(`setting.${setting.key}`);
+  const label =
+    locale === "ar" && translatedLabel !== `setting.${setting.key}`
+      ? translatedLabel
+      : setting.key;
 
   const [value, setValue] = useState<unknown>(setting.value);
   const [jsonText, setJsonText] = useState(
@@ -138,7 +149,7 @@ function SettingCard({
       try {
         nextValue = JSON.parse(jsonText);
       } catch {
-        message.error("Invalid JSON. Please correct it before saving.");
+        message.error(t("Invalid JSON. Please correct it before saving."));
         return;
       }
     }
@@ -151,10 +162,10 @@ function SettingCard({
         { value: nextValue },
       );
 
-      message.success(`${setting.key} updated successfully.`);
+      message.success(t("{key} updated successfully.", { key: label }));
       await onSaved();
     } catch (error: any) {
-      message.error(getErrorMessage(error));
+      message.error(getErrorMessage(error, t));
     } finally {
       setSaving(false);
     }
@@ -178,7 +189,7 @@ function SettingCard({
     field: keyof RatingTier,
     nextValue: string | number,
   ) => {
-    setValue((previous) => {
+    setValue((previous: unknown) => {
       const current = [...((previous as RatingTier[]) || [])];
       current[index] = {
         ...current[index],
@@ -193,11 +204,16 @@ function SettingCard({
       size="small"
       title={
         <Space wrap>
-          <Text strong>{setting.key}</Text>
+          <Text strong>{label}</Text>
+          {label !== setting.key && (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {setting.key}
+            </Text>
+          )}
           {setting.isDefault ? (
-            <Tag>Default</Tag>
+            <Tag>{t("Default")}</Tag>
           ) : (
-            <Tag color="blue">Customized</Tag>
+            <Tag color="blue">{t("Customized")}</Tag>
           )}
         </Space>
       }
@@ -208,7 +224,7 @@ function SettingCard({
           loading={saving}
           onClick={save}
         >
-          Save
+          {t("Save")}
         </Button>
       }
     >
@@ -218,8 +234,8 @@ function SettingCard({
         )}
 
         <div>
-          <Text type="secondary">Default value: </Text>
-          <Text code>{formatValue(setting.default)}</Text>
+          <Text type="secondary">{t("Default value:")} </Text>
+          <Text code>{formatValue(setting.default, t)}</Text>
         </div>
 
         {isBoolean && (
@@ -228,7 +244,7 @@ function SettingCard({
               checked={Boolean(value)}
               onChange={setValue}
             />
-            <Text>{value ? "Enabled" : "Disabled"}</Text>
+            <Text>{value ? t("Enabled") : t("Disabled")}</Text>
           </Space>
         )}
 
@@ -246,7 +262,7 @@ function SettingCard({
         {isBotDelay && (
           <Row gutter={[16, 12]}>
             <Col xs={24} sm={12}>
-              <Text>Minimum delay (ms)</Text>
+              <Text>{t("Minimum delay (ms)")}</Text>
               <InputNumber
                 style={{ width: "100%", marginTop: 6 }}
                 min={0}
@@ -254,7 +270,7 @@ function SettingCard({
                 precision={0}
                 value={(value as { min: number; max: number })?.min}
                 onChange={(next) =>
-                  setValue((previous) => ({
+                  setValue((previous: unknown) => ({
                     ...((previous as object) || {}),
                     min: next ?? 0,
                   }))
@@ -262,7 +278,7 @@ function SettingCard({
               />
             </Col>
             <Col xs={24} sm={12}>
-              <Text>Maximum delay (ms)</Text>
+              <Text>{t("Maximum delay (ms)")}</Text>
               <InputNumber
                 style={{ width: "100%", marginTop: 6 }}
                 min={0}
@@ -270,7 +286,7 @@ function SettingCard({
                 precision={0}
                 value={(value as { min: number; max: number })?.max}
                 onChange={(next) =>
-                  setValue((previous) => ({
+                  setValue((previous: unknown) => ({
                     ...((previous as object) || {}),
                     max: next ?? 0,
                   }))
@@ -286,7 +302,7 @@ function SettingCard({
               <Card
                 key={`${tier.suit}-${index}`}
                 size="small"
-                title={`Tier ${index + 1}`}
+                title={t("Tier {n}", { n: index + 1 })}
                 extra={
                   <Button
                     danger
@@ -294,20 +310,20 @@ function SettingCard({
                     icon={<DeleteOutlined />}
                     disabled={tiers.length <= 1}
                     onClick={() =>
-                      setValue((previous) =>
+                      setValue((previous: unknown) =>
                         ((previous as RatingTier[]) || []).filter(
                           (_, i) => i !== index,
                         ),
                       )
                     }
                   >
-                    Remove
+                    {t("Remove")}
                   </Button>
                 }
               >
                 <Row gutter={[12, 12]}>
                   <Col xs={24} sm={6}>
-                    <Text>Minimum rating</Text>
+                    <Text>{t("Minimum rating")}</Text>
                     <InputNumber
                       style={{ width: "100%", marginTop: 6 }}
                       min={0}
@@ -320,18 +336,18 @@ function SettingCard({
                     />
                   </Col>
                   <Col xs={24} sm={6}>
-                    <Text>Suit</Text>
+                    <Text>{t("Suit")}</Text>
                     <Select
                       style={{ width: "100%", marginTop: 6 }}
                       value={tier.suit}
-                      options={SUITS}
+                      options={SUITS.map((suit) => ({ ...suit, label: t(suit.label) }))}
                       onChange={(next) =>
                         updateTier(index, "suit", next)
                       }
                     />
                   </Col>
                   <Col xs={24} sm={6}>
-                    <Text>Arabic title</Text>
+                    <Text>{t("Arabic title")}</Text>
                     <Input
                       style={{ marginTop: 6 }}
                       maxLength={40}
@@ -342,7 +358,7 @@ function SettingCard({
                     />
                   </Col>
                   <Col xs={24} sm={6}>
-                    <Text>English title</Text>
+                    <Text>{t("English title")}</Text>
                     <Input
                       style={{ marginTop: 6 }}
                       maxLength={40}
@@ -360,7 +376,7 @@ function SettingCard({
               icon={<PlusOutlined />}
               disabled={tiers.length >= 8}
               onClick={() =>
-                setValue((previous) => [
+                setValue((previous: unknown) => [
                   ...((previous as RatingTier[]) || []),
                   {
                     min: 0,
@@ -371,14 +387,14 @@ function SettingCard({
                 ])
               }
             >
-              Add tier
+              {t("Add tier")}
             </Button>
           </Space>
         )}
 
         {isGenericObject && (
           <div>
-            <Text>Value (JSON)</Text>
+            <Text>{t("Value (JSON)")}</Text>
             <TextArea
               style={{ marginTop: 6 }}
               rows={5}
@@ -387,8 +403,7 @@ function SettingCard({
               spellCheck={false}
             />
             <Text type="secondary">
-              Edit valid JSON. The backend validates the setting schema when
-              you save.
+              {t("Edit valid JSON. The backend validates the setting schema when you save.")}
             </Text>
           </div>
         )}
@@ -404,14 +419,14 @@ function SettingCard({
 
         <Space direction="vertical" size={2}>
           <Text type="secondary">
-            Last updated:{" "}
+            {t("Last updated:")}{" "}
             {setting.updatedAt
-              ? new Date(setting.updatedAt).toLocaleString()
-              : "Never"}
+              ? dateTime(setting.updatedAt)
+              : t("Never")}
           </Text>
           {setting.updatedById && (
             <Text type="secondary">
-              Updated by: {setting.updatedById}
+              {t("Updated by:")} {setting.updatedById}
             </Text>
           )}
         </Space>
@@ -422,6 +437,7 @@ function SettingCard({
 
 export default function SettingsPage() {
   const { message } = App.useApp();
+  const t = useT();
 
   const [items, setItems] = useState<Setting[]>([]);
   const [loading, setLoading] = useState(false);
@@ -436,11 +452,11 @@ export default function SettingsPage() {
 
       setItems(response.data.items ?? []);
     } catch (error: any) {
-      message.error(getErrorMessage(error));
+      message.error(getErrorMessage(error, t));
     } finally {
       setLoading(false);
     }
-  }, [message]);
+  }, [message, t]);
 
   useEffect(() => {
     void loadSettings();
@@ -469,10 +485,10 @@ export default function SettingsPage() {
           <SettingOutlined style={{ fontSize: 24 }} />
           <div>
             <Title level={2} style={{ margin: 0 }}>
-              Settings
+              {t("Settings")}
             </Title>
             <Text type="secondary">
-              Configure game rules and platform behavior.
+              {t("Configure game rules and platform behavior.")}
             </Text>
           </div>
         </Space>
@@ -482,7 +498,7 @@ export default function SettingsPage() {
           onClick={() => void loadSettings()}
           loading={loading}
         >
-          Refresh
+          {t("Refresh")}
         </Button>
       </Space>
 
@@ -492,13 +508,13 @@ export default function SettingsPage() {
         </div>
       ) : items.length === 0 ? (
         <Card>
-          <Text type="secondary">No settings were returned by the API.</Text>
+          <Text type="secondary">{t("No settings were returned by the API.")}</Text>
         </Card>
       ) : (
         Object.entries(groupedSettings).map(([group, settings]) => (
           <section key={group} style={{ marginBottom: 32 }}>
             <Title level={3}>
-              {GROUPS[group] ?? group}
+              {GROUPS[group] ? t(GROUPS[group]) : group}
             </Title>
 
             <Row gutter={[16, 16]}>

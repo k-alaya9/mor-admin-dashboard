@@ -24,12 +24,15 @@ import {
 } from "antd";
 import {
   ArrowLeftOutlined,
+  ArrowRightOutlined,
+  ExportOutlined,
   ReloadOutlined,
   StopOutlined,
   TrophyOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
+import { intlLocale, useFormat, useT } from "@i18n";
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -137,7 +140,7 @@ const CANCELLABLE_STATUSES: TournamentStatus[] = [
   "IN_PROGRESS",
 ];
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown, fallback = "An unexpected error occurred."): string {
   const err = error as {
     response?: {
       data?: { message?: string | string[]; error?: string };
@@ -151,10 +154,10 @@ function errorMessage(error: unknown): string {
   if (message) return message;
   if (err.response?.data?.error) return err.response.data.error;
 
-  return err.message || "An unexpected error occurred.";
+  return err.message || fallback;
 }
 
-function displayName(player: PublicProfile | null): string {
+function displayName(player: PublicProfile | null, t: ReturnType<typeof useT>): string {
   if (!player) return "—";
 
   if (typeof player.displayName === "string" && player.displayName.trim()) {
@@ -173,16 +176,16 @@ function displayName(player: PublicProfile | null): string {
     }
   }
 
-  return player.username || "Unknown Player";
+  return player.username || t("Unknown Player");
 }
 
-function formatDate(value: string | null | undefined): string {
+function formatDate(value: string | null | undefined, localeTag = "en-GB"): string {
   if (!value) return "—";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(localeTag, {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Damascus",
@@ -214,6 +217,10 @@ export default function TournamentDetailsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { message } = App.useApp();
+  const t = useT();
+  const { locale } = useFormat();
+  const localeTag = intlLocale(locale);
+  const BackIcon = locale === "ar" ? ArrowRightOutlined : ArrowLeftOutlined;
 
   const tournamentId = params.id;
 
@@ -242,13 +249,13 @@ export default function TournamentDetailsPage() {
 
       setTournament(response.data);
     } catch (error) {
-      const text = errorMessage(error);
+      const text = errorMessage(error, t("An unexpected error occurred."));
       setPageError(text);
       message.error(text);
     } finally {
       setLoading(false);
     }
-  }, [tournamentId, message]);
+  }, [tournamentId, message, t]);
 
   useEffect(() => {
     void loadTournament();
@@ -258,7 +265,7 @@ export default function TournamentDetailsPage() {
     if (!tournament) return;
 
     if (cancelReason.length > 200) {
-      message.error("Cancellation reason cannot exceed 200 characters.");
+      message.error(t("Cancellation reason cannot exceed 200 characters."));
       return;
     }
 
@@ -270,12 +277,12 @@ export default function TournamentDetailsPage() {
         cancelReason.trim() ? { reason: cancelReason.trim() } : {},
       );
 
-      message.success("Tournament cancelled successfully.");
+      message.success(t("Tournament cancelled successfully."));
       setCancelOpen(false);
       setCancelReason("");
       await loadTournament();
     } catch (error) {
-      message.error(errorMessage(error));
+      message.error(errorMessage(error, t("An unexpected error occurred.")));
     } finally {
       setActionLoading(false);
     }
@@ -291,12 +298,12 @@ export default function TournamentDetailsPage() {
     if (!tournament || !advanceNode) return;
 
     if (advanceReason.trim().length < 3) {
-      message.error("Please provide a reason of at least 3 characters.");
+      message.error(t("Please provide a reason of at least 3 characters."));
       return;
     }
 
     if (advanceReason.trim().length > 200) {
-      message.error("Reason cannot exceed 200 characters.");
+      message.error(t("Reason cannot exceed 200 characters."));
       return;
     }
 
@@ -311,12 +318,12 @@ export default function TournamentDetailsPage() {
         },
       );
 
-      message.success("Pairing decided successfully.");
+      message.success(t("Pairing decided successfully."));
       setAdvanceNode(null);
       setAdvanceReason("");
       await loadTournament();
     } catch (error) {
-      message.error(errorMessage(error));
+      message.error(errorMessage(error, t("An unexpected error occurred.")));
     } finally {
       setActionLoading(false);
     }
@@ -345,20 +352,20 @@ export default function TournamentDetailsPage() {
     return (
       <Space direction="vertical" size="large" style={{ width: "100%" }}>
         <Button
-          icon={<ArrowLeftOutlined />}
+          icon={<BackIcon />}
           onClick={() => router.push("/tournaments")}
         >
-          Back to Tournaments
+          {t("Back to Tournaments")}
         </Button>
 
         <Alert
           type="error"
           showIcon
-          message="Unable to load tournament"
-          description={pageError || "Tournament data was not returned by the API."}
+          message={t("Unable to load tournament")}
+          description={pageError || t("Tournament data was not returned by the API.")}
           action={
             <Button onClick={() => void loadTournament()} icon={<ReloadOutlined />}>
-              Retry
+              {t("Retry")}
             </Button>
           }
         />
@@ -374,15 +381,15 @@ export default function TournamentDetailsPage() {
         <Col>
           <Space wrap>
             <Button
-              icon={<ArrowLeftOutlined />}
+              icon={<BackIcon />}
               onClick={() => router.push("/tournaments")}
             >
-              Back
+              {t("Back")}
             </Button>
 
             <div>
               <Title level={3} style={{ margin: 0 }}>
-                {tournament.nameEn || tournament.nameAr || "Tournament Details"}
+                {tournament.nameEn || tournament.nameAr || t("Tournament Details")}
               </Title>
               {tournament.nameAr && (
                 <Text type="secondary" dir="rtl">
@@ -400,7 +407,7 @@ export default function TournamentDetailsPage() {
               onClick={() => void loadTournament()}
               loading={loading}
             >
-              Refresh
+              {t("Refresh")}
             </Button>
 
             {canCancel && (
@@ -409,7 +416,7 @@ export default function TournamentDetailsPage() {
                 icon={<StopOutlined />}
                 onClick={() => setCancelOpen(true)}
               >
-                Cancel Tournament
+                {t("Cancel Tournament")}
               </Button>
             )}
           </Space>
@@ -420,7 +427,7 @@ export default function TournamentDetailsPage() {
         <Alert
           type="warning"
           showIcon
-          message="Refresh warning"
+          message={t("Refresh warning")}
           description={pageError}
           closable
           onClose={() => setPageError("")}
@@ -431,9 +438,9 @@ export default function TournamentDetailsPage() {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Registered Players"
+              title={t("Registered Players")}
               value={tournament.registeredCount}
-              suffix={`/ ${tournament.minPlayers} minimum`}
+              suffix={t("/ {count} minimum", { count: tournament.minPlayers })}
               prefix={<TrophyOutlined />}
             />
           </Card>
@@ -441,16 +448,16 @@ export default function TournamentDetailsPage() {
 
         <Col xs={24} sm={12} lg={6}>
           <Card>
-            <Statistic title="Rounds" value={tournament.rounds ?? 0} />
+            <Statistic title={t("Rounds")} value={tournament.rounds ?? 0} />
           </Card>
         </Col>
 
         <Col xs={24} sm={12} lg={6}>
           <Card>
-            <Text type="secondary">Tournament Status</Text>
+            <Text type="secondary">{t("Tournament Status")}</Text>
             <div style={{ marginTop: 12 }}>
               <Tag color={statusColor(tournament.status)}>
-                {STATUS_LABELS[tournament.status] ?? tournament.status}
+                {t(STATUS_LABELS[tournament.status] ?? tournament.status)}
               </Tag>
             </div>
           </Card>
@@ -458,57 +465,57 @@ export default function TournamentDetailsPage() {
 
         <Col xs={24} sm={12} lg={6}>
           <Card>
-            <Text type="secondary">Mode</Text>
+            <Text type="secondary">{t("Mode")}</Text>
             <div style={{ marginTop: 12 }}>
-              <Tag color="blue">{tournament.mode}</Tag>
+              <Tag color="blue">{t(tournament.mode)}</Tag>
             </div>
           </Card>
         </Col>
       </Row>
 
-      <Card title="Tournament Information">
+      <Card title={t("Tournament Information")}>
         <Descriptions bordered column={{ xs: 1, sm: 2, lg: 3 }}>
-          <Descriptions.Item label="Tournament ID">
+          <Descriptions.Item label={t("Tournament ID")}>
             <Text copyable>{tournament.id}</Text>
           </Descriptions.Item>
 
-          <Descriptions.Item label="Slot ID">
+          <Descriptions.Item label={t("Slot ID")}>
             <Text copyable>{tournament.slotId}</Text>
           </Descriptions.Item>
 
-          <Descriptions.Item label="Date">
+          <Descriptions.Item label={t("Date")}>
             {tournament.slotDate || "—"}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Registration Opens">
-            {formatDate(tournament.registrationOpensAt)}
+          <Descriptions.Item label={t("Registration Opens")}>
+            {formatDate(tournament.registrationOpensAt, localeTag)}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Registration Closes">
-            {formatDate(tournament.registrationClosesAt)}
+          <Descriptions.Item label={t("Registration Closes")}>
+            {formatDate(tournament.registrationClosesAt, localeTag)}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Starts At">
-            {formatDate(tournament.startsAt)}
+          <Descriptions.Item label={t("Starts At")}>
+            {formatDate(tournament.startsAt, localeTag)}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Expected End">
-            {formatDate(tournament.expectedEndsAt)}
+          <Descriptions.Item label={t("Expected End")}>
+            {formatDate(tournament.expectedEndsAt, localeTag)}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Started At">
-            {formatDate(tournament.startedAt)}
+          <Descriptions.Item label={t("Started At")}>
+            {formatDate(tournament.startedAt, localeTag)}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Finished At">
-            {formatDate(tournament.finishedAt)}
+          <Descriptions.Item label={t("Finished At")}>
+            {formatDate(tournament.finishedAt, localeTag)}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Cancelled At">
-            {formatDate(tournament.cancelledAt)}
+          <Descriptions.Item label={t("Cancelled At")}>
+            {formatDate(tournament.cancelledAt, localeTag)}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Winner ID">
+          <Descriptions.Item label={t("Winner ID")}>
             {tournament.winnerId ? (
               <Text copyable>{tournament.winnerId}</Text>
             ) : (
@@ -516,15 +523,15 @@ export default function TournamentDetailsPage() {
             )}
           </Descriptions.Item>
 
-          <Descriptions.Item label="Cancellation Reason">
+          <Descriptions.Item label={t("Cancellation Reason")}>
             {tournament.cancelReason || "—"}
           </Descriptions.Item>
         </Descriptions>
       </Card>
 
-      <Card title={`Tournament Bracket (${tournament.bracket?.length ?? 0} pairings)`}>
+      <Card title={t("Tournament Bracket ({count} pairings)", { count: tournament.bracket?.length ?? 0 })}>
         {!tournament.bracket?.length ? (
-          <Empty description="No bracket pairings available for this tournament." />
+          <Empty description={t("No bracket pairings available for this tournament.")} />
         ) : (
           <div style={{ overflowX: "auto", paddingBottom: 8 }}>
             <Row
@@ -539,7 +546,7 @@ export default function TournamentDetailsPage() {
                   flex="300px"
                   style={{ minWidth: 300, maxWidth: 360 }}
                 >
-                  <Title level={5}>Round {round}</Title>
+                  <Title level={5}>{t("Round {n}", { n: round })}</Title>
 
                   <Space direction="vertical" size="middle" style={{ width: "100%" }}>
                     {[...groupedRounds[round]]
@@ -554,10 +561,10 @@ export default function TournamentDetailsPage() {
                           <Card
                             key={node.id}
                             size="small"
-                            title={`Pairing ${node.position + 1}`}
+                            title={t("Pairing {n}", { n: node.position + 1 })}
                             extra={
                               <Tag color={statusColor(node.status)}>
-                                {NODE_STATUS_LABELS[node.status]}
+                                {t(NODE_STATUS_LABELS[node.status])}
                               </Tag>
                             }
                           >
@@ -565,12 +572,12 @@ export default function TournamentDetailsPage() {
                               <Row justify="space-between" align="middle">
                                 <Col flex="auto">
                                   <Text strong>
-                                    {displayName(node.playerA)}
+                                    {displayName(node.playerA, t)}
                                   </Text>
                                   {node.playerA && (
                                     <div>
                                       <Text type="secondary" style={{ fontSize: 12 }}>
-                                        @{node.playerA.username} · Rating{" "}
+                                        @{node.playerA.username} · {t("Rating")}{" "}
                                         {node.playerA.rating}
                                       </Text>
                                     </div>
@@ -586,12 +593,12 @@ export default function TournamentDetailsPage() {
                               <Row justify="space-between" align="middle">
                                 <Col flex="auto">
                                   <Text strong>
-                                    {displayName(node.playerB)}
+                                    {displayName(node.playerB, t)}
                                   </Text>
                                   {node.playerB && (
                                     <div>
                                       <Text type="secondary" style={{ fontSize: 12 }}>
-                                        @{node.playerB.username} · Rating{" "}
+                                        @{node.playerB.username} · {t("Rating")}{" "}
                                         {node.playerB.rating}
                                       </Text>
                                     </div>
@@ -606,12 +613,12 @@ export default function TournamentDetailsPage() {
                                 <Alert
                                   type="success"
                                   showIcon
-                                  message="Winner decided"
+                                  message={t("Winner decided")}
                                   description={
                                     node.winnerId === node.playerA?.id
-                                      ? displayName(node.playerA)
+                                      ? displayName(node.playerA, t)
                                       : node.winnerId === node.playerB?.id
-                                        ? displayName(node.playerB)
+                                        ? displayName(node.playerB, t)
                                         : node.winnerId
                                   }
                                 />
@@ -619,21 +626,31 @@ export default function TournamentDetailsPage() {
 
                               {node.decidedBy && (
                                 <Text type="secondary" style={{ fontSize: 12 }}>
-                                  Decided by:{" "}
-                                  {DECISION_LABELS[node.decidedBy] ??
-                                    node.decidedBy}
+                                  {t("Decided by:")}{" "}
+                                  {t(DECISION_LABELS[node.decidedBy] ??
+                                    node.decidedBy)}
                                 </Text>
                               )}
 
                               {node.startsAt && (
                                 <Text type="secondary" style={{ fontSize: 12 }}>
-                                  Starts: {formatDate(node.startsAt)}
+                                  {t("Starts: {time}", { time: formatDate(node.startsAt, localeTag) })}
                                 </Text>
                               )}
 
                               <Text type="secondary" style={{ fontSize: 11 }}>
-                                ID: {node.id}
+                                {t("ID")}: {node.id}
                               </Text>
+
+                              {node.matchId && (
+                                <Button
+                                  size="small"
+                                  icon={<ExportOutlined />}
+                                  onClick={() => router.push(`/matches/${node.matchId}`)}
+                                >
+                                  {t("Open match")}
+                                </Button>
+                              )}
 
                               {canDecide && (
                                 <Button
@@ -642,7 +659,7 @@ export default function TournamentDetailsPage() {
                                   icon={<WarningOutlined />}
                                   onClick={() => openAdvanceModal(node)}
                                 >
-                                  Force Advance
+                                  {t("Force Advance")}
                                 </Button>
                               )}
                             </Space>
@@ -657,10 +674,9 @@ export default function TournamentDetailsPage() {
         )}
       </Card>
 
-      <Card title="Tournament Administration">
+      <Card title={t("Tournament Administration")}>
         <Paragraph type="secondary">
-          Administrative actions are recorded in the audit log. Use them only
-          when necessary.
+          {t("Administrative actions are recorded in the audit log. Use them only when necessary.")}
         </Paragraph>
 
         <Space wrap>
@@ -670,7 +686,7 @@ export default function TournamentDetailsPage() {
             disabled={!canCancel}
             onClick={() => setCancelOpen(true)}
           >
-            Cancel Tournament
+            {t("Cancel Tournament")}
           </Button>
 
           <Button
@@ -678,27 +694,28 @@ export default function TournamentDetailsPage() {
             onClick={() => void loadTournament()}
             loading={loading}
           >
-            Reload Details
+            {t("Reload Details")}
           </Button>
         </Space>
 
         {!canCancel && (
           <div style={{ marginTop: 12 }}>
             <Text type="secondary">
-              Cancellation is unavailable for tournaments in this state.
+              {t("Cancellation is unavailable for tournaments in this state.")}
             </Text>
           </div>
         )}
       </Card>
 
       <Modal
-        title="Cancel Tournament"
+        title={t("Cancel Tournament")}
         open={cancelOpen}
         onCancel={() => {
           if (!actionLoading) setCancelOpen(false);
         }}
         onOk={() => void cancelTournament()}
-        okText="Confirm Cancellation"
+        okText={t("Confirm Cancellation")}
+        cancelText={t("Cancel")}
         okButtonProps={{ danger: true, loading: actionLoading }}
         cancelButtonProps={{ disabled: actionLoading }}
         destroyOnHidden
@@ -706,31 +723,32 @@ export default function TournamentDetailsPage() {
         <Alert
           type="warning"
           showIcon
-          message="This action cannot be undone."
-          description="Registered players will be notified. Existing ratings for already-decided matches will remain unchanged."
+          message={t("This action cannot be undone.")}
+          description={t("Registered players will be notified. Existing ratings for already-decided matches will remain unchanged.")}
           style={{ marginBottom: 16 }}
         />
 
-        <Text>Reason (optional, maximum 200 characters)</Text>
+        <Text>{t("Reason (optional, maximum 200 characters)")}</Text>
         <TextArea
           value={cancelReason}
           onChange={(event) => setCancelReason(event.target.value)}
           maxLength={200}
           showCount
           rows={3}
-          placeholder="Enter the cancellation reason..."
+          placeholder={t("Enter the cancellation reason...")}
           style={{ marginTop: 8 }}
         />
       </Modal>
 
       <Modal
-        title="Force Advance Pairing"
+        title={t("Force Advance Pairing")}
         open={advanceNode !== null}
         onCancel={() => {
           if (!actionLoading) setAdvanceNode(null);
         }}
         onOk={() => void forceAdvance()}
-        okText="Confirm Decision"
+        okText={t("Confirm Decision")}
+        cancelText={t("Cancel")}
         okButtonProps={{ danger: true, loading: actionLoading }}
         cancelButtonProps={{ disabled: actionLoading }}
         destroyOnHidden
@@ -740,20 +758,22 @@ export default function TournamentDetailsPage() {
             <Alert
               type="warning"
               showIcon
-              message="Emergency administrative action"
-              description="This can cancel a match currently being played and advance the bracket. The pairing decision itself does not adjust player ratings."
+              message={t("Emergency administrative action")}
+              description={t("This can cancel a match currently being played and advance the bracket. The pairing decision itself does not adjust player ratings.")}
             />
 
             <div>
-              <Text type="secondary">Pairing</Text>
+              <Text type="secondary">{t("Pairing")}</Text>
               <Paragraph style={{ marginBottom: 0 }}>
-                {displayName(advanceNode.playerA)} vs{" "}
-                {displayName(advanceNode.playerB)}
+                {t("{a} vs {b}", {
+                  a: displayName(advanceNode.playerA, t),
+                  b: displayName(advanceNode.playerB, t),
+                })}
               </Paragraph>
             </div>
 
             <div>
-              <Text strong>Winner</Text>
+              <Text strong>{t("Winner")}</Text>
               <Select
                 value={winnerId ?? "__NULL__"}
                 onChange={(value: string) =>
@@ -764,7 +784,7 @@ export default function TournamentDetailsPage() {
                   ...(advanceNode.playerA
                     ? [
                         {
-                          label: displayName(advanceNode.playerA),
+                          label: displayName(advanceNode.playerA, t),
                           value: advanceNode.playerA.id,
                         },
                       ]
@@ -772,13 +792,13 @@ export default function TournamentDetailsPage() {
                   ...(advanceNode.playerB
                     ? [
                         {
-                          label: displayName(advanceNode.playerB),
+                          label: displayName(advanceNode.playerB, t),
                           value: advanceNode.playerB.id,
                         },
                       ]
                     : []),
                   {
-                    label: "No winner (null)",
+                    label: t("No winner (null)"),
                     value: "__NULL__",
                   },
                 ]}
@@ -786,7 +806,7 @@ export default function TournamentDetailsPage() {
             </div>
 
             <div>
-              <Text strong>Reason (required)</Text>
+              <Text strong>{t("Reason (required)")}</Text>
               <TextArea
                 value={advanceReason}
                 onChange={(event) => setAdvanceReason(event.target.value)}
@@ -794,7 +814,7 @@ export default function TournamentDetailsPage() {
                 maxLength={200}
                 showCount
                 rows={3}
-                placeholder="Explain why this pairing must be decided manually..."
+                placeholder={t("Explain why this pairing must be decided manually...")}
                 style={{ marginTop: 8 }}
               />
             </div>

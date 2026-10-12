@@ -6,6 +6,8 @@ import { useGetIdentity } from "@refinedev/core";
 import { MoonOutlined, SunOutlined } from "@ant-design/icons";
 import { Avatar, Button, Layout as AntdLayout, Space, Tooltip, theme, Typography } from "antd";
 import React, { useContext } from "react";
+import { useLocale } from "@contexts/locale";
+import { useT } from "@i18n";
 
 const { Text } = Typography;
 
@@ -25,6 +27,13 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({ sticky = true 
   const user: IUser | undefined = identity?.user ?? identity ?? undefined;
   const { mode, setMode } = useContext(ColorModeContext);
   const display = user?.displayName || user?.name || user?.email;
+  const { locale, setLocale } = useLocale();
+  const t = useT();
+  const roleText = user?.role
+    ? locale === "ar"
+      ? t(`role.${user.role}`)
+      : user.role.replace("_", " ")
+    : null;
 
   const headerStyles: React.CSSProperties = {
     backgroundColor: mode === "light" ? "#FFFFFF" : "#0D1814",
@@ -44,22 +53,32 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({ sticky = true 
   return (
     <AntdLayout.Header style={headerStyles}>
       <Space size={14}>
-        <Tooltip title={mode === "light" ? "Dark mode" : "Light mode"}>
+        <Tooltip title={locale === "ar" ? t("Switch to English") : t("Switch to Arabic")}>
+          <Button
+            type="text"
+            aria-label={t("Language")}
+            onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
+            style={{ fontWeight: 700, minWidth: 40, paddingInline: 10 }}
+          >
+            {locale === "ar" ? "EN" : "ع"}
+          </Button>
+        </Tooltip>
+        <Tooltip title={mode === "light" ? t("Dark mode") : t("Light mode")}>
           <Button
             shape="circle"
             type="text"
-            aria-label="Toggle colour mode"
+            aria-label={t("Toggle colour mode")}
             icon={mode === "light" ? <MoonOutlined /> : <SunOutlined />}
             onClick={() => setMode(mode === "light" ? "dark" : "light")}
           />
         </Tooltip>
         {display && (
           <Space size={10}>
-            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.2 }}>
+            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.2, textAlign: "end" }}>
               <Text strong>{display}</Text>
-              {user?.role && (
-                <Text type="secondary" style={{ fontSize: 11, letterSpacing: 0.6 }}>
-                  {user.role.replace("_", " ")}
+              {roleText && (
+                <Text type="secondary" style={{ fontSize: 11, letterSpacing: locale === "ar" ? 0 : 0.6 }}>
+                  {roleText}
                 </Text>
               )}
             </span>

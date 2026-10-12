@@ -8,7 +8,10 @@ import React, {
 } from "react";
 import { ConfigProvider, App as AntdApp } from "antd";
 import Cookies from "js-cookie";
+import arEG from "antd/locale/ar_EG";
+import enUS from "antd/locale/en_US";
 import { darkTheme, lightTheme } from "@theme";
+import { useLocale } from "@contexts/locale";
 
 type ColorModeContextType = {
   mode: string;
@@ -28,6 +31,7 @@ export const ColorModeContextProvider: React.FC<
 > = ({ children, defaultMode }) => {
   const [isMounted, setIsMounted] = useState(false);
   const [mode, setMode] = useState(defaultMode || "dark");
+  const { locale } = useLocale();
 
   useEffect(() => {
     setIsMounted(true);
@@ -51,7 +55,11 @@ export const ColorModeContextProvider: React.FC<
 
   return (
     <ColorModeContext.Provider value={{ setMode: setColorMode, mode }}>
-      <ConfigProvider direction="ltr" theme={mode === "light" ? lightTheme : darkTheme}>
+      <ConfigProvider
+        direction={locale === "ar" ? "rtl" : "ltr"}
+        locale={locale === "ar" ? arEG : enUS}
+        theme={mode === "light" ? lightTheme : darkTheme}
+      >
         <AntdApp>{children}</AntdApp>
       </ConfigProvider>
     </ColorModeContext.Provider>

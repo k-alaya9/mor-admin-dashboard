@@ -31,8 +31,12 @@ import {
   StopOutlined,
   CheckCircleOutlined,
   EyeOutlined,
+  ThunderboltOutlined,
 } from "@ant-design/icons";
+import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useFormat, useT } from "@i18n";
+import { useLocale } from "@contexts/locale";
 
 const { Title, Text } = Typography;
 const { confirm } = Modal;
@@ -84,16 +88,6 @@ type Filters = {
   deleted?: string;
 };
 
-const formatDate = (value?: string | null) => {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleString();
-};
-
 type RatingReason =
   | "MATCH_WIN"
   | "MATCH_LOSS"
@@ -128,7 +122,11 @@ type RatingAdjustResponse = {
 };
 
 export default function UsersPage() {
-  
+  const t = useT();
+  const { dateTime: formatDate } = useFormat();
+  const { locale } = useLocale();
+  const router = useRouter();
+
 const [ratingHistory, setRatingHistory] = useState<RatingChange[]>([]);
 const [ratingCursor, setRatingCursor] = useState<
   RatingHistoryResponse["nextCursor"]
@@ -197,7 +195,7 @@ const loadRatingHistory = async (
     setRatingCursor(result.nextCursor ?? null);
   } catch (err: any) {
     setRatingError(
-      err.response?.data?.message ?? "Failed to load rating history.",
+      err.response?.data?.message ?? t("Failed to load rating history."),
     );
   } finally {
     setRatingLoading(false);
@@ -220,13 +218,13 @@ const submitRatingAdjustment = async () => {
     delta > 10000
   ) {
     messageApi.error(
-      "Enter a non-zero whole number between -10000 and 10000.",
+      t("Enter a non-zero whole number between -10000 and 10000."),
     );
     return;
   }
 
   if (reason.length < 3 || reason.length > 200) {
-    messageApi.error("Reason must be between 3 and 200 characters.");
+    messageApi.error(t("Reason must be between 3 and 200 characters."));
     return;
   }
 
@@ -245,10 +243,10 @@ const submitRatingAdjustment = async () => {
 
     await loadRatingHistory(selectedUser.id);
 
-    messageApi.success("Player rating adjusted successfully.");
+    messageApi.success(t("Player rating adjusted successfully."));
   } catch (err: any) {
     messageApi.error(
-      err.response?.data?.message ?? "Failed to adjust player rating.",
+      err.response?.data?.message ?? t("Failed to adjust player rating."),
     );
   } finally {
     setRatingSubmitting(false);
@@ -298,7 +296,7 @@ const submitRatingAdjustment = async () => {
         if (id !== requestId.current) return;
 
         setError(
-          err.response?.data?.message ?? "Failed to load users.",
+          err.response?.data?.message ?? t("Failed to load users."),
         );
       } finally {
         if (id === requestId.current) {
@@ -346,7 +344,7 @@ setRatingError("");
 void loadRatingHistory(user.id);
     } catch (err: any) {
       messageApi.error(
-        err.response?.data?.message ?? "Failed to load user details.",
+        err.response?.data?.message ?? t("Failed to load user details."),
       );
       setDetailsOpen(false);
     } finally {
@@ -365,7 +363,7 @@ void loadRatingHistory(user.id);
         { reason: banReason.trim() || undefined },
       );
 
-      messageApi.success("User banned successfully.");
+      messageApi.success(t("User banned successfully."));
       setBanModalOpen(false);
       setBanReason("");
       setDetailsOpen(false);
@@ -373,7 +371,7 @@ void loadRatingHistory(user.id);
       await loadUsers();
     } catch (err: any) {
       messageApi.error(
-        err.response?.data?.message ?? "Failed to ban user.",
+        err.response?.data?.message ?? t("Failed to ban user."),
       );
     } finally {
       setActionLoading(false);
@@ -385,21 +383,23 @@ void loadRatingHistory(user.id);
 
 const unbanUser = (user: User) => {
   modal.confirm({
-    title: "Unban this user?",
-    content: `The account @${user.username} will be allowed to sign in again.`,
-    okText: "Unban",
-    cancelText: "Cancel",
+    title: t("Unban this user?"),
+    content: t("The account @{username} will be allowed to sign in again.", {
+      username: user.username,
+    }),
+    okText: t("Unban"),
+    cancelText: t("Cancel"),
     okButtonProps: { danger: false },
     onOk: async () => {
       try {
         await api.post(`/api/v1/admin/users/${user.id}/unban`);
 
-        message.success("User unbanned successfully");
+        message.success(t("User unbanned successfully"));
         await loadUsers();
       } catch (error: any) {
         message.error(
           error.response?.data?.message ??
-            "Failed to unban user",
+            t("Failed to unban user"),
         );
         throw error;
       }
@@ -411,7 +411,7 @@ const unbanUser = (user: User) => {
 
   const columns: TableColumnsType<User> = [
     {
-      title: "User",
+      title: t("User"),
       key: "user",
       render: (_, user) => (
         <Space>
@@ -425,7 +425,7 @@ const unbanUser = (user: User) => {
       ),
     },
     {
-      title: "Email / Phone",
+      title: t("Email / Phone"),
       key: "contact",
       render: (_, user) => (
         <div>
@@ -435,7 +435,7 @@ const unbanUser = (user: User) => {
       ),
     },
     {
-      title: "Role",
+      title: t("Role"),
       dataIndex: "role",
       render: (role: User["role"]) => {
         const color =
@@ -445,25 +445,29 @@ const unbanUser = (user: User) => {
               ? "blue"
               : "default";
 
-        return <Tag color={color}>{role}</Tag>;
+        return (
+          <Tag color={color}>
+            {locale === "ar" ? t(`role.${role}`) : role}
+          </Tag>
+        );
       },
     },
     {
-      title: "Status",
+      title: t("Status"),
       dataIndex: "status",
       render: (status: User["status"]) => (
         <Tag color={status === "ACTIVE" ? "success" : "error"}>
-          {status}
+          {t(status)}
         </Tag>
       ),
     },
     {
-      title: "Created",
+      title: t("Created"),
       dataIndex: "createdAt",
-      render: formatDate,
+      render: (value: string) => formatDate(value),
     },
     {
-      title: "Actions",
+      title: t("Actions"),
       key: "actions",
       render: (_, user) => (
         <Space>
@@ -471,7 +475,7 @@ const unbanUser = (user: User) => {
             icon={<EyeOutlined />}
             onClick={() => void openDetails(user)}
           >
-            Details
+            {t("Details")}
           </Button>
 
           {user.status === "BANNED" ? (
@@ -481,7 +485,7 @@ const unbanUser = (user: User) => {
               icon={<CheckCircleOutlined />}
               onClick={() => unbanUser(user)}
             >
-              Unban
+              {t("Unban")}
             </Button>
           ) : (
             <Button
@@ -493,7 +497,7 @@ const unbanUser = (user: User) => {
                 setBanModalOpen(true);
               }}
             >
-              Ban
+              {t("Ban")}
             </Button>
           )}
         </Space>
@@ -514,10 +518,10 @@ const unbanUser = (user: User) => {
       >
         <div>
           <Title level={2} style={{ marginBottom: 4 }}>
-            Users Management
+            {t("Users Management")}
           </Title>
           <Text type="secondary">
-            Search, filter and manage platform accounts.
+            {t("Search, filter and manage platform accounts.")}
           </Text>
         </div>
 
@@ -526,7 +530,7 @@ const unbanUser = (user: User) => {
           onClick={refreshUsers}
           loading={loading}
         >
-          Refresh
+          {t("Refresh")}
         </Button>
       </Space>
 
@@ -537,7 +541,7 @@ const unbanUser = (user: User) => {
               allowClear
               value={searchInput}
               prefix={<SearchOutlined />}
-              placeholder="Search username, email, phone or ID"
+              placeholder={t("Search username, email, phone or ID")}
               maxLength={60}
               onChange={(event) => setSearchInput(event.target.value)}
               onPressEnter={applySearch}
@@ -547,14 +551,14 @@ const unbanUser = (user: User) => {
           <Col xs={12} md={4}>
             <Select
               allowClear
-              placeholder="All roles"
+              placeholder={t("All roles")}
               style={{ width: "100%" }}
               value={filters.role}
               onChange={(value) => updateFilter("role", value)}
               options={[
-                { label: "Player", value: "PLAYER" },
-                { label: "Admin", value: "ADMIN" },
-                { label: "Super Admin", value: "SUPER_ADMIN" },
+                { label: t("Player"), value: "PLAYER" },
+                { label: t("Admin"), value: "ADMIN" },
+                { label: t("Super Admin"), value: "SUPER_ADMIN" },
               ]}
             />
           </Col>
@@ -562,13 +566,13 @@ const unbanUser = (user: User) => {
           <Col xs={12} md={4}>
             <Select
               allowClear
-              placeholder="All statuses"
+              placeholder={t("All statuses")}
               style={{ width: "100%" }}
               value={filters.status}
               onChange={(value) => updateFilter("status", value)}
               options={[
-                { label: "Active", value: "ACTIVE" },
-                { label: "Banned", value: "BANNED" },
+                { label: t("Active"), value: "ACTIVE" },
+                { label: t("Banned"), value: "BANNED" },
               ]}
             />
           </Col>
@@ -581,9 +585,9 @@ const unbanUser = (user: User) => {
                 updateFilter("deleted", value === "all" ? undefined : value)
               }
               options={[
-                { label: "All accounts", value: "all" },
-                { label: "Live accounts", value: "false" },
-                { label: "Deleted accounts", value: "true" },
+                { label: t("All accounts"), value: "all" },
+                { label: t("Live accounts"), value: "false" },
+                { label: t("Deleted accounts"), value: "true" },
               ]}
             />
           </Col>
@@ -595,7 +599,7 @@ const unbanUser = (user: User) => {
               icon={<SearchOutlined />}
               onClick={applySearch}
             >
-              Search
+              {t("Search")}
             </Button>
           </Col>
         </Row>
@@ -609,7 +613,7 @@ const unbanUser = (user: User) => {
           style={{ marginBottom: 16 }}
           action={
             <Button size="small" onClick={refreshUsers}>
-              Retry
+              {t("Retry")}
             </Button>
           }
         />
@@ -623,7 +627,7 @@ const unbanUser = (user: User) => {
           loading={loading}
           pagination={false}
           scroll={{ x: 1050 }}
-          locale={{ emptyText: "No users found" }}
+          locale={{ emptyText: t("No users found") }}
         />
 
         <div
@@ -642,13 +646,13 @@ const unbanUser = (user: User) => {
               }
             }}
           >
-            Load more
+            {t("Load more")}
           </Button>
         </div>
       </Card>
 
       <Drawer
-        title="User Details"
+        title={t("User Details")}
         width={600}
         open={detailsOpen}
         onClose={() => setDetailsOpen(false)}
@@ -657,61 +661,81 @@ const unbanUser = (user: User) => {
           <Spin />
         ) : selectedUser ? (
           <Space direction="vertical" size="large" style={{ width: "100%" }}>
-            <Space>
-              <Avatar
-                size={64}
-                src={selectedUser.avatarUrl}
-                icon={<UserOutlined />}
-              />
-              <div>
-                <Title level={4} style={{ margin: 0 }}>
-                  {selectedUser.displayName || selectedUser.username}
-                </Title>
-                <Text type="secondary">@{selectedUser.username}</Text>
-              </div>
+            <Space
+              align="center"
+              style={{ width: "100%", justifyContent: "space-between" }}
+            >
+              <Space>
+                <Avatar
+                  size={64}
+                  src={selectedUser.avatarUrl}
+                  icon={<UserOutlined />}
+                />
+                <div>
+                  <Title level={4} style={{ margin: 0 }}>
+                    {selectedUser.displayName || selectedUser.username}
+                  </Title>
+                  <Text type="secondary">@{selectedUser.username}</Text>
+                </div>
+              </Space>
+
+              <Button
+                icon={<ThunderboltOutlined />}
+                onClick={() =>
+                  router.push(`/matches?userId=${selectedUser.id}`)
+                }
+              >
+                {t("View matches")}
+              </Button>
             </Space>
 
             <Descriptions bordered column={1} size="small">
-              <Descriptions.Item label="ID">
+              <Descriptions.Item label={t("ID")}>
                 {selectedUser.id}
               </Descriptions.Item>
-              <Descriptions.Item label="Email">
+              <Descriptions.Item label={t("Email")}>
                 {selectedUser.email || "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Phone">
+              <Descriptions.Item label={t("Phone")}>
                 {selectedUser.phone || "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Role">
-                {selectedUser.role}
+              <Descriptions.Item label={t("Role")}>
+                {locale === "ar"
+                  ? t(`role.${selectedUser.role}`)
+                  : selectedUser.role}
               </Descriptions.Item>
-              <Descriptions.Item label="Status">
-                {selectedUser.status}
+              <Descriptions.Item label={t("Status")}>
+                {t(selectedUser.status)}
               </Descriptions.Item>
-              <Descriptions.Item label="Language">
-                {selectedUser.language}
+              <Descriptions.Item label={t("Language")}>
+                {selectedUser.language === "ar"
+                  ? t("Arabic")
+                  : selectedUser.language === "en"
+                    ? t("English")
+                    : selectedUser.language}
               </Descriptions.Item>
-              <Descriptions.Item label="Profile complete">
-                {selectedUser.isProfileComplete ? "Yes" : "No"}
+              <Descriptions.Item label={t("Profile complete")}>
+                {selectedUser.isProfileComplete ? t("Yes") : t("No")}
               </Descriptions.Item>
-              <Descriptions.Item label="Created">
+              <Descriptions.Item label={t("Created")}>
                 {formatDate(selectedUser.createdAt)}
               </Descriptions.Item>
-              <Descriptions.Item label="Last seen">
+              <Descriptions.Item label={t("Last seen")}>
                 {formatDate(selectedUser.lastSeenAt)}
               </Descriptions.Item>
-              <Descriptions.Item label="Ban reason">
+              <Descriptions.Item label={t("Ban reason")}>
                 {selectedUser.banReason || "—"}
               </Descriptions.Item>
-              <Descriptions.Item label="Deleted at">
+              <Descriptions.Item label={t("Deleted at")}>
                 {formatDate(selectedUser.deletedAt)}
               </Descriptions.Item>
             </Descriptions>
 
-            <Title level={5}>Social</Title>
+            <Title level={5}>{t("Social")}</Title>
             <Row gutter={12}>
               <Col span={8}>
                 <Card size="small">
-                  <Text type="secondary">Friends</Text>
+                  <Text type="secondary">{t("Friends")}</Text>
                   <Title level={4}>
                     {selectedUser.social?.friends ?? 0}
                   </Title>
@@ -719,7 +743,7 @@ const unbanUser = (user: User) => {
               </Col>
               <Col span={8}>
                 <Card size="small">
-                  <Text type="secondary">Blocks given</Text>
+                  <Text type="secondary">{t("Blocks given")}</Text>
                   <Title level={4}>
                     {selectedUser.social?.blocksGiven ?? 0}
                   </Title>
@@ -727,7 +751,7 @@ const unbanUser = (user: User) => {
               </Col>
               <Col span={8}>
                 <Card size="small">
-                  <Text type="secondary">Blocks received</Text>
+                  <Text type="secondary">{t("Blocks received")}</Text>
                   <Title level={4}>
                     {selectedUser.social?.blocksReceived ?? 0}
                   </Title>
@@ -744,7 +768,7 @@ const unbanUser = (user: User) => {
   }}
 >
   <Title level={5} style={{ margin: 0 }}>
-    Rating History
+    {t("Rating History")}
   </Title>
 
   <Button
@@ -756,7 +780,7 @@ const unbanUser = (user: User) => {
       setRatingModalOpen(true);
     }}
   >
-    Adjust Rating
+    {t("Adjust Rating")}
   </Button>
 </Space>
 
@@ -770,7 +794,7 @@ const unbanUser = (user: User) => {
         size="small"
         onClick={() => void loadRatingHistory(selectedUser.id)}
       >
-        Retry
+        {t("Retry")}
       </Button>
     }
   />
@@ -785,12 +809,12 @@ const unbanUser = (user: User) => {
   dataSource={ratingHistory}
   columns={[
     {
-      title: "Date",
+      title: t("Date"),
       dataIndex: "createdAt",
-      render: formatDate,
+      render: (value: string) => formatDate(value),
     },
     {
-      title: "Change",
+      title: t("Change"),
       dataIndex: "delta",
       render: (value: number) => (
         <Tag color={value > 0 ? "success" : "error"}>
@@ -799,24 +823,24 @@ const unbanUser = (user: User) => {
       ),
     },
     {
-      title: "Before",
+      title: t("Before"),
       dataIndex: "before",
     },
     {
-      title: "After",
+      title: t("After"),
       dataIndex: "after",
     },
     {
-      title: "Reason",
+      title: t("Reason"),
       dataIndex: "reason",
       render: (value: RatingReason) => (
         <Tag color={value === "ADMIN_ADJUST" ? "purple" : "default"}>
-          {value}
+          {t(value)}
         </Tag>
       ),
     },
     {
-      title: "Note",
+      title: t("Note"),
       dataIndex: "note",
       render: (value?: string | null) => value || "—",
     },
@@ -836,49 +860,52 @@ const unbanUser = (user: User) => {
       )
     }
   >
-    Load more rating history
+    {t("Load more rating history")}
   </Button>
 )}
 
-            <Title level={5}>Recent sessions</Title>
+            <Title level={5}>{t("Recent sessions")}</Title>
             {selectedUser.recentSessions?.length ? (
               selectedUser.recentSessions.map((session) => (
                 <Card key={session.id} size="small">
                   <Text strong>{session.platform}</Text>
                   <br />
                   <Text type="secondary">
-                    Device: {session.deviceId}
+                    {t("Device: {id}", { id: session.deviceId })}
                   </Text>
                   <br />
                   <Text type="secondary">
-                    Last used: {formatDate(session.lastUsedAt)}
+                    {t("Last used: {date}", {
+                      date: formatDate(session.lastUsedAt),
+                    })}
                   </Text>
                   <br />
                   <Tag color={session.revokedAt ? "default" : "success"}>
-                    {session.revokedAt ? "Revoked" : "Not revoked"}
+                    {session.revokedAt ? t("Revoked") : t("Not revoked")}
                   </Tag>
                 </Card>
               ))
             ) : (
-              <Text type="secondary">No sessions found.</Text>
+              <Text type="secondary">{t("No sessions found.")}</Text>
             )}
           </Space>
         ) : null}
       </Drawer>
 
       <Modal
-        title="Ban user"
+        title={t("Ban user")}
         open={banModalOpen}
         confirmLoading={actionLoading}
-        okText="Ban user"
+        okText={t("Ban user")}
         okButtonProps={{ danger: true }}
-        cancelText="Cancel"
+        cancelText={t("Cancel")}
         onCancel={() => setBanModalOpen(false)}
         onOk={() => void submitBan()}
       >
         <Text>
-          Ban @{selectedUser?.username}? This will sign the account out
-          everywhere.
+          {t("Ban @{username}? This will sign the account out everywhere.", {
+            username: selectedUser?.username ?? "",
+          })}
         </Text>
 
         <Input.TextArea
@@ -887,16 +914,18 @@ const unbanUser = (user: User) => {
           maxLength={500}
           showCount
           rows={4}
-          placeholder="Reason for the ban (optional)"
+          placeholder={t("Reason for the ban (optional)")}
           style={{ marginTop: 16 }}
         />
       </Modal>
       <Modal
-  title={`Adjust Rating — @${selectedUser?.username ?? ""}`}
+  title={t("Adjust Rating — @{username}", {
+    username: selectedUser?.username ?? "",
+  })}
   open={ratingModalOpen}
   confirmLoading={ratingSubmitting}
-  okText="Apply Adjustment"
-  cancelText="Cancel"
+  okText={t("Apply Adjustment")}
+  cancelText={t("Cancel")}
   onCancel={() => setRatingModalOpen(false)}
   onOk={() => void submitRatingAdjustment()}
   destroyOnHidden
@@ -904,19 +933,19 @@ const unbanUser = (user: User) => {
   <Alert
     type="info"
     showIcon
-    message="Positive values add points; negative values subtract points."
-    description="The adjustment is recorded in the rating ledger and audit log."
+    message={t("Positive values add points; negative values subtract points.")}
+    description={t("The adjustment is recorded in the rating ledger and audit log.")}
     style={{ marginBottom: 16 }}
   />
 
   <Space direction="vertical" size="middle" style={{ width: "100%" }}>
     <div>
-      <Text strong>Points adjustment</Text>
+      <Text strong>{t("Points adjustment")}</Text>
       <Input
         type="number"
         value={ratingDelta}
         onChange={(event) => setRatingDelta(event.target.value)}
-        placeholder="Example: 100 or -50"
+        placeholder={t("Example: 100 or -50")}
         min={-10000}
         max={10000}
         style={{ marginTop: 8 }}
@@ -924,11 +953,11 @@ const unbanUser = (user: User) => {
     </div>
 
     <div>
-      <Text strong>Reason</Text>
+      <Text strong>{t("Reason")}</Text>
       <Input.TextArea
         value={ratingReason}
         onChange={(event) => setRatingReason(event.target.value)}
-        placeholder="Explain why this adjustment is needed"
+        placeholder={t("Explain why this adjustment is needed")}
         minLength={3}
         maxLength={200}
         showCount
@@ -939,7 +968,7 @@ const unbanUser = (user: User) => {
   </Space>
 </Modal>
 <Modal
-  title="Rating Adjustment Result"
+  title={t("Rating Adjustment Result")}
   open={Boolean(ratingResult)}
   footer={[
     <Button
@@ -947,7 +976,7 @@ const unbanUser = (user: User) => {
       type="primary"
       onClick={() => setRatingResult(null)}
     >
-      Close
+      {t("Close")}
     </Button>,
   ]}
   onCancel={() => setRatingResult(null)}
@@ -955,7 +984,7 @@ const unbanUser = (user: User) => {
   {ratingResult && (
 
 <Descriptions bordered column={1} size="middle">
-  <Descriptions.Item label="النقاط المعدّلة">
+  <Descriptions.Item label={t("Points adjusted")}>
     <Typography.Text
       strong
       type={ratingResult.change.delta > 0 ? "success" : "danger"}
@@ -965,39 +994,39 @@ const unbanUser = (user: User) => {
     </Typography.Text>
   </Descriptions.Item>
 
-  <Descriptions.Item label="التقييم قبل التعديل">
+  <Descriptions.Item label={t("Rating before")}>
     {ratingResult.change.before}
   </Descriptions.Item>
 
-  <Descriptions.Item label="التقييم بعد التعديل">
+  <Descriptions.Item label={t("Rating after")}>
     <Typography.Text strong>
       {ratingResult.change.after}
     </Typography.Text>
   </Descriptions.Item>
 
-  <Descriptions.Item label="السبب">
+  <Descriptions.Item label={t("Reason")}>
     {ratingResult.change.note ||
-      ratingResult.change.reason ||
+      (ratingResult.change.reason && t(ratingResult.change.reason)) ||
       "—"}
   </Descriptions.Item>
 
-  <Descriptions.Item label="الفئة">
+  <Descriptions.Item label={t("Tier")}>
     <Space direction="vertical" size={2}>
       <Typography.Text strong>
-        {ratingResult.tier.titleAr}
+        {String(ratingResult.tier.titleAr ?? "—")}
       </Typography.Text>
       <Typography.Text type="secondary">
-        {ratingResult.tier.titleEn}
+        {String(ratingResult.tier.titleEn ?? "—")}
       </Typography.Text>
     </Space>
   </Descriptions.Item>
 
-  <Descriptions.Item label="الحد الأدنى للفئة">
-    {ratingResult.tier.min}
+  <Descriptions.Item label={t("Tier minimum")}>
+    {String(ratingResult.tier.min ?? "—")}
   </Descriptions.Item>
 
-  <Descriptions.Item label="نوع الفئة">
-    {ratingResult.tier.suit}
+  <Descriptions.Item label={t("Tier suit")}>
+    {String(ratingResult.tier.suit ?? "—")}
   </Descriptions.Item>
 </Descriptions>
 

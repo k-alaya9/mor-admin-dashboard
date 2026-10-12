@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import React, { Suspense } from "react";
 import RefineClient from "./RefineClient";
+import { LocaleContextProvider } from "@contexts/locale";
 
 import "@refinedev/antd/dist/reset.css";
 import "./globals.css";
@@ -33,12 +34,15 @@ export default async function RootLayout({
   const cookieStore = await cookies();
   const theme = cookieStore.get("theme");
   const defaultMode = theme?.value === "light" ? "light" : "dark";
+  const defaultLocale = cookieStore.get("locale")?.value === "ar" ? "ar" : "en";
 
   return (
-    <html lang="en" data-theme={defaultMode} className={`${plex.variable} ${plexArabic.variable}`}>
+    <html lang={defaultLocale} dir={defaultLocale === "ar" ? "rtl" : "ltr"} data-theme={defaultMode} className={`${plex.variable} ${plexArabic.variable}`}>
       <body>
         <Suspense>
-          <RefineClient defaultMode={defaultMode}>{children}</RefineClient>
+          <LocaleContextProvider defaultLocale={defaultLocale}>
+            <RefineClient defaultMode={defaultMode}>{children}</RefineClient>
+          </LocaleContextProvider>
         </Suspense>
       </body>
     </html>

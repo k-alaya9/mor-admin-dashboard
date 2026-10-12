@@ -16,6 +16,7 @@ import {
   SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import {api} from "@/lib/api";
+import { useT } from "@i18n";
 
 const { Title, Text } = Typography;
 
@@ -27,12 +28,13 @@ type ChangePasswordValues = {
 
 export default function ChangePasswordPage() {
   const { message } = App.useApp();
+  const t = useT();
   const [form] = Form.useForm<ChangePasswordValues>();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values: ChangePasswordValues) => {
     if (values.newPassword !== values.confirmPassword) {
-      message.error("New passwords do not match.");
+      message.error(t("New passwords do not match."));
       return;
     }
 
@@ -45,14 +47,14 @@ export default function ChangePasswordPage() {
       });
 
       message.success(
-        "Password changed successfully. Other devices have been signed out."
+        t("Password changed successfully. Other devices have been signed out.")
       );
 
       form.resetFields();
     } catch (error: any) {
       const description =
         error?.response?.data?.message ??
-        "Unable to change password. Check your current password and try again.";
+        t("Unable to change password. Check your current password and try again.");
 
       message.error(
         Array.isArray(description)
@@ -68,10 +70,10 @@ export default function ChangePasswordPage() {
     <div style={{ maxWidth: 680, margin: "0 auto", padding: 24 }}>
       <Space direction="vertical" size={4} style={{ marginBottom: 24 }}>
         <Title level={2}>
-          <LockOutlined /> Change Password
+          <LockOutlined /> {t("Change Password")}
         </Title>
         <Text type="secondary">
-          Update your administrator account password.
+          {t("Update your administrator account password.")}
         </Text>
       </Space>
 
@@ -83,58 +85,58 @@ export default function ChangePasswordPage() {
           requiredMark="optional"
         >
           <Form.Item
-            label="Current password"
+            label={t("Current password")}
             name="currentPassword"
             rules={[
               {
                 required: true,
-                message: "Enter your current password.",
+                message: t("Enter your current password."),
               },
             ]}
           >
             <Input.Password
               prefix={<LockOutlined />}
-              placeholder="Current password"
+              placeholder={t("Current password")}
               autoComplete="current-password"
               size="large"
             />
           </Form.Item>
 
           <Form.Item
-            label="New password"
+            label={t("New password")}
             name="newPassword"
             rules={[
               {
                 required: true,
-                message: "Enter a new password.",
+                message: t("Enter a new password."),
               },
               {
                 min: 12,
-                message: "Password must be at least 12 characters.",
+                message: t("Password must be at least 12 characters."),
               },
               {
                 max: 128,
-                message: "Password must not exceed 128 characters.",
+                message: t("Password must not exceed 128 characters."),
               },
             ]}
-            extra="Use at least 12 characters."
+            extra={t("Use at least 12 characters.")}
           >
             <Input.Password
               prefix={<SafetyCertificateOutlined />}
-              placeholder="New password"
+              placeholder={t("New password")}
               autoComplete="new-password"
               size="large"
             />
           </Form.Item>
 
           <Form.Item
-            label="Confirm new password"
+            label={t("Confirm new password")}
             name="confirmPassword"
             dependencies={["newPassword"]}
             rules={[
               {
                 required: true,
-                message: "Confirm your new password.",
+                message: t("Confirm your new password."),
               },
               ({ getFieldValue }) => ({
                 validator(_, value) {
@@ -146,14 +148,14 @@ export default function ChangePasswordPage() {
                   }
 
                   return Promise.reject(
-                    new Error("Passwords do not match.")
+                    new Error(t("Passwords do not match."))
                   );
                 },
               }),
             ]}
           >
             <Input.Password
-              placeholder="Confirm new password"
+              placeholder={t("Confirm new password")}
               autoComplete="new-password"
               size="large"
             />
@@ -166,7 +168,7 @@ export default function ChangePasswordPage() {
             block
             size="large"
           >
-            Change Password
+            {t("Change Password")}
           </Button>
         </Form>
       </Card>

@@ -24,6 +24,8 @@ import {
   ClearOutlined,
 } from "@ant-design/icons";
 import {api} from "@/lib/api";
+import { useFormat, useT } from "@i18n";
+import { useLocale } from "@contexts/locale";
 
 const { Title, Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -67,16 +69,6 @@ type AuditResponse = {
   nextCursor?: unknown | null;
 };
 
-function formatDate(value?: string | null) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleString();
-}
-
 function stringify(value: unknown) {
   if (value === null || value === undefined) return "—";
 
@@ -91,6 +83,13 @@ function stringify(value: unknown) {
 
 export default function AuditLogsPage() {
   const { message } = App.useApp();
+  const t = useT();
+  const { locale } = useLocale();
+  const { dateTime: formatDate } = useFormat();
+  const actionLabel = (value: string) =>
+    locale === "ar" ? t(`audit.${value}`) : value;
+  const targetLabel = (value: string) =>
+    locale === "ar" ? t(`target.${value}`) : value;
 
   const [items, setItems] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(false);
@@ -148,17 +147,18 @@ export default function AuditLogsPage() {
   const backendMessage = error?.response?.data?.message;
 
   message.error(
-    `Audit logs failed (${status ?? "Network Error"}): ${
-      Array.isArray(backendMessage)
+    t("Audit logs failed ({status}): {reason}", {
+      status: status ?? t("Network Error"),
+      reason: Array.isArray(backendMessage)
         ? backendMessage.join(", ")
-        : backendMessage ?? error?.message ?? "Unknown error"
-    }`
+        : backendMessage ?? error?.message ?? t("Unknown error"),
+    })
   );
 } finally {
   setLoading(false);
 }
     },
-    [actorId, action, targetType, targetId, dateRange, message]
+    [actorId, action, targetType, targetId, dateRange, message, t]
   );
 
   useEffect(() => {
@@ -215,34 +215,34 @@ export default function AuditLogsPage() {
 
   const columns: TableColumnsType<AuditLog> = [
     {
-      title: "Date",
+      title: t("Date"),
       dataIndex: "createdAt",
       key: "createdAt",
       width: 190,
       render: (value: string) => formatDate(value),
     },
     {
-      title: "Action",
+      title: t("Action"),
       dataIndex: "action",
       key: "action",
       width: 230,
-      render: (value: string) => <Tag>{value}</Tag>,
+      render: (value: string) => <Tag>{actionLabel(value)}</Tag>,
     },
     {
-      title: "Actor",
+      title: t("Actor"),
       key: "actor",
       render: (_, record) =>
         record.actor?.displayName ??
         record.actor?.email ??
         record.actorId ??
-        "System",
+        t("System"),
     },
     {
-      title: "Target",
+      title: t("Target"),
       key: "target",
       render: (_, record) => (
         <Space direction="vertical" size={0}>
-          <Text>{record.targetType}</Text>
+          <Text>{targetLabel(record.targetType)}</Text>
           <Text type="secondary" copyable>
             {record.targetId}
           </Text>
@@ -250,11 +250,11 @@ export default function AuditLogsPage() {
       ),
     },
     {
-      title: "Details",
+      title: t("Details"),
       key: "details",
       render: (_, record) => (
         <Button type="link" onClick={() => setSelected(record)}>
-          View details
+          {t("View details")}
         </Button>
       ),
     },
@@ -271,9 +271,9 @@ export default function AuditLogsPage() {
         }}
       >
         <div>
-          <Title level={2}>Audit Logs</Title>
+          <Title level={2}>{t("Audit Logs")}</Title>
           <Text type="secondary">
-            Review administrative actions and system changes.
+            {t("Review administrative actions and system changes.")}
           </Text>
         </div>
 
@@ -282,14 +282,14 @@ export default function AuditLogsPage() {
           onClick={() => void loadLogs(cursorHistory[pageIndex])}
           loading={loading}
         >
-          Refresh
+          {t("Refresh")}
         </Button>
       </Space>
 
       <Card style={{ marginBottom: 16 }}>
         <Space wrap size="middle">
           <Input
-            placeholder="Actor ID"
+            placeholder={t("Actor ID")}
             value={actorIdInput}
             onChange={(event) => setActorIdInput(event.target.value)}
             style={{ width: 200 }}
@@ -297,11 +297,11 @@ export default function AuditLogsPage() {
           />
 
           <Select
-            placeholder="Action"
+            placeholder={t("Action")}
             value={action}
             onChange={setAction}
             options={ACTIONS.map((value) => ({
-              label: value,
+              label: actionLabel(value),
               value,
             }))}
             style={{ width: 240 }}
@@ -309,11 +309,11 @@ export default function AuditLogsPage() {
           />
 
           <Select
-            placeholder="Target type"
+            placeholder={t("Target type")}
             value={targetType}
             onChange={setTargetType}
             options={TARGET_TYPES.map((value) => ({
-              label: value,
+              label: targetLabel(value),
               value,
             }))}
             style={{ width: 160 }}
@@ -321,7 +321,7 @@ export default function AuditLogsPage() {
           />
 
           <Input
-            placeholder="Target ID"
+            placeholder={t("Target ID")}
             value={targetIdInput}
             onChange={(event) => setTargetIdInput(event.target.value)}
             style={{ width: 200 }}
@@ -343,14 +343,14 @@ export default function AuditLogsPage() {
             icon={<SearchOutlined />}
             onClick={applyFilters}
           >
-            Apply
+            {t("Apply")}
           </Button>
 
           <Button
             icon={<ClearOutlined />}
             onClick={clearFilters}
           >
-            Clear
+            {t("Clear")}
           </Button>
         </Space>
       </Card>
@@ -363,7 +363,7 @@ export default function AuditLogsPage() {
           loading={loading}
           pagination={false}
           scroll={{ x: 1000 }}
-          locale={{ emptyText: "No audit logs found." }}
+          locale={{ emptyText: t("No audit logs found.") }}
         />
 
         <Space
@@ -374,7 +374,10 @@ export default function AuditLogsPage() {
           }}
         >
           <Text type="secondary">
-            Page {pageIndex + 1} · {items.length} records
+            {t("Page {page} · {count} records", {
+              page: pageIndex + 1,
+              count: items.length,
+            })}
           </Text>
 
           <Space>
@@ -382,7 +385,7 @@ export default function AuditLogsPage() {
               onClick={goPrevious}
               disabled={pageIndex === 0 || loading}
             >
-              Previous
+              {t("Previous")}
             </Button>
 
             <Button
@@ -394,56 +397,56 @@ export default function AuditLogsPage() {
                 loading
               }
             >
-              Next
+              {t("Next")}
             </Button>
           </Space>
         </Space>
       </Card>
 
       <Drawer
-        title="Audit Log Details"
+        title={t("Audit Log Details")}
         open={!!selected}
         onClose={() => setSelected(null)}
         width={560}
       >
         {selected && (
           <Descriptions bordered column={1} size="small">
-            <Descriptions.Item label="ID">
+            <Descriptions.Item label={t("ID")}>
               <Text copyable>{selected.id}</Text>
             </Descriptions.Item>
 
-            <Descriptions.Item label="Date">
+            <Descriptions.Item label={t("Date")}>
               {formatDate(selected.createdAt)}
             </Descriptions.Item>
 
-            <Descriptions.Item label="Action">
-              <Tag>{selected.action}</Tag>
+            <Descriptions.Item label={t("Action")}>
+              <Tag>{actionLabel(selected.action)}</Tag>
             </Descriptions.Item>
 
-            <Descriptions.Item label="Actor">
+            <Descriptions.Item label={t("Actor")}>
               {selected.actor?.displayName ??
                 selected.actor?.email ??
                 selected.actorId ??
-                "System"}
+                t("System")}
             </Descriptions.Item>
 
-            <Descriptions.Item label="Actor ID">
-              {selected.actorId ?? "System"}
+            <Descriptions.Item label={t("Actor ID")}>
+              {selected.actorId ?? t("System")}
             </Descriptions.Item>
 
-            <Descriptions.Item label="Target type">
-              {selected.targetType}
+            <Descriptions.Item label={t("Target type")}>
+              {targetLabel(selected.targetType)}
             </Descriptions.Item>
 
-            <Descriptions.Item label="Target ID">
+            <Descriptions.Item label={t("Target ID")}>
               <Text copyable>{selected.targetId}</Text>
             </Descriptions.Item>
 
-            <Descriptions.Item label="IP address">
+            <Descriptions.Item label={t("IP address")}>
               {selected.ip ?? "—"}
             </Descriptions.Item>
 
-            <Descriptions.Item label="Payload">
+            <Descriptions.Item label={t("Payload")}>
               <pre
                 style={{
                   margin: 0,

@@ -2,6 +2,7 @@
 "use client";
 
 import dataProviderSimpleRest from "@refinedev/simple-rest";
+import type { DataProvider } from "@refinedev/core";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -22,4 +23,4 @@ export const dataProvider = {
 
     return simpleRestProvider.getList(params);
   },
-};
+} as DataProvider;

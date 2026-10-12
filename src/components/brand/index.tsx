@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { theme } from "antd";
 import { brand } from "@theme";
+import { useT } from "@i18n";
 
 /** The spade mark used as the dashboard logo. */
 export const BrandMark: React.FC<{ size?: number }> = ({ size = 34 }) => (
@@ -30,6 +31,7 @@ export const BrandMark: React.FC<{ size?: number }> = ({ size = 34 }) => (
 /** Sider title for Refine's ThemedLayout. */
 export const BrandTitle: React.FC<{ collapsed: boolean }> = ({ collapsed }) => {
   const { token } = theme.useToken();
+  const t = useT();
   return (
     <Link
       href="/dashboard"
@@ -46,11 +48,11 @@ export const BrandTitle: React.FC<{ collapsed: boolean }> = ({ collapsed }) => {
       <BrandMark />
       {!collapsed && (
         <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-          <span style={{ fontSize: 17, fontWeight: 700, color: token.colorText, letterSpacing: 0.3 }}>
-            Trix
+          <span style={{ fontSize: 17, fontWeight: 700, color: token.colorText, letterSpacing: t("Trix") === "Trix" ? 0.3 : 0 }}>
+            {t("Trix")}
           </span>
-          <span style={{ fontSize: 11, fontWeight: 600, color: token.colorPrimary, letterSpacing: 1.6 }}>
-            ADMIN
+          <span style={{ fontSize: 11, fontWeight: 600, color: token.colorPrimary, letterSpacing: t("ADMIN") === "ADMIN" ? 1.6 : 0 }}>
+            {t("ADMIN")}
           </span>
         </span>
       )}

@@ -1,0 +1,186 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { Form, Input, Modal, Space, Tag, Tooltip, Typography } from "antd";
+import { RobotOutlined, CrownFilled } from "@ant-design/icons";
+import { useT } from "@i18n";
+import type {
+  AdminMatchSeat,
+  MatchContextType,
+  MatchEndReason,
+  MatchMode,
+  MatchStatus,
+  TeamMode,
+} from "@/types/admin";
+
+const { Text } = Typography;
+
+const MATCH_STATUS_COLOR: Record<MatchStatus, string> = {
+  WAITING_FOR_PLAYERS: "gold",
+  IN_PROGRESS: "processing",
+  FINISHED: "success",
+  CANCELLED: "error",
+};
+
+const CONTEXT_COLOR: Record<MatchContextType, string> = {
+  UNRANKED_BOTS: "default",
+  PRIVATE_ROOM: "cyan",
+  TOURNAMENT: "gold",
+};
+
+export function MatchStatusTag({ status, endReason }: { status: MatchStatus; endReason?: MatchEndReason | null }) {
+  const t = useT();
+  return (
+    <Space size={4} wrap>
+      <Tag color={MATCH_STATUS_COLOR[status]} style={{ marginInlineEnd: 0 }}>
+        {t(status)}
+      </Tag>
+      {endReason && endReason !== "COMPLETED" && endReason !== status && (
+        <Tag bordered={false} style={{ marginInlineEnd: 0 }}>
+          {t(endReason)}
+        </Tag>
+      )}
+    </Space>
+  );
+}
+
+export function ContextTag({ value }: { value: MatchContextType }) {
+  const t = useT();
+  return (
+    <Tag color={CONTEXT_COLOR[value]} style={{ marginInlineEnd: 0 }}>
+      {t(value)}
+    </Tag>
+  );
+}
+
+export function ModeTags({ mode, teamMode }: { mode: MatchMode; teamMode?: TeamMode }) {
+  const t = useT();
+  return (
+    <Space size={4} wrap>
+      <Tag color={mode === "TRIX" ? "blue" : "purple"} style={{ marginInlineEnd: 0 }}>
+        {t(mode)}
+      </Tag>
+      {teamMode === "PARTNERSHIP" && (
+        <Tag color="magenta" style={{ marginInlineEnd: 0 }}>
+          {t(teamMode)}
+        </Tag>
+      )}
+    </Space>
+  );
+}
+
+export function seatName(seat: Pick<AdminMatchSeat, "displayName" | "username" | "isBot" | "seat">, t: (k: string, v?: Record<string, string | number>) => string) {
+  if (seat.isBot) return t("Bot {n}", { n: seat.seat + 1 });
+  return seat.displayName || seat.username || t("Player");
+}
+
+/** One seat as a compact line: name, bot icon, abandoned mark, score and the winner crown. */
+export function SeatLine({ seat, showScore = true }: { seat: AdminMatchSeat; showScore?: boolean }) {
+  const t = useT();
+  const winner = seat.placement === 1;
+  return (
+    <Space size={6} style={{ lineHeight: 1.5 }}>
+      {seat.isBot ? <RobotOutlined style={{ opacity: 0.55 }} /> : null}
+      <Text strong={!seat.isBot} type={seat.isBot ? "secondary" : undefined} delete={seat.abandoned}>
+        {seatName(seat, t)}
+      </Text>
+      {seat.abandoned && (
+        <Tooltip title={t("Left the match")}>
+          <Tag color="warning" bordered={false} style={{ marginInlineEnd: 0, fontSize: 11 }}>
+            {t("Left")}
+          </Tag>
+        </Tooltip>
+      )}
+      {showScore && seat.finalScore !== null && (
+        <Text type="secondary" style={{ fontVariantNumeric: "tabular-nums" }}>
+          {seat.finalScore}
+        </Text>
+      )}
+      {winner && <CrownFilled style={{ color: "#D4A94E" }} />}
+    </Space>
+  );
+}
+
+/** A confirm dialog that asks for a reason (required by the backend for audited actions). */
+export function useReasonPrompt() {
+  const t = useT();
+  const [state, setState] = useState<{
+    title: string;
+    description?: ReactNode;
+    okText: string;
+    resolve: (reason: string | null) => void;
+  } | null>(null);
+  const [form] = Form.useForm<{ reason: string }>();
+
+  const ask = (title: string, okText: string, description?: ReactNode) =>
+    new Promise<string | null>((resolve) => {
+      form.resetFields();
+      setState({ title, okText, description, resolve });
+    });
+
+  const modal = (
+    <Modal
+      open={!!state}
+      title={state?.title}
+      okText={state?.okText}
+      cancelText={t("Cancel")}
+      okButtonProps={{ danger: true }}
+      destroyOnHidden
+      onCancel={() => {
+        state?.resolve(null);
+        setState(null);
+      }}
+      onOk={async () => {
+        const values = await form.validateFields();
+        state?.resolve(values.reason.trim());
+        setState(null);
+      }}
+    >
+      {state?.description && <div style={{ marginBottom: 16 }}>{state.description}</div>}
+      <Form form={form} layout="vertical" requiredMark={false}>
+        <Form.Item
+          name="reason"
+          label={t("Reason")}
+          rules={[
+            { required: true, whitespace: true, message: t("Enter a reason") },
+            { max: 500, message: t("At most 500 characters") },
+          ]}
+        >
+          <Input.TextArea rows={3} maxLength={500} showCount placeholder={t("Written to the audit log")} />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+
+  return { ask, modal };
+}
+
+export function PageHeader({ icon, title, subtitle, extra }: { icon: ReactNode; title: string; subtitle?: string; extra?: ReactNode }) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
+      <Space align="start" size={12}>
+        <span style={{ fontSize: 24, marginTop: 4, display: "inline-flex" }}>{icon}</span>
+        <div>
+          <Typography.Title level={2} style={{ margin: 0 }}>
+            {title}
+          </Typography.Title>
+          {subtitle && <Text type="secondary">{subtitle}</Text>}
+        </div>
+      </Space>
+      {extra}
+    </div>
+  );
+}
+
+export function ShortId({ id }: { id: string }) {
+  const t = useT();
+  return (
+    <Text type="secondary" copyable={{ text: id, tooltips: [t("Copy ID"), t("Copied")] }} style={{ fontSize: 12, fontFamily: "ui-monospace, monospace" }}>
+      {id.slice(0, 8)}
+    </Text>
+  );
+}
+
+export function canCancelMatch(match: { status: MatchStatus }) {
+  return match.status === "WAITING_FOR_PLAYERS" || match.status === "IN_PROGRESS";
+}
