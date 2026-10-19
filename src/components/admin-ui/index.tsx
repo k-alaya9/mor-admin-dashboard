@@ -26,6 +26,7 @@ const CONTEXT_COLOR: Record<MatchContextType, string> = {
   UNRANKED_BOTS: "default",
   PRIVATE_ROOM: "cyan",
   TOURNAMENT: "gold",
+  QUICK_MATCH: "geekblue",
 };
 
 export function MatchStatusTag({ status, endReason }: { status: MatchStatus; endReason?: MatchEndReason | null }) {

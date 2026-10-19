@@ -33,7 +33,7 @@ const ENDPOINT = "/api/v1/admin/matches";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const STATUSES: MatchStatus[] = ["WAITING_FOR_PLAYERS", "IN_PROGRESS", "FINISHED", "CANCELLED"];
-const CONTEXTS: MatchContextType[] = ["TOURNAMENT", "PRIVATE_ROOM", "UNRANKED_BOTS"];
+const CONTEXTS: MatchContextType[] = ["TOURNAMENT", "PRIVATE_ROOM", "UNRANKED_BOTS", "QUICK_MATCH"];
 
 export default function MatchesPage() {
   const t = useT();

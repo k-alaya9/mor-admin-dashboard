@@ -78,6 +78,7 @@ export const common: Record<string, string> = {
   UNRANKED_BOTS: "ضد البوتات",
   PRIVATE_ROOM: "غرفة خاصة",
   TOURNAMENT: "بطولة",
+  QUICK_MATCH: "العب مع لاعبين",
   COMPLETED: "اكتملت",
   FORFEIT: "انسحاب",
   LOBBY: "في الانتظار",

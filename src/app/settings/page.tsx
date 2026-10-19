@@ -72,6 +72,7 @@ const GROUPS: Record<string, string> = {
   game: "Game",
   social: "Social",
   rooms: "Rooms",
+  quickMatch: "Quick match",
   rating: "Rating",
   king: "King",
   tournament: "Tournament",
