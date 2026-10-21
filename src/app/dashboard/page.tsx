@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Col, Empty, List, Row, Skeleton, Space, Tag, theme, Typography } from "antd";
 import {
   AppstoreOutlined,
+  FireOutlined,
   ReloadOutlined,
+  SearchOutlined,
   TeamOutlined,
   ThunderboltOutlined,
   TrophyOutlined,
-  FireOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { useFormat, useT } from "@i18n";
@@ -30,6 +31,16 @@ type TournamentRow = {
 };
 
 type Count = { value: number; capped: boolean };
+
+type RoomCounts = {
+  open: number;
+  playing: number;
+  /** Humans seated in a public room that is still waiting for its seats. */
+  searching: number;
+  /** Humans seated in any public room. */
+  inPublic: number;
+  capped: boolean;
+};
 
 const TOURNAMENT_STATUS_COLOR: Record<string, string> = {
   SCHEDULED: "blue",
@@ -67,6 +78,25 @@ async function countPaged<T>(
     if (!cursor) return { value, capped: false, first };
   }
   return { value, capped: true, first };
+}
+
+/** Every row of a cursor list, up to `maxPages` pages of 100. `capped` says there were more. */
+async function fetchPages<T>(
+  endpoint: string,
+  params: Record<string, string | number>,
+  maxPages: number,
+): Promise<{ items: T[]; capped: boolean }> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < maxPages; page++) {
+    const { data }: { data: Paged<T> } = await api.get<Paged<T>>(endpoint, {
+      params: { ...params, limit: 100, ...(cursor ? { cursor } : {}) },
+    });
+    items.push(...(data.items ?? []));
+    cursor = data.nextCursor ?? null;
+    if (!cursor) return { items, capped: false };
+  }
+  return { items, capped: true };
 }
 
 function damascusToday(): string {
@@ -155,7 +185,7 @@ export default function DashboardPage() {
   const [live, setLive] = useState<Count | null>(null);
   const [liveMatches, setLiveMatches] = useState<AdminMatch[]>([]);
   const [today, setToday] = useState<Count | null>(null);
-  const [rooms, setRooms] = useState<{ open: number; playing: number } | null>(null);
+  const [rooms, setRooms] = useState<RoomCounts | null>(null);
   const [tournaments, setTournaments] = useState<TournamentRow[]>([]);
   const [tournamentsOk, setTournamentsOk] = useState(false);
 
@@ -183,8 +213,19 @@ export default function DashboardPage() {
         .catch(() => {
           failed.push(t("Matches today"));
         }),
-      countPaged<AdminRoom>("/api/v1/admin/rooms", {}, { maxPages: 5 })
-        .then((c) => setRooms({ open: c.value, playing: c.first.filter((r) => r.status === "PLAYING").length }))
+      fetchPages<AdminRoom>("/api/v1/admin/rooms", {}, 5)
+        .then(({ items, capped }) => {
+          const publicRooms = items.filter((r) => r.visibility === "PUBLIC");
+          setRooms({
+            open: items.length,
+            playing: items.filter((r) => r.status === "PLAYING").length,
+            searching: publicRooms
+              .filter((r) => r.phase === "WAITING")
+              .reduce((n, r) => n + r.members.length, 0),
+            inPublic: publicRooms.reduce((n, r) => n + r.members.length, 0),
+            capped,
+          });
+        })
         .catch(() => {
           failed.push(t("Open rooms"));
         }),
@@ -210,6 +251,7 @@ export default function DashboardPage() {
   }, [load]);
 
   const fmt = (c: Count | null) => (c ? `${c.value}${c.capped ? "+" : ""}` : "—");
+  const roomFmt = (value: number, capped: boolean) => `${value}${capped ? "+" : ""}`;
   const time = (v: string) =>
     new Date(v).toLocaleTimeString(locale === "ar" ? "ar-SY-u-nu-latn" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   const running = tournaments.filter((x) => x.status === "IN_PROGRESS").length;
@@ -237,51 +279,61 @@ export default function DashboardPage() {
         />
       )}
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            title={t("Players")}
-            value={fmt(players)}
-            icon={<TeamOutlined />}
-            tint={token.colorPrimary}
-            loading={loading && !players}
-            onClick={() => router.push("/users")}
-          />
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            title={t("Live matches")}
-            value={fmt(live)}
-            icon={<FireOutlined />}
-            tint="#E8774A"
-            loading={loading && !live}
-            hint={today ? t("{n} matches today", { n: fmt(today) }) : undefined}
-            onClick={() => router.push("/matches?status=IN_PROGRESS")}
-          />
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            title={t("Tournaments today")}
-            value={tournamentsOk ? tournaments.length : "—"}
-            icon={<TrophyOutlined />}
-            tint="#6AA9E0"
-            loading={loading && tournaments.length === 0}
-            hint={running ? t("{n} running now", { n: running }) : undefined}
-            onClick={() => router.push("/tournaments")}
-          />
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            title={t("Open rooms")}
-            value={rooms ? rooms.open : "—"}
-            icon={<AppstoreOutlined />}
-            tint="#4CC38A"
-            loading={loading && !rooms}
-            hint={rooms && rooms.playing ? t("{n} playing now", { n: rooms.playing }) : undefined}
-            onClick={() => router.push("/rooms")}
-          />
-        </Col>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: 16,
+          marginBottom: 16,
+        }}
+      >
+        <StatCard
+          title={t("Players")}
+          value={fmt(players)}
+          icon={<TeamOutlined />}
+          tint={token.colorPrimary}
+          loading={loading && !players}
+          onClick={() => router.push("/users")}
+        />
+        <StatCard
+          title={t("Live matches")}
+          value={fmt(live)}
+          icon={<FireOutlined />}
+          tint="#E8774A"
+          loading={loading && !live}
+          hint={today ? t("{n} matches today", { n: fmt(today) }) : undefined}
+          onClick={() => router.push("/matches?status=IN_PROGRESS")}
+        />
+        <StatCard
+          title={t("Tournaments today")}
+          value={tournamentsOk ? tournaments.length : "—"}
+          icon={<TrophyOutlined />}
+          tint="#6AA9E0"
+          loading={loading && tournaments.length === 0}
+          hint={running ? t("{n} running now", { n: running }) : undefined}
+          onClick={() => router.push("/tournaments")}
+        />
+        <StatCard
+          title={t("Open rooms")}
+          value={rooms ? roomFmt(rooms.open, rooms.capped) : "—"}
+          icon={<AppstoreOutlined />}
+          tint="#4CC38A"
+          loading={loading && !rooms}
+          hint={rooms && rooms.playing ? t("{n} playing now", { n: rooms.playing }) : undefined}
+          onClick={() => router.push("/rooms")}
+        />
+        <StatCard
+          title={t("Searching for a match")}
+          value={rooms ? roomFmt(rooms.searching, rooms.capped) : "—"}
+          icon={<SearchOutlined />}
+          tint="#9B7BE0"
+          loading={loading && !rooms}
+          hint={rooms ? t("{n} in public rooms", { n: roomFmt(rooms.inPublic, rooms.capped) }) : undefined}
+          onClick={() => router.push("/rooms?visibility=PUBLIC")}
+        />
+      </div>
 
+      <Row gutter={[16, 16]}>
         <Col xs={24} xl={12}>
           <Card
             title={

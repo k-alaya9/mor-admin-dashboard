@@ -11,4 +11,6 @@ export const dashboard: Record<string, string> = {
   "No tournaments today.": "لا توجد بطولات اليوم.",
   "No match is being played right now.": "لا توجد مباراة جارية الآن.",
   "Could not load: {what}": "تعذّر تحميل: {what}",
+  "Searching for a match": "يبحثون عن مباراة",
+  "{n} in public rooms": "{n} في الغرف العامة",
 };

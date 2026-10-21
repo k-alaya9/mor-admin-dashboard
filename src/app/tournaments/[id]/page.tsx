@@ -33,6 +33,8 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { intlLocale, useFormat, useT } from "@i18n";
+import type { MatchPersona } from "@/types/admin";
+import { BotIdentity } from "@components/admin-ui";
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -61,6 +63,8 @@ type BracketNode = {
   status: "PENDING" | "READY" | "IN_PROGRESS" | "DONE";
   playerA: PublicProfile | null;
   playerB: PublicProfile | null;
+  /** The computer opponent of a COMPUTER node (`BracketNodeDto.botPersona`). Null for a human node or an older response. */
+  botPersona?: MatchPersona | null;
   winnerId: string | null;
   decidedBy:
     | "SCORE"
@@ -592,9 +596,16 @@ export default function TournamentDetailsPage() {
 
                               <Row justify="space-between" align="middle">
                                 <Col flex="auto">
-                                  <Text strong>
-                                    {displayName(node.playerB, t)}
-                                  </Text>
+                                  {node.kind === "COMPUTER" && !node.playerB ? (
+                                    <BotIdentity
+                                      persona={node.botPersona ?? null}
+                                      fallback={t("Bot")}
+                                    />
+                                  ) : (
+                                    <Text strong>
+                                      {displayName(node.playerB, t)}
+                                    </Text>
+                                  )}
                                   {node.playerB && (
                                     <div>
                                       <Text type="secondary" style={{ fontSize: 12 }}>

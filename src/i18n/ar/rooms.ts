@@ -1,6 +1,5 @@
-/** Private rooms page. */
+/** Rooms page: private rooms (with a code) and public quick-match rooms. */
 export const rooms: Record<string, string> = {
-  "Private rooms": "الغرف الخاصة",
   "Rooms open right now. A room that closes while you look simply disappears.":
     "الغرف المفتوحة الآن. الغرفة التي تُغلق أثناء التصفح تختفي من القائمة.",
   Room: "الغرفة",
@@ -23,4 +22,19 @@ export const rooms: Record<string, string> = {
   "Players in rooms": "لاعبون في الغرف",
   "Auto refresh": "تحديث تلقائي",
   "No open rooms right now.": "لا توجد غرف مفتوحة الآن.",
+  "All rooms": "كل الغرف",
+  Visibility: "نوع الغرفة",
+  Private: "خاصة",
+  Public: "عامة",
+  "Close this public room?": "إغلاق هذه الغرفة العامة؟",
+  "Everyone is sent out of the room. It leaves quick match and its players can search again.":
+    "يخرج الجميع من الغرفة. تخرج من البحث السريع، ويستطيع لاعبوها البحث من جديد.",
+  "Bots in {time}": "البوتات بعد {time}",
+  "Starts in {time}": "تبدأ بعد {time}",
+  Waiting: "بانتظار اللاعبين",
+  "Ready check": "تأكيد الجاهزية",
+  Playing: "تلعب",
+  "Marked ready": "جاهز",
+  "Not ready yet": "لم يضغط جاهز بعد",
+  "{n} of {m} ready": "{n} من {m} جاهزين",
 };
