@@ -8,6 +8,7 @@ export const common: Record<string, string> = {
   "Tournament Slots": "مواعيد البطولات",
   Matches: "المباريات",
   Rooms: "الغرف",
+  "Bot Characters": "شخصيات البوتات",
   "Audit Logs": "سجل التدقيق",
   "Change Password": "تغيير كلمة المرور",
   Settings: "الإعدادات",

@@ -6,6 +6,7 @@ import { users } from "./users";
 import { tournaments } from "./tournaments";
 import { settings } from "./settings";
 import { admin } from "./admin";
+import { personas } from "./personas";
 
 /** Arabic dictionary, merged from one file per area. Keys are the English text. */
 export const ar: Record<string, string> = {
@@ -17,4 +18,5 @@ export const ar: Record<string, string> = {
   ...tournaments,
   ...settings,
   ...admin,
+  ...personas,
 };

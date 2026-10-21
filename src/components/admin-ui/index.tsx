@@ -1,19 +1,23 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Form, Input, Modal, Space, Tag, Tooltip, Typography } from "antd";
+import { Avatar, Form, Input, Modal, Space, Tag, Tooltip, Typography } from "antd";
 import { RobotOutlined, CrownFilled } from "@ant-design/icons";
 import { useT } from "@i18n";
+import { useLocale, type Locale } from "@contexts/locale";
 import type {
   AdminMatchSeat,
   MatchContextType,
   MatchEndReason,
   MatchMode,
+  MatchPersona,
   MatchStatus,
   TeamMode,
 } from "@/types/admin";
 
 const { Text } = Typography;
+
+type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
 const MATCH_STATUS_COLOR: Record<MatchStatus, string> = {
   WAITING_FOR_PLAYERS: "gold",
@@ -70,20 +74,51 @@ export function ModeTags({ mode, teamMode }: { mode: MatchMode; teamMode?: TeamM
   );
 }
 
-export function seatName(seat: Pick<AdminMatchSeat, "displayName" | "username" | "isBot" | "seat">, t: (k: string, v?: Record<string, string | number>) => string) {
-  if (seat.isBot) return t("Bot {n}", { n: seat.seat + 1 });
+/** A bot character's name in the dashboard language. */
+export function personaName(persona: Pick<MatchPersona, "nameAr" | "nameEn">, locale: Locale) {
+  return locale === "ar" ? persona.nameAr : persona.nameEn;
+}
+
+/**
+ * The name shown for a seat. `isBot` decides whether it is a bot. A bot gets its persona's name when it has one,
+ * else the generic "Bot n". A human keeps their own name even while a bot plays for them.
+ */
+export function seatName(
+  seat: Pick<AdminMatchSeat, "displayName" | "username" | "isBot" | "seat" | "persona">,
+  t: Translate,
+  locale: Locale = "en",
+) {
+  if (seat.isBot) {
+    return seat.persona ? personaName(seat.persona, locale) : t("Bot {n}", { n: seat.seat + 1 });
+  }
   return seat.displayName || seat.username || t("Player");
 }
 
-/** One seat as a compact line: name, bot icon, abandoned mark, score and the winner crown. */
+/** A bot character as a line: robot icon, avatar and name. `fallback` is shown when there is no persona. */
+export function BotIdentity({ persona, fallback }: { persona: MatchPersona | null; fallback: string }) {
+  const { locale } = useLocale();
+  return (
+    <Space size={6} style={{ lineHeight: 1.5 }}>
+      <RobotOutlined style={{ opacity: 0.55 }} />
+      {persona ? <Avatar size={22} src={persona.avatarUrl ?? undefined} icon={<RobotOutlined />} /> : null}
+      <Text type="secondary">{persona ? personaName(persona, locale) : fallback}</Text>
+    </Space>
+  );
+}
+
+/** One seat as a compact line: robot icon and persona, abandoned mark, score and the winner crown. */
 export function SeatLine({ seat, showScore = true }: { seat: AdminMatchSeat; showScore?: boolean }) {
   const t = useT();
+  const { locale } = useLocale();
   const winner = seat.placement === 1;
+  // Only a true bot seat shows a persona; `persona` may be absent in responses from before personas existed.
+  const persona = seat.isBot ? (seat.persona ?? null) : null;
   return (
     <Space size={6} style={{ lineHeight: 1.5 }}>
       {seat.isBot ? <RobotOutlined style={{ opacity: 0.55 }} /> : null}
+      {persona ? <Avatar size={22} src={persona.avatarUrl ?? undefined} icon={<RobotOutlined />} /> : null}
       <Text strong={!seat.isBot} type={seat.isBot ? "secondary" : undefined} delete={seat.abandoned}>
-        {seatName(seat, t)}
+        {seatName(seat, t, locale)}
       </Text>
       {seat.abandoned && (
         <Tooltip title={t("Left the match")}>

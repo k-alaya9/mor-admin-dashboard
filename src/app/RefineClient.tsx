@@ -23,6 +23,7 @@ import {
   TrophyOutlined,
   ThunderboltOutlined,
   AppstoreOutlined,
+  RobotOutlined,
 } from "@ant-design/icons";
 import { useT } from "@i18n";
 import { usePathname } from "next/navigation";
@@ -132,6 +133,14 @@ const pathname = usePathname();
   meta: {
     label: t("Rooms"),
     icon: <AppstoreOutlined />,
+  },
+},
+{
+  name: "bot-personas",
+  list: "/bot-personas",
+  meta: {
+    label: t("Bot Characters"),
+    icon: <RobotOutlined />,
   },
 },
 {

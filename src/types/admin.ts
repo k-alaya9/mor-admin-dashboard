@@ -6,17 +6,48 @@ export type MatchEndReason = "COMPLETED" | "CANCELLED" | "FORFEIT";
 export type MatchMode = "TRIX" | "COMPLEX";
 export type TeamMode = "SOLO" | "PARTNERSHIP";
 
+/** A bot character (`MatchPersona` on the backend). Attached only to a true bot seat. */
+export type MatchPersona = {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  avatarUrl: string | null;
+};
+
 export type AdminMatchSeat = {
   seat: number;
   userId: string | null;
   username: string | null;
   displayName: string | null;
+  /** The authoritative bot flag. */
   isBot: boolean;
+  /** Set only for a bot seat. Missing in responses from before personas existed, so treat `undefined` as `null`. */
+  persona?: MatchPersona | null;
   finalScore: number | null;
   placement: number | null;
   abandoned: boolean;
   team: number | null;
 };
+
+export type BotPersonaGender = "MALE" | "FEMALE";
+
+/** One row of `GET /admin/bot-personas` (`BotPersonaDto` on the backend). */
+export type BotPersona = {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  avatarUrl: string | null;
+  gender: BotPersonaGender;
+  enabled: boolean;
+  /** Selection weight, 0 to 1000. A weight of 0 is never picked. */
+  weight: number;
+  /** Match seats that used this persona, history included. */
+  usageCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type BotPersonasResponse = { items: BotPersona[] };
 
 export type AdminMatch = {
   id: string;

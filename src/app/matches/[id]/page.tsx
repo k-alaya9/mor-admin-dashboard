@@ -221,7 +221,7 @@ export default function MatchDetailPage() {
   const nameOf = (n: number | null | undefined) => {
     if (n === null || n === undefined) return "—";
     const s = bySeat(n);
-    return s ? seatName(s, t) : t("Seat {n}", { n: n + 1 });
+    return s ? seatName(s, t, locale) : t("Seat {n}", { n: n + 1 });
   };
   const partnership = match.teamMode === "PARTNERSHIP";
 
