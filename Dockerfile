@@ -1,4 +1,4 @@
-FROM refinedev/node:18 AS base
+FROM refinedev/node:20 AS base
 
 FROM base AS deps
 
@@ -19,13 +19,15 @@ COPY --from=deps /app/refine/node_modules ./node_modules
 
 COPY . .
 
-RUN npm run build
+# Next.js bakes NEXT_PUBLIC_* into the JavaScript at build time, so the API URL must be set here.
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
+RUN npx next build
 
 FROM base AS runner
 
 ENV NODE_ENV production
-
-COPY --from=builder /app/refine/public ./public
 
 RUN mkdir .next
 RUN chown refine:nodejs .next
