@@ -136,6 +136,23 @@ export interface paths {
         patch: operations["AdminSettingsController_update"];
         trace?: never;
     };
+    "/api/v1/settings/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client-visible settings required to render game UI */
+        get: operations["ClientSettingsController_getClientSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -201,6 +218,26 @@ export interface paths {
         put?: never;
         /** Verify the emailed code; creates the account on first sign-in */
         post: operations["AuthController_verifyEmailOtp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/guest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Play as a guest: no account, no code
+         * @description Makes a new guest and signs this device in: the answer is the usual token pair and `user` with `role: "GUEST"`. A guest can play against bots, look for a match with players and use private rooms; it has no rating, no friends, no tournaments, no chat, no profile to edit, and it keeps nothing: it has no way back once the app forgets its tokens, and it is deleted after `guest.retentionDays` unused. Each call makes another guest. `GUEST_LOGIN_DISABLED` while `guest.enabled` is off, `RATE_LIMITED` past `guest.maxPerIpPerDay` a day for one IP.
+         */
+        post: operations["AuthController_guestLogin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -792,6 +829,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My notifications, newest first
+         * @description One page at a time (`cursor`, `limit`). Each item has `type` and `params`: the app renders the text itself, in Arabic or English. `unreadCount` counts the whole list. Live ones also arrive as `notification:new`, with the same `id`.
+         */
+        get: operations["NotificationsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all my notifications read */
+        post: operations["NotificationsController_readAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark one of my notifications read
+         * @description `NOT_FOUND` for a notification that is not mine.
+         */
+        post: operations["NotificationsController_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My notification switches */
+        get: operations["NotificationPreferencesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change my notification switches
+         * @description Send any of the three; the others stay as they are. A switch that is off delivers nothing for its kind: no list entry, no live event, no push. Account and billing notices are always delivered.
+         */
+        patch: operations["NotificationPreferencesController_update"];
+        trace?: never;
+    };
     "/api/v1/admin/matches": {
         parameters: {
             query?: never;
@@ -872,44 +987,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dev/client": {
+    "/api/v1/admin/bot-personas": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * A web page that signs in, makes a match against bots and plays it
-         * @description Development only. One HTML file; it speaks the protocol of `docs/protocol.md` and shows every message it sends and receives.
-         */
-        get: operations["DevController_client"];
+        /** List bot personas with enabled state, weight and historical usage count */
+        get: operations["BotPersonasController_list"];
         put?: never;
-        post?: never;
+        /** Create a bot persona */
+        post: operations["BotPersonasController_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dev/socket.io.js": {
+    "/api/v1/admin/bot-personas/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** The browser build of the socket.io client, for the page above */
-        get: operations["DevController_socketIo"];
+        /** Get one bot persona with its historical usage count */
+        get: operations["BotPersonasController_get"];
+        put?: never;
+        post?: never;
+        /** Delete an unused persona. Personas referenced by match history must be disabled instead. */
+        delete: operations["BotPersonasController_delete"];
+        options?: never;
+        head?: never;
+        /** Edit a bot persona name, gender, enabled state or selection weight */
+        patch: operations["BotPersonasController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/bot-personas/bulk/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Enable or disable a selection of bot personas */
+        patch: operations["BotPersonasController_bulkEnabled"];
         trace?: never;
     };
-    "/api/v1/dev/matches/bots": {
+    "/api/v1/admin/bot-personas/{id}/avatar": {
         parameters: {
             query?: never;
             header?: never;
@@ -919,14 +1051,100 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * A match with you in seat 0 and bots in the other seats
-         * @description Development only. Join it over the socket (`match:join`); it starts when you do (and your partner, if you named one). It is cancelled if nobody joins within two minutes.
+         * Upload a bot persona avatar
+         * @description multipart/form-data with one `avatar` file: jpeg, png or webp, at most 2 MB. It is sanitized and converted to a 256×256 webp.
          */
-        post: operations["DevController_createBotsMatch"];
+        post: operations["BotPersonasController_uploadAvatar"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/direct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open or create a conversation with an existing friend */
+        post: operations["ChatController_openDirect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open the chat for a room or active match */
+        post: operations["ChatController_openContext"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List direct conversations with current friends */
+        get: operations["ChatController_conversations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a conversation message history */
+        get: operations["ChatController_messages"];
+        put?: never;
+        /** Send a message using HTTP */
+        post: operations["ChatController_sendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/conversations/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Advance the read position in a conversation */
+        patch: operations["ChatController_markRead"];
         trace?: never;
     };
     "/api/v1/unranked/bots": {
@@ -964,6 +1182,30 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unranked/quick-match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look for a match with players
+         * @description Puts me in the oldest open public room of my queue (mode and team mode) that has a free seat, or opens a new one. A public room has no code, no host and no invitations: it fills up, and after `quickMatch.fillWithBotsAfterSeconds` the empty seats get bots. When it is full (or the bots came) the ready check starts for `quickMatch.readySeconds`; everybody who is ready starts the match at once, and the match starts at the end of the check anyway. The answer is the room id; the room comes as `room:state`. Asking again while I am in a waiting room returns it. `ALREADY_IN_ROOM` if I am in a private room, `ALREADY_IN_MATCH` if I am in a match, `QUICK_MATCH_DISABLED` while the feature is off, `RATE_LIMITED` past 10 searches a minute. Leave with `DELETE /unranked/quick-match`.
+         */
+        post: operations["UnrankedController_quickMatchSearch"];
+        /**
+         * Stop looking for a match with players
+         * @description Leaves the public room I am waiting in (or whose ready check is running). Nothing to do otherwise: a private room is not affected, and a room that is playing ends with its match. Safe to call twice.
+         */
+        delete: operations["UnrankedController_cancelQuickMatch"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1150,6 +1392,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms/{id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quick match: I am ready (or I take it back) in the ready check
+         * @description Only while a public room is in its ready check (`phase` is `READY_CHECK`); idempotent. When every seated player is ready the match starts at once: `room:started` and `room:update` with `MATCH_STARTED`. `ROOM_NOT_READY_CHECK` outside the countdown, `ROOM_NOT_FOUND` for a room I am not in.
+         */
+        post: operations["RoomsController_ready"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rooms/{id}/start": {
         parameters: {
             query?: never;
@@ -1178,8 +1440,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Open private rooms, newest first
-         * @description Every room that exists right now (read from Redis), with its code, mode, who is in it and whether a match is being played. Filter by `status`. A room that closes while you look is simply missing.
+         * Open rooms, newest first
+         * @description Every room that exists right now (read from Redis): private rooms with their code, and public quick-match rooms with their `phase`, their deadlines and the `ready` mark of each member (and no code or host). Filter by `status` and by `visibility`. A room that closes while you look is simply missing.
          */
         get: operations["AdminRoomsController_list"];
         put?: never;
@@ -1210,6 +1472,489 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dev/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A web page that signs in, makes a match against bots and plays it
+         * @description Development only. One HTML file; it speaks the protocol of `docs/protocol.md` and shows every message it sends and receives.
+         */
+        get: operations["DevController_client"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/socket.io.js": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The browser build of the socket.io client, for the page above */
+        get: operations["DevController_socketIo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/matches/bots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A match with you in seat 0 and bots in the other seats
+         * @description Development only. Join it over the socket (`match:join`); it starts when you do (and your partner, if you named one). It is cancelled if nobody joins within two minutes.
+         */
+        post: operations["DevController_createBotsMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournaments/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Today's tournaments (Damascus date), earliest first
+         * @description Each one with its status, how many players are registered, and whether the caller is.
+         */
+        get: operations["TournamentsController_today"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournaments/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live tournament matches
+         * @description Matches being played now, of tournaments that are in progress today or started yesterday (Damascus date). Final round first, then place in the round; cursor-paginated. Watcher counts are read for the page only.
+         */
+        get: operations["TournamentsController_live"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournaments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One tournament with its whole bracket
+         * @description The bracket is empty until the draw. Each node has its players, the winner and how he was found, and the live total while the match is being played. `tournament:update` says when to read it again.
+         */
+        get: operations["TournamentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournaments/{id}/my-next-match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's next match in this tournament
+         * @description The earliest match of the caller that is not decided: waiting for its opponent, about to start, or being played (join `matchId` with `match:join`). `eliminated` says there is none left.
+         */
+        get: operations["TournamentsController_myNextMatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournaments/{id}/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register for a tournament
+         * @description While registration is open. Needs an active subscription (`SUBSCRIPTION_REQUIRED`). Refused when the player is registered in another tournament whose expected time overlaps this one (`TOURNAMENT_TIME_OVERLAP`, `details.tournamentId`).
+         */
+        post: operations["TournamentsController_register"];
+        /**
+         * Leave a tournament
+         * @description While registration is open. There is no penalty for leaving before it closes.
+         */
+        delete: operations["TournamentsController_unregister"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tournament-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The daily tournament slots, oldest first
+         * @description Show them ordered by `sortOrder` and `startsAt`; there are only a handful.
+         */
+        get: operations["AdminTournamentSlotsController_list"];
+        put?: never;
+        /**
+         * Add a daily slot
+         * @description Times are Damascus time, `HH:mm`. From the next day on, a tournament is made from the slot every day while it is enabled.
+         */
+        post: operations["AdminTournamentSlotsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tournament-slots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a slot nobody has used
+         * @description A slot that tournaments were made from cannot be deleted (`TOURNAMENT_SLOT_IN_USE`): disable it instead.
+         */
+        delete: operations["AdminTournamentSlotsController_remove"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a slot
+         * @description Applies from the next tournament made from the slot. A tournament that exists already keeps the names and times it was made with.
+         */
+        patch: operations["AdminTournamentSlotsController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/tournaments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tournaments, newest first
+         * @description Filter by `status` or by the Damascus `date`. Cancelled and finished ones are included.
+         */
+        get: operations["AdminTournamentsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tournaments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One tournament with its whole bracket */
+        get: operations["AdminTournamentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tournaments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a tournament that has not ended
+         * @description The registered players are told and the matches being played are cancelled. Rating given for pairings already decided stays (correct it with a rating adjustment). Written in the audit log.
+         */
+        post: operations["AdminTournamentsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tournaments/{id}/matches/{nodeId}/force-advance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide a pairing by hand
+         * @description For emergencies. One of the two players goes through (or nobody, `winnerId: null`); the match being played, if any, is cancelled; the pairing changes no rating (use a rating adjustment for that); the next pairing opens as if the match had been played, and deciding the final gives its winner the title and the bonus as usual. Written in the audit log.
+         */
+        post: operations["AdminTournamentsController_forceAdvance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My subscription (the profile screen)
+         * @description `entitled` is whether the player has access to the ranked tournaments right now: what a registration asks. `subscription` is the running one, else the latest, with `status`, `currentPeriodEnd` and `autoRenew`; null if the player never had one. `cancelInStore` is true when a store bills it: deleting the account does not cancel that, so the app should say so first.
+         */
+        get: operations["BillingController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/apple/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report an App Store purchase
+         * @description Call it after every purchase. The server asks Apple (the app is never believed), checks the product, the environment and that the purchase was made for this account (the app must set our user id as the purchase's `appAccountToken`), and answers like `GET /billing/me`. Errors: `BILLING_INVALID_STORE_DATA` (Apple does not know it, or its signature fails), `BILLING_PRODUCT_MISMATCH`, `BILLING_ACCOUNT_MISMATCH`, `BILLING_SANDBOX_REJECTED`, `BILLING_LINKED_TO_ANOTHER_ACCOUNT` (409), `SUBSCRIPTION_ALREADY_ACTIVE` (409: another subscription of this player is running), `BILLING_STORE_NOT_CONFIGURED` (503) and `BILLING_STORE_UNAVAILABLE` (502, try again).
+         */
+        post: operations["BillingController_verifyApple"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/google/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a Google Play purchase
+         * @description Call it after every Play purchase. The server asks Google (the app is never believed), checks the product, the environment and that the purchase was made for this account (the app must set our user id as the purchase's `obfuscatedAccountId`), acknowledges it, and answers like `GET /billing/me`. A purchase that is still waiting for its payment is not stored: the answer is unchanged. The errors are those of the Apple route.
+         */
+        post: operations["BillingController_verifyGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore purchases
+         * @description Re-verifies every purchase the app lists, one by one: one that is refused (see `results[].code`) does not stop the others. Answers like `GET /billing/me`, plus the result of each item.
+         */
+        post: operations["BillingController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subscriptions, newest first
+         * @description Filter by `status` (as recorded) and `platform`. One page at a time.
+         */
+        get: operations["AdminBillingController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's current subscription and the last 20 */
+        get: operations["AdminBillingController_ofUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/subscription/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a player access until a date
+         * @description Creates a MANUAL subscription, or moves the end of the one the player already has from an admin. Refused (`SUBSCRIPTION_ALREADY_ACTIVE`) when the player pays through a store. Writes an audit entry and a billing event in the same transaction, and tells the player.
+         */
+        post: operations["AdminBillingController_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/subscription/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take away a player's granted subscription
+         * @description Only a MANUAL subscription: a store subscription is cancelled in the store (`SUBSCRIPTION_NOT_REVOCABLE`). `SUBSCRIPTION_NOT_FOUND` when the player has none running. Access ends at once for new checks; a player already registered keeps their place until the tournament starts.
+         */
+        post: operations["AdminBillingController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/webhooks/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * App Store Server Notifications V2
+         * @description Called by Apple with `{ signedPayload }`. The signature and the certificate chain are checked with Apple's library; a notification that does not pass is refused (401). Anything else is stored and applied by a worker, and answered 200. Not for the app.
+         */
+        post: operations["BillingWebhooksController_apple"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/webhooks/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Google Play real-time developer notifications (Pub/Sub push)
+         * @description Called by a Pub/Sub push subscription with the Google-signed ID token in `Authorization: Bearer`. The token must be for our audience and signed by our push service account (401 if not). The notification is stored under its message id and applied by a worker, which reads the subscription from Google again: the notification is only a hint. A push for another app, or one that is not a notification, is dropped with 200. Not for the app.
+         */
+        post: operations["BillingWebhooksController_google"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rating/tiers": {
         parameters: {
             query?: never;
@@ -1222,6 +1967,63 @@ export interface paths {
          * @description The rating a player needs for each tier, its suit and its title in Arabic and English. A rating below the first tier belongs to the first tier. Admins can change them from the dashboard.
          */
         get: operations["RatingController_tiers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leaderboard/top": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The king of the game and the next nine, for the home screen
+         * @description The king is always first (rank 1). A player who was the king and is suspended for not playing appears below him, in rating order, without the title (`kingSuspended`).
+         */
+        get: operations["LeaderboardController_top"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leaderboard/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own rank, rating and tier */
+        get: operations["LeaderboardController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The whole leaderboard, page by page
+         * @description Only players who have played at least one rated tournament match are on it. The cursor is a position: a rating that changes between two pages can move a row from one page to the other.
+         */
+        get: operations["LeaderboardController_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1261,6 +2063,529 @@ export interface paths {
         get: operations["AdminRatingController_history"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/wallet/daily-reward": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim today's reward
+         * @description Once per day of the game (the server's TIMEZONE). Claiming again the same day changes nothing (`granted: false`). Off while the dashboard setting `store.dailyLoginReward` is 0: then `granted` is false and `amount` 0. `nextAt` says when the next one can be claimed.
+         */
+        post: operations["WalletController_dailyReward"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My tokens
+         * @description The balance and what to call the currency. A balance below zero (a store refunded tokens that were already spent) means nothing can be bought until it is back: `canSpend` is false.
+         */
+        get: operations["WalletController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/wallet/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My token history, newest first
+         * @description Every change to the balance: purchases, spending, grants, refunds, rewards.
+         */
+        get: operations["WalletController_ledger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's tokens */
+        get: operations["AdminWalletController_ofUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/wallet/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's token history, newest first, with who made each change */
+        get: operations["AdminWalletController_ledger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/wallet/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a player tokens
+         * @description Writes an `ADMIN_GRANT` ledger entry and an audit entry in one transaction. A balance below zero is paid back first. The same `requestId` again changes nothing (`applied: false`); for another change it is `IDEMPOTENCY_CONFLICT`. Players only (`USER_NOT_FOUND` otherwise).
+         */
+        post: operations["AdminWalletController_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/wallet/deduct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take tokens from a player
+         * @description Writes an `ADMIN_DEDUCT` ledger entry and an audit entry in one transaction. Never below zero (`INSUFFICIENT_TOKENS`, with `details.balance`). `requestId` as for a grant.
+         */
+        post: operations["AdminWalletController_deduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store: items on sale and the defaults, with what the player owns and wears
+         * @description In tab order (TABLE_THEME, CARD_BACK, CARD_FACE, AVATAR_FRAME, EMOTE), then the dashboard order. `catalogVersion` changes whenever an item is added or changed: a client can keep item definitions and assets for a version (each asset also has its own `assetVersion`). The whole list, not pages: the catalog is small.
+         */
+        get: operations["StoreController_items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/catalog/version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The catalog version only
+         * @description Cheap: a client that kept the catalog asks this first.
+         */
+        get: operations["StoreController_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/items/{sku}/buy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Buy an item with tokens
+         * @description The tokens, the ownership and the ledger entry commit together. Errors: `STORE_ITEM_NOT_FOUND` (404), `ALREADY_OWNED` (409, defaults included), `ITEM_NOT_AVAILABLE` (409: switched off or outside its sale window), `INSUFFICIENT_TOKENS` (400, `details: { balance, required }`; also while the balance is below zero after a refund), `IDEMPOTENCY_CONFLICT` (409: the request id bought another item). The same `requestId` again answers the first purchase with `applied: false`.
+         */
+        post: operations["StoreController_buy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My items and what I wear
+         * @description Everything the player owns (bought, and the defaults), including items that are no longer on sale. `equipment` names the SKU in each slot with the default filled in, and the emote wheel in order.
+         */
+        get: operations["InventoryController_items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Wear items
+         * @description A slot left out stays as it is; `null` puts the default back. `emotes` replaces the wheel (in order, no repeats, at most `emoteWheelSize`). Errors: `STORE_ITEM_NOT_FOUND` (404, `details.sku`), `EQUIPMENT_INVALID` (400: wrong type for the slot, a repeat, too many emotes), `ITEM_NOT_OWNED` (403, `details.sku`). Items no longer on sale can still be worn by their owners.
+         */
+        put: operations["InventoryController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Store items, newest first
+         * @description Every item, on sale or not. Filters: `type`, `enabled`, `q` (part of the SKU or a name).
+         */
+        get: operations["AdminCatalogController_list"];
+        put?: never;
+        /**
+         * Create a store item
+         * @description Off by default: upload its asset (every type but TABLE_THEME), then switch it on. `data` is checked against the type. A default item is free and fixed as a default; one per type, emotes excepted. Errors: `STORE_ITEM_SKU_TAKEN` (409), `STORE_ITEM_INVALID` (400 or 409, `details`), `STORE_ASSET_REQUIRED` (400: switched on without an asset). Audited.
+         */
+        post: operations["AdminCatalogController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One store item */
+        get: operations["AdminCatalogController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a store item
+         * @description Names, descriptions, price, `data`, `enabled`, `sortOrder` and the sale window (`null` removes an end). `sku`, `type` and `isDefault` do not change. Switching an item off stops its sale; its owners keep it. Players who wear it see new `data` at once. Audited with what changed.
+         */
+        patch: operations["AdminCatalogController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/store/items/{id}/asset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a store item's asset
+         * @description multipart/form-data with one `file`. The format is read from the bytes. CARD_BACK: png, webp or jpeg, card-shaped, 128 to 1024 wide, at most 1 MB. AVATAR_FRAME: png or webp with transparency, square, 128 to 1024, 1 MB. CARD_FACE: one sheet of 13 columns (A, K, … 2) by 4 rows (S, H, D, C), each card 64 to 512 wide and card-shaped, 8 MB. TABLE_THEME (optional texture): 256 to 2048 on each side, 2 MB. EMOTE: a Lottie JSON (at most 512 KB, images embedded) or an animated webp (64 to 512, 1 MB), at most 5 seconds. Pictures are stored as webp without their metadata. Raises `assetVersion`. `STORE_ASSET_INVALID` (400, `details.reason`) or `STORE_ASSET_REQUIRED`.
+         */
+        post: operations["AdminCatalogController_uploadAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/items/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a store item's preview picture
+         * @description multipart/form-data with one `file`: png, webp or jpeg, at least 64 pixels on each side, at most 2 MB. Stored as a webp of at most 512 × 512.
+         */
+        post: operations["AdminCatalogController_uploadPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A player's items and what they wear
+         * @description What `GET /me/items` shows the player. Players only (`USER_NOT_FOUND`).
+         */
+        get: operations["AdminInventoryController_items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The token packs on sale
+         * @description What each pack gives and its store product ids. There is no price: the app asks the store for the product's own, localised price. `platforms` says which stores this server verifies; with a store off, its purchases cannot be reported.
+         */
+        get: operations["PacksController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/packs/apple/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report an App Store purchase of a token pack
+         * @description Call it for every StoreKit transaction of a pack: after the purchase, and for every unfinished transaction at start-up. The server asks Apple (the app is never believed), checks that it is a consumable for this account and a pack, and gives its tokens once. Finish the transaction only after `GRANTED` or `ALREADY_GRANTED`. Errors: `BILLING_INVALID_STORE_DATA` (400: the store does not know it, or its signature fails), `BILLING_PRODUCT_MISMATCH` (400: not a consumable, or another product), `TOKEN_PACK_NOT_FOUND` (404: the product is no pack), `BILLING_ACCOUNT_MISMATCH` (403: made for another account, or for none), `BILLING_SANDBOX_REJECTED` (400), `PURCHASE_NOT_COMPLETED` (409: never paid), `PURCHASE_REFUNDED` (409), `BILLING_LINKED_TO_ANOTHER_ACCOUNT` (409), `BILLING_STORE_NOT_CONFIGURED` (503) and `BILLING_STORE_UNAVAILABLE` (502: try again).
+         */
+        post: operations["PacksController_verifyApple"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/packs/google/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a Google Play purchase of a token pack
+         * @description Call it for every purchase of a pack: after the purchase, and for every purchase `queryPurchases` lists at start-up. The server reads it from Google, gives its tokens once, then consumes it (the app must not consume it itself). A pending purchase answers `PENDING` and gives nothing: report it again when Google says it is paid. Errors: `BILLING_INVALID_STORE_DATA` (400: the store does not know it, or its signature fails), `BILLING_PRODUCT_MISMATCH` (400: not a consumable, or another product), `TOKEN_PACK_NOT_FOUND` (404: the product is no pack), `BILLING_ACCOUNT_MISMATCH` (403: made for another account, or for none), `BILLING_SANDBOX_REJECTED` (400), `PURCHASE_NOT_COMPLETED` (409: never paid), `PURCHASE_REFUNDED` (409), `BILLING_LINKED_TO_ANOTHER_ACCOUNT` (409), `BILLING_STORE_NOT_CONFIGURED` (503) and `BILLING_STORE_UNAVAILABLE` (502: try again).
+         */
+        post: operations["PacksController_verifyGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every token pack, on sale or not
+         * @description `platforms` says which stores this server verifies (an App Store or Google Play product id does nothing while its store is off).
+         */
+        get: operations["AdminPacksController_list"];
+        put?: never;
+        /**
+         * Create a token pack
+         * @description The store products it is sold as (create them in App Store Connect as consumables and in the Play Console as one-time products, with their prices) and what it gives. Off by default. `TOKEN_PACK_PRODUCT_TAKEN` (409) when another pack has a product id. Audited.
+         */
+        post: operations["AdminPacksController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/packs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a token pack
+         * @description Its product ids (`null` removes one), what it gives, on or off, its order. A purchase gives what the pack gives when it is reported. A pack that is off still gives what was bought. Audited with what changed.
+         */
+        patch: operations["AdminPacksController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/store/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Token pack purchases, newest first
+         * @description Filters: `platform`, `status`, `userId`. `real` is true only for a production store purchase: `MOCK` and sandbox purchases are not money.
+         */
+        get: operations["AdminPacksController_purchases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store's figures over a range of days
+         * @description Token packs per day and per pack, items per SKU, the ledger by reason, and the tokens in circulation. Days are the game's (TIMEZONE); at most 366 days. **Real, sandbox and mock purchases are always apart and never added up**: only `real` is money. There is no revenue: the stores hold the prices.
+         */
+        get: operations["AdminStatsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/packs/mock/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mock store: "buy" a token pack (development and staging only)
+         * @description Only when STORE_MOCK_ENABLED is on, never in production. Runs the real purchase path with a store that does what `scenario` says (SUCCESS, PENDING, CANCELED, REFUNDED, REJECTED, INVALID_TRANSACTION, INVALID_PRODUCT, WRONG_ACCOUNT, STORE_UNAVAILABLE); the same `transactionId` again is a retry. The purchase is recorded as MOCK and never counts as money.
+         */
+        post: operations["MockStoreController_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/packs/mock/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mock store: refund one of my mock purchases (development and staging only)
+         * @description Takes the purchase's tokens back through the same path as a store's refund notification: once, even below zero.
+         */
+        post: operations["MockStoreController_refund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1316,6 +2641,21 @@ export interface components {
             /** @enum {string} */
             language?: "ar" | "en";
         };
+        CosmeticViewDto: {
+            sku: string;
+            /** @description The asset's URL; null for the built-in look */
+            assetUrl: string | null;
+            /** @description Cache the asset under sku + version */
+            version: number;
+            /** @description The item's settings (a frame's `insetPercent`, ...) */
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        PublicCosmeticsDto: {
+            cardBack: components["schemas"]["CosmeticViewDto"] | null;
+            frame: components["schemas"]["CosmeticViewDto"] | null;
+        };
         PublicProfileResponseDto: {
             id: string;
             username: string;
@@ -1323,6 +2663,8 @@ export interface components {
             avatarUrl?: Record<string, never> | null;
             /** @example 1500 */
             rating: number;
+            /** @description The card back and avatar frame the player wears (the table theme and card faces are their own) */
+            cosmetics: components["schemas"]["PublicCosmeticsDto"];
         };
         UserSearchResponseDto: {
             items: components["schemas"]["PublicProfileResponseDto"][];
@@ -1417,12 +2759,13 @@ export interface components {
             code: string;
             device: components["schemas"]["DeviceDto"];
         };
-        AdminLoginDto: {
-            /** @example admin@example.com */
-            email: string;
-            password: string;
-            /** @description Optional for the dashboard; the server then uses a fresh web device id */
-            device?: components["schemas"]["DeviceDto"];
+        GuestLoginDto: {
+            device: components["schemas"]["DeviceDto"];
+            /**
+             * @description The language of the generated name ("ضيف 4821" / "Guest 4821"); Arabic by default
+             * @enum {string}
+             */
+            language?: "ar" | "en";
         };
         LoginResponseDto: {
             /** @description JWT, send as `Authorization: Bearer <token>` */
@@ -1437,6 +2780,13 @@ export interface components {
              */
             expiresIn: number;
             user: components["schemas"]["UserResponseDto"];
+        };
+        AdminLoginDto: {
+            /** @example admin@example.com */
+            email: string;
+            password: string;
+            /** @description Optional for the dashboard; the server then uses a fresh web device id */
+            device?: components["schemas"]["DeviceDto"];
         };
         RefreshTokenDto: {
             refreshToken: string;
@@ -1496,7 +2846,7 @@ export interface components {
         AdminUserResponseDto: {
             id: string;
             /** @enum {string} */
-            role: "PLAYER" | "ADMIN" | "SUPER_ADMIN";
+            role: "PLAYER" | "ADMIN" | "SUPER_ADMIN" | "GUEST";
             /** @enum {string} */
             status: "ACTIVE" | "BANNED";
             phone?: Record<string, never> | null;
@@ -1547,7 +2897,7 @@ export interface components {
         AdminUserDetailResponseDto: {
             id: string;
             /** @enum {string} */
-            role: "PLAYER" | "ADMIN" | "SUPER_ADMIN";
+            role: "PLAYER" | "ADMIN" | "SUPER_ADMIN" | "GUEST";
             /** @enum {string} */
             status: "ACTIVE" | "BANNED";
             phone?: Record<string, never> | null;
@@ -1607,9 +2957,9 @@ export interface components {
             actorId?: Record<string, never> | null;
             actor?: components["schemas"]["AuditActorDto"] | null;
             /** @enum {string} */
-            action: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST";
+            action: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "BOT_PERSONA_CREATE" | "BOT_PERSONA_UPDATE" | "BOT_PERSONA_DELETE" | "BOT_PERSONA_AVATAR_UPLOAD" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST" | "TOURNAMENT_SLOT_CREATE" | "TOURNAMENT_SLOT_UPDATE" | "TOURNAMENT_SLOT_DELETE" | "TOURNAMENT_CANCEL" | "TOURNAMENT_FORCE_ADVANCE" | "SUBSCRIPTION_GRANT" | "SUBSCRIPTION_REVOKE" | "TOKEN_GRANT" | "TOKEN_DEDUCT" | "STORE_ITEM_CREATE" | "STORE_ITEM_UPDATE" | "STORE_ITEM_ASSET_UPLOAD" | "TOKEN_PACK_CREATE" | "TOKEN_PACK_UPDATE";
             /** @enum {string} */
-            targetType: "User" | "AppSetting" | "Match" | "Room";
+            targetType: "User" | "AppSetting" | "BotPersona" | "Match" | "Room" | "TournamentSlot" | "Tournament" | "Subscription" | "TokenWallet" | "StoreItem" | "TokenPack";
             targetId: string;
             /** @description What changed, e.g. { from, to } or { reason }. Never contains secrets. */
             payload: Record<string, never>;
@@ -1691,6 +3041,41 @@ export interface components {
             /** @description A message with the link, for the share sheet */
             shareText: components["schemas"]["ShareTextDto"];
         };
+        NotificationDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "FRIEND_REQUEST" | "FRIEND_ACCEPTED" | "ROOM_INVITE" | "TIER_CHANGED" | "KING_REMINDER" | "KING_GAINED" | "KING_LOST" | "TOURNAMENT_REGISTRATION_OPEN" | "TOURNAMENT_CANCELLED" | "REMOVED_NO_SUBSCRIPTION" | "MATCH_STARTING_SOON" | "TOURNAMENT_WON" | "SUBSCRIPTION_ACTIVATED" | "SUBSCRIPTION_RENEWED" | "SUBSCRIPTION_EXPIRING" | "SUBSCRIPTION_EXPIRED" | "SUBSCRIPTION_PAYMENT_ISSUE";
+            /** @description What the app renders the text from (ids and names, never text). Shape depends on `type`. */
+            params: Record<string, never>;
+            /** @description Milliseconds since the epoch; null while unread */
+            readAt?: Record<string, never> | null;
+            /** @description Milliseconds since the epoch */
+            createdAt: number;
+        };
+        NotificationListResponseDto: {
+            /** @description Newest first */
+            items: components["schemas"]["NotificationDto"][];
+            nextCursor?: Record<string, never> | null;
+            /** @description How many of mine are unread (all of them, not only this page) */
+            unreadCount: number;
+        };
+        NotificationPreferencesDto: {
+            /** @description Tournament registrations, matches about to start, king reminders */
+            tournamentReminders: boolean;
+            /** @description Invitations to a private room */
+            gameInvites: boolean;
+            /** @description Friend requests and acceptances */
+            friendRequests: boolean;
+        };
+        UpdateNotificationPreferencesDto: {
+            /** @description Tournament registrations, matches about to start, king reminders */
+            tournamentReminders?: boolean;
+            /** @description Invitations to a private room */
+            gameInvites?: boolean;
+            /** @description Friend requests and acceptances */
+            friendRequests?: boolean;
+        };
         AdminMatchSeatDto: {
             seat: number;
             /** @description Null for a bot */
@@ -1698,6 +3083,8 @@ export interface components {
             username?: Record<string, never> | null;
             displayName?: Record<string, never> | null;
             isBot: boolean;
+            /** @description Stable character for a true bot seat */
+            persona?: Record<string, never> | null;
             /** @description Once the match has ended */
             finalScore?: Record<string, never> | null;
             /** @description Once the match has ended; ties share a rank */
@@ -1710,11 +3097,11 @@ export interface components {
         AdminMatchDto: {
             id: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            mode: "TRIX" | "COMPLEX" | "MIXED";
             /** @enum {string} */
             teamMode: "SOLO" | "PARTNERSHIP";
             /** @enum {string} */
-            contextType: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "TOURNAMENT";
+            contextType: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "QUICK_MATCH" | "TOURNAMENT";
             contextRefId?: Record<string, never> | null;
             /** @enum {string} */
             status: "WAITING_FOR_PLAYERS" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
@@ -1723,6 +3110,8 @@ export interface components {
             createdAt: string;
             startedAt?: Record<string, never> | null;
             endedAt?: Record<string, never> | null;
+            /** @description Connected spectators, non-zero only while this match is being watched live */
+            spectatorCount: number;
             seats: components["schemas"]["AdminMatchSeatDto"][];
         };
         AdminMatchListResponseDto: {
@@ -1738,11 +3127,11 @@ export interface components {
         AdminMatchDetailDto: {
             id: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            mode: "TRIX" | "COMPLEX" | "MIXED";
             /** @enum {string} */
             teamMode: "SOLO" | "PARTNERSHIP";
             /** @enum {string} */
-            contextType: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "TOURNAMENT";
+            contextType: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "QUICK_MATCH" | "TOURNAMENT";
             contextRefId?: Record<string, never> | null;
             /** @enum {string} */
             status: "WAITING_FOR_PLAYERS" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
@@ -1751,6 +3140,8 @@ export interface components {
             createdAt: string;
             startedAt?: Record<string, never> | null;
             endedAt?: Record<string, never> | null;
+            /** @description Connected spectators, non-zero only while this match is being watched live */
+            spectatorCount: number;
             seats: components["schemas"]["AdminMatchSeatDto"][];
             /** @description The match is still in Redis (waiting or being played, or just ended) */
             live: boolean;
@@ -1761,7 +3152,7 @@ export interface components {
         AdminMatchReplayDto: {
             matchId: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            mode: "TRIX" | "COMPLEX" | "MIXED";
             /** @enum {string} */
             status: "WAITING_FOR_PLAYERS" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
             endReason?: Record<string, never> | null;
@@ -1781,31 +3172,126 @@ export interface components {
             /** @description Why: kept in the audit log */
             reason: string;
         };
-        CreateBotsMatchDto: {
+        BotPersonaDto: {
+            /** Format: uuid */
+            id: string;
+            nameAr: string;
+            nameEn: string;
+            avatarUrl: Record<string, never> | null;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            gender: "MALE" | "FEMALE";
+            enabled: boolean;
+            weight: number;
+            /** @description Number of match seats using this persona, including historical matches */
+            usageCount: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        BotPersonasResponseDto: {
+            items: components["schemas"]["BotPersonaDto"][];
+        };
+        CreateBotPersonaDto: {
+            /** @example يوسف */
+            nameAr: string;
+            /** @example Yousuf */
+            nameEn: string;
+            /** @enum {string} */
+            gender: "MALE" | "FEMALE";
+            /** @default true */
+            enabled: boolean;
+            /** @default 1 */
+            weight: number;
+        };
+        BulkBotPersonaEnabledDto: {
+            ids: string[];
+            /** @description true to enable all, false to disable all */
+            enabled: boolean;
+        };
+        UpdateBotPersonaDto: {
+            nameAr?: string;
+            nameEn?: string;
+            /** @enum {string} */
+            gender?: "MALE" | "FEMALE";
+            enabled?: boolean;
+            weight?: number;
+        };
+        OpenDirectConversationDto: {
             /**
-             * @description `PARTNERSHIP`: seats 0 + 2 against 1 + 3. With a `partnerUserId` the second human is your partner (seat 2)
-             * @default SOLO
+             * Format: uuid
+             * @description The existing friend to start a private conversation with.
+             */
+            friendId: string;
+        };
+        ChatMessageDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            conversationId: string;
+            /** @enum {string} */
+            scope: "DIRECT" | "ROOM" | "MATCH";
+            /** Format: uuid */
+            senderId: string;
+            /** Format: uuid */
+            clientMessageId: string;
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ChatConversationDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scope: "DIRECT" | "ROOM" | "MATCH";
+            /**
+             * Format: uuid
+             * @description The other user for DIRECT conversations.
+             */
+            peerId?: Record<string, never> | null;
+            /** Format: uuid */
+            contextId?: Record<string, never> | null;
+            lastMessage: components["schemas"]["ChatMessageDto"] | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        OpenContextConversationDto: {
+            /**
+             * @description ROOM for a room conversation, MATCH for a game conversation.
              * @enum {string}
              */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            scope: "ROOM" | "MATCH";
             /**
              * Format: uuid
-             * @description A second human, seated at seat 2 (seat 1 and 3 stay bots). The match starts when both have joined. The load script uses it.
+             * @description The room ID or match ID, according to scope.
              */
-            partnerUserId?: string;
+            contextId: string;
         };
-        CreateBotsMatchResponseDto: {
+        Object: Record<string, never>;
+        ChatConversationListDto: {
+            items: components["schemas"]["ChatConversationDto"][];
+            nextCursor?: Record<string, never> | null;
+        };
+        ChatMessagePageDto: {
+            items: components["schemas"]["ChatMessageDto"][];
+            nextCursor?: Record<string, never> | null;
+        };
+        SendChatMessageDto: {
             /**
              * Format: uuid
-             * @description Join it over the socket: `match:join`
+             * @description A unique client-generated UUID for retries.
              */
-            matchId: string;
+            clientMessageId: string;
+            content: string;
+        };
+        MarkChatReadDto: {
+            /**
+             * Format: uuid
+             * @description The last message the client has read.
+             */
+            messageId: string;
         };
         StartBotsMatchDto: {
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            mode: "TRIX" | "COMPLEX" | "MIXED";
             /**
              * @description `PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3; I am in seat 0, so my partner is the bot in seat 2
              * @default SOLO
@@ -1827,9 +3313,26 @@ export interface components {
              */
             matchId?: Record<string, never> | null;
         };
+        QuickMatchDto: {
+            /** @enum {string} */
+            mode: "TRIX" | "COMPLEX" | "MIXED";
+            /**
+             * @description The queue I look in: `SOLO` or `PARTNERSHIP` (two teams of two, seats 0 + 2 against 1 + 3, by seat, the way players fill the room)
+             * @default SOLO
+             * @enum {string}
+             */
+            teamMode: "SOLO" | "PARTNERSHIP";
+        };
+        QuickMatchResponseDto: {
+            /**
+             * Format: uuid
+             * @description The public room I am in: the answer is the room itself, and the same arrives as `room:state` (docs/protocol.md, section 12). It has no code and no host.
+             */
+            roomId: string;
+        };
         CreateRoomDto: {
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            mode: "TRIX" | "COMPLEX" | "MIXED";
             /**
              * @description `PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3 (the host can change it, and the seats, in the lobby)
              * @default SOLO
@@ -1843,6 +3346,8 @@ export interface components {
             isHost: boolean;
             /** @description Milliseconds since the epoch */
             joinedAt: number;
+            /** @description Pressed ready in a public room's ready check. Always false in a private room. */
+            ready: boolean;
             /**
              * @description In a partnership room the team of this seat (seats 0 and 2: team 0, seats 1 and 3: team 1); two players are partners when it is the same. Null in a solo room
              * @enum {number|null}
@@ -1852,20 +3357,40 @@ export interface components {
         RoomResponseDto: {
             /** Format: uuid */
             id: string;
-            /** @example TRX-1234 */
-            code: string;
-            /** @example https://trix.example.com/r/TRX-1234 */
-            link: string;
+            /**
+             * @description Null in a public room (no code).
+             * @example TRX-1234
+             */
+            code: Record<string, never> | null;
+            /**
+             * @description Null in a public room (no code, so no link).
+             * @example https://trix.example.com/r/TRX-1234
+             */
+            link: Record<string, never> | null;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            visibility: "PRIVATE" | "PUBLIC";
+            /**
+             * @description A public room's phase; null in a private room.
+             * @enum {string|null}
+             */
+            phase: "WAITING" | "READY_CHECK" | "PLAYING" | null;
+            /** @description Public, WAITING: when the empty seats get bots (milliseconds since the epoch). Otherwise null. */
+            fillDeadline: Record<string, never> | null;
+            /** @description Public, READY_CHECK: when the match starts whatever the ready marks say (milliseconds since the epoch). Otherwise null. */
+            readyDeadline: Record<string, never> | null;
+            /** @enum {string} */
+            mode: "TRIX" | "COMPLEX" | "MIXED";
             /** @enum {string} */
             teamMode: "SOLO" | "PARTNERSHIP";
             /** @enum {string} */
             status: "LOBBY" | "PLAYING";
             /** Format: uuid */
             matchId?: Record<string, never> | null;
-            /** Format: uuid */
-            hostId: string;
+            /**
+             * Format: uuid
+             * @description Null in a public room, which has no host.
+             */
+            hostId: Record<string, never> | null;
             /** @description In seat order */
             members: components["schemas"]["RoomMemberResponseDto"][];
             /** @description Goes up with every change; ignore anything not newer than what you hold */
@@ -1887,7 +3412,7 @@ export interface components {
         };
         UpdateRoomDto: {
             /** @enum {string} */
-            mode?: "TRIX" | "COMPLEX";
+            mode?: "TRIX" | "COMPLEX" | "MIXED";
             /**
              * @description At least one of `mode` and `teamMode` is required
              * @enum {string}
@@ -1901,6 +3426,10 @@ export interface components {
              */
             userId: string;
             seat: number;
+        };
+        ReadyRoomDto: {
+            /** @description `true`: I am ready to start. `false`: I take it back (until the countdown ends). */
+            ready: boolean;
         };
         StartRoomResponseDto: {
             /**
@@ -1916,26 +3445,45 @@ export interface components {
             displayName?: Record<string, never> | null;
             seat: number;
             isHost: boolean;
+            /** @description Pressed ready in a public room ready check */
+            ready: boolean;
             joinedAt: string;
         };
         AdminRoomDto: {
             /** Format: uuid */
             id: string;
-            /** @example TRX-1234 */
-            code: string;
+            /**
+             * @description Null in a public room (no code).
+             * @example TRX-1234
+             */
+            code: Record<string, never> | null;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX";
+            mode: "TRIX" | "COMPLEX" | "MIXED";
             /** @enum {string} */
             teamMode: "SOLO" | "PARTNERSHIP";
             /** @enum {string} */
+            visibility: "PRIVATE" | "PUBLIC";
+            /** @enum {string} */
             status: "LOBBY" | "PLAYING";
+            /**
+             * @description A public room phase; null in a private room.
+             * @enum {string|null}
+             */
+            phase: "WAITING" | "READY_CHECK" | "PLAYING" | null;
+            /** @description Public, WAITING: when the empty seats get bots (milliseconds since the epoch). */
+            fillDeadline: Record<string, never> | null;
+            /** @description Public, READY_CHECK: when the match starts whatever the ready marks say (milliseconds since the epoch). */
+            readyDeadline: Record<string, never> | null;
             /**
              * Format: uuid
              * @description The match being played
              */
             matchId?: Record<string, never> | null;
-            /** Format: uuid */
-            hostId: string;
+            /**
+             * Format: uuid
+             * @description Null in a public room (no host).
+             */
+            hostId: Record<string, never> | null;
             /** @description In seat order */
             members: components["schemas"]["AdminRoomMemberDto"][];
             /** @description How many matches the room has started */
@@ -1952,6 +3500,375 @@ export interface components {
             /** @description Why: kept in the audit log */
             reason: string;
         };
+        CreateBotsMatchDto: {
+            /** @enum {string} */
+            mode: "TRIX" | "COMPLEX" | "MIXED";
+            /**
+             * @description `PARTNERSHIP`: seats 0 + 2 against 1 + 3. With a `partnerUserId` the second human is your partner (seat 2)
+             * @default SOLO
+             * @enum {string}
+             */
+            teamMode: "SOLO" | "PARTNERSHIP";
+            /**
+             * Format: uuid
+             * @description A second human, seated at seat 2 (seat 1 and 3 stay bots). The match starts when both have joined. The load script uses it.
+             */
+            partnerUserId?: string;
+        };
+        CreateBotsMatchResponseDto: {
+            /**
+             * Format: uuid
+             * @description Join it over the socket: `match:join`
+             */
+            matchId: string;
+        };
+        TournamentSummaryDto: {
+            id: string;
+            slotId: string;
+            /** @example الفجر */
+            nameAr: string;
+            /** @example Dawn */
+            nameEn: string;
+            /** @enum {string} */
+            mode: "TRIX" | "COMPLEX" | "MIXED";
+            /** @enum {string} */
+            status: "SCHEDULED" | "REGISTRATION_OPEN" | "REGISTRATION_CLOSED" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
+            /**
+             * @description The Damascus date the tournament belongs to
+             * @example 2026-10-12
+             */
+            slotDate: string;
+            /** @description ISO 8601 */
+            registrationOpensAt: string;
+            /** @description ISO 8601; registration closes a few minutes before the start */
+            registrationClosesAt: string;
+            /** @description ISO 8601 */
+            startsAt: string;
+            /** @description ISO 8601; when the tournament is expected to be over (`tournament.expectedDurationMinutes`) */
+            expectedEndsAt: string;
+            startedAt: string | null;
+            finishedAt: string | null;
+            cancelledAt: string | null;
+            /** @description `NOT_ENOUGH_PLAYERS` or `ADMIN`, once cancelled */
+            cancelReason: string | null;
+            winnerId: string | null;
+            /** @description Players registered now */
+            registeredCount: number;
+            /** @description A tournament with fewer players than this when it starts is cancelled */
+            minPlayers: number;
+            /** @description The caller is registered */
+            registered: boolean;
+        };
+        TournamentListResponseDto: {
+            /** @description Today's tournaments, earliest first */
+            items: components["schemas"]["TournamentSummaryDto"][];
+        };
+        LiveTournamentMatchDto: {
+            nodeId: string;
+            tournamentId: string;
+            /** @example الفجر */
+            tournamentNameAr: string;
+            /** @example Dawn */
+            tournamentNameEn: string;
+            /** @description 1 is the first round; the last round is the final */
+            round: number;
+            position: number;
+            /** @description Seat 0 */
+            playerA: components["schemas"]["PublicProfileResponseDto"] | null;
+            /** @description Seat 2; null for a computer opponent */
+            playerB: components["schemas"]["PublicProfileResponseDto"] | null;
+            /** @description Current total for seats 0 through 3 */
+            scores: number[] | null;
+            /** @description Connected spectators; watcher identities are never exposed */
+            spectatorCount: number;
+            matchId: string;
+        };
+        LiveTournamentMatchesResponseDto: {
+            items: components["schemas"]["LiveTournamentMatchDto"][];
+            /** @description Opaque cursor to the next page */
+            nextCursor: string | null;
+        };
+        BracketNodeDto: {
+            id: string;
+            /** @description 1 is the first round; the last round is the final */
+            round: number;
+            /** @description Place within the round */
+            position: number;
+            /**
+             * @description `COMPUTER`: one human against a bot opposite him (a round with an odd number of players)
+             * @enum {string}
+             */
+            kind: "HUMAN" | "COMPUTER";
+            /** @enum {string} */
+            status: "PENDING" | "READY" | "IN_PROGRESS" | "DONE";
+            /** @description Seat 0 */
+            playerA: components["schemas"]["PublicProfileResponseDto"] | null;
+            /** @description Seat 2 */
+            playerB: components["schemas"]["PublicProfileResponseDto"] | null;
+            /** @description Assigned character for the computer opponent in a COMPUTER node */
+            botPersona?: Record<string, never> | null;
+            winnerId: string | null;
+            /** @enum {string|null} */
+            decidedBy: "SCORE" | "LAST_DEAL" | "TRIX_FINISH" | "COIN_FLIP" | "NO_SHOW" | "WALKOVER" | "COMPUTER_AUTO" | "ABANDON" | "ADMIN" | null;
+            /** @description The final total, or the running total while the match is being played */
+            scoreA: number | null;
+            scoreB: number | null;
+            /** @description ISO 8601: when the match is made */
+            startsAt: string | null;
+            /** @description The match to join (`match:join`) */
+            matchId: string | null;
+            nextNodeId: string | null;
+            /** @enum {string|null} */
+            nextSide: "A" | "B" | null;
+            /** @description Connected spectators on the live match; zero when it is not live */
+            spectatorCount: number;
+        };
+        TournamentDetailDto: {
+            id: string;
+            slotId: string;
+            /** @example الفجر */
+            nameAr: string;
+            /** @example Dawn */
+            nameEn: string;
+            /** @enum {string} */
+            mode: "TRIX" | "COMPLEX" | "MIXED";
+            /** @enum {string} */
+            status: "SCHEDULED" | "REGISTRATION_OPEN" | "REGISTRATION_CLOSED" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
+            /**
+             * @description The Damascus date the tournament belongs to
+             * @example 2026-10-12
+             */
+            slotDate: string;
+            /** @description ISO 8601 */
+            registrationOpensAt: string;
+            /** @description ISO 8601; registration closes a few minutes before the start */
+            registrationClosesAt: string;
+            /** @description ISO 8601 */
+            startsAt: string;
+            /** @description ISO 8601; when the tournament is expected to be over (`tournament.expectedDurationMinutes`) */
+            expectedEndsAt: string;
+            startedAt: string | null;
+            finishedAt: string | null;
+            cancelledAt: string | null;
+            /** @description `NOT_ENOUGH_PLAYERS` or `ADMIN`, once cancelled */
+            cancelReason: string | null;
+            winnerId: string | null;
+            /** @description Players registered now */
+            registeredCount: number;
+            /** @description A tournament with fewer players than this when it starts is cancelled */
+            minPlayers: number;
+            /** @description The caller is registered */
+            registered: boolean;
+            /** @description Rounds in the bracket (0 until the draw) */
+            rounds: number;
+            /** @description The whole bracket, round by round. Empty until the draw. */
+            bracket: components["schemas"]["BracketNodeDto"][];
+        };
+        MyNextMatchDto: {
+            /** @description The caller is registered (and not taken out of the draw) */
+            registered: boolean;
+            /** @description The caller played in the bracket and has no match left */
+            eliminated: boolean;
+            /** @description The caller’s earliest match that is not decided: waiting for its opponent (`PENDING`), about to start (`READY`) or being played (`IN_PROGRESS`, join `matchId`) */
+            match: components["schemas"]["BracketNodeDto"] | null;
+        };
+        SlotResponseDto: {
+            id: string;
+            nameAr: string;
+            nameEn: string;
+            /** @enum {string} */
+            mode: "TRIX" | "COMPLEX" | "MIXED";
+            /** @example 04:00 */
+            registrationOpensAt: string;
+            /** @example 05:00 */
+            startsAt: string;
+            enabled: boolean;
+            sortOrder: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        SlotListResponseDto: {
+            items: components["schemas"]["SlotResponseDto"][];
+            nextCursor: string | null;
+        };
+        CreateSlotDto: {
+            /** @example الفجر */
+            nameAr: string;
+            /** @example Dawn */
+            nameEn: string;
+            /**
+             * @description MIXED is not offered in ranked tournaments
+             * @enum {string}
+             */
+            mode: "TRIX" | "COMPLEX";
+            /**
+             * @description Damascus time, HH:mm
+             * @example 04:00
+             */
+            registrationOpensAt: string;
+            /**
+             * @description Damascus time, HH:mm; after registrationOpensAt
+             * @example 05:00
+             */
+            startsAt: string;
+            /** @default true */
+            enabled: boolean;
+            /**
+             * @description Where the slot is listed (lowest first)
+             * @default 0
+             */
+            sortOrder: number;
+        };
+        UpdateSlotDto: {
+            nameAr?: string;
+            nameEn?: string;
+            /**
+             * @description MIXED is not offered in ranked tournaments
+             * @enum {string}
+             */
+            mode?: "TRIX" | "COMPLEX";
+            /** @example 04:00 */
+            registrationOpensAt?: string;
+            /** @example 05:00 */
+            startsAt?: string;
+            enabled?: boolean;
+            sortOrder?: number;
+        };
+        AdminTournamentListResponseDto: {
+            /** @description Newest first */
+            items: components["schemas"]["TournamentSummaryDto"][];
+            nextCursor: string | null;
+        };
+        CancelTournamentDto: {
+            /** @description Kept in the audit log; players are only told it was cancelled */
+            reason?: string;
+        };
+        ForceAdvanceDto: {
+            /**
+             * Format: uuid
+             * @description The player who goes through: one of the two players of the pairing, or null when nobody does (the other side then has a walkover)
+             */
+            winnerId: string | null;
+            /** @description Why: kept in the audit log */
+            reason: string;
+        };
+        SubscriptionDto: {
+            /** @enum {string} */
+            platform: "APPLE" | "GOOGLE" | "MANUAL";
+            productId: string;
+            /**
+             * @description A subscription whose period has passed is shown as EXPIRED even before anything has updated its record
+             * @enum {string}
+             */
+            status: "ACTIVE" | "IN_GRACE" | "ON_HOLD" | "EXPIRED" | "CANCELED_ACTIVE" | "REVOKED" | "REFUNDED";
+            /** @description ISO 8601. When the paid period ends: the renewal date if autoRenew, else the last day */
+            currentPeriodEnd: string;
+            /** @description false: it ends at currentPeriodEnd unless the player renews */
+            autoRenew: boolean;
+            /** @enum {string} */
+            environment: "SANDBOX" | "PRODUCTION";
+        };
+        MySubscriptionResponseDto: {
+            /** @description Whether the player has access right now (what a tournament registration asks). It can be true with no subscription: a free beta. */
+            entitled: boolean;
+            /** @description The running subscription, else the latest one; null if there never was one */
+            subscription: components["schemas"]["SubscriptionDto"] | null;
+            /** @description true when the running subscription is paid through a store: deleting the account does not cancel it, the player must do that in the store. The app should say so before it deletes an account. */
+            cancelInStore: boolean;
+        };
+        AppleVerifyDto: {
+            /**
+             * @description The id of the transaction StoreKit gave the app after the purchase (or a renewal). The app must have set our user id as the appAccountToken of the purchase.
+             * @example 2000000123456789
+             */
+            transactionId: string;
+        };
+        GoogleVerifyDto: {
+            /** @description The purchase token Play Billing gave the app. The app must have set our user id as the purchase's `obfuscatedAccountId`. */
+            purchaseToken: string;
+            /**
+             * @description The product id of the subscription
+             * @example trix_monthly
+             */
+            productId: string;
+        };
+        RestoreDto: {
+            /** @description Apple transaction ids (any transaction of each subscription) */
+            apple?: string[];
+            /** @description Google Play purchases (the purchase token and the product id of each) */
+            google?: components["schemas"]["GoogleVerifyDto"][];
+        };
+        RestoreResultDto: {
+            /** @enum {string} */
+            platform: "APPLE" | "GOOGLE";
+            /** @description What the client sent for it */
+            id: string;
+            ok: boolean;
+            /** @description The ErrorCode of why it was refused */
+            code: string | null;
+        };
+        RestoreResponseDto: {
+            /** @description Whether the player has access right now (what a tournament registration asks). It can be true with no subscription: a free beta. */
+            entitled: boolean;
+            /** @description The running subscription, else the latest one; null if there never was one */
+            subscription: components["schemas"]["SubscriptionDto"] | null;
+            /** @description true when the running subscription is paid through a store: deleting the account does not cancel it, the player must do that in the store. The app should say so before it deletes an account. */
+            cancelInStore: boolean;
+            results: components["schemas"]["RestoreResultDto"][];
+        };
+        AdminSubscriptionDto: {
+            /** @enum {string} */
+            platform: "APPLE" | "GOOGLE" | "MANUAL";
+            productId: string;
+            /**
+             * @description A subscription whose period has passed is shown as EXPIRED even before anything has updated its record
+             * @enum {string}
+             */
+            status: "ACTIVE" | "IN_GRACE" | "ON_HOLD" | "EXPIRED" | "CANCELED_ACTIVE" | "REVOKED" | "REFUNDED";
+            /** @description ISO 8601. When the paid period ends: the renewal date if autoRenew, else the last day */
+            currentPeriodEnd: string;
+            /** @description false: it ends at currentPeriodEnd unless the player renews */
+            autoRenew: boolean;
+            /** @enum {string} */
+            environment: "SANDBOX" | "PRODUCTION";
+            id: string;
+            userId: string;
+            /**
+             * @description As recorded in the row
+             * @enum {string}
+             */
+            recordedStatus: "ACTIVE" | "IN_GRACE" | "ON_HOLD" | "EXPIRED" | "CANCELED_ACTIVE" | "REVOKED" | "REFUNDED";
+            /** @description The store's identifier (Apple originalTransactionId, Google purchaseToken); null for MANUAL */
+            storeId: string | null;
+            /** @description MANUAL: why it was granted */
+            note: string | null;
+            /** @description MANUAL: the admin who granted it */
+            grantedById: string | null;
+            lastVerifiedAt: string | null;
+            createdAt: string;
+        };
+        AdminSubscriptionListResponseDto: {
+            items: components["schemas"]["AdminSubscriptionDto"][];
+            nextCursor: string | null;
+        };
+        AdminUserSubscriptionResponseDto: {
+            current: components["schemas"]["AdminSubscriptionDto"] | null;
+            /** @description The last 20, newest first */
+            history: components["schemas"]["AdminSubscriptionDto"][];
+        };
+        GrantSubscriptionDto: {
+            /**
+             * Format: date-time
+             * @description When the access ends (ISO 8601): in the future, at most 1830 days away. A player who already has a granted subscription gets this as its new end.
+             */
+            until: string;
+            /** @description Why: kept on the subscription, in the billing events and in the audit log */
+            reason: string;
+        };
+        RevokeSubscriptionDto: {
+            /** @description Why: kept in the audit log */
+            reason: string;
+        };
         RatingTierDto: {
             /** @description The rating a player needs to be in this tier */
             min: number;
@@ -1963,6 +3880,36 @@ export interface components {
         RatingTiersResponseDto: {
             /** @description Lowest tier first */
             tiers: components["schemas"]["RatingTierDto"][];
+        };
+        LeaderboardRowDto: {
+            /** @description 1 for the king; everybody else in rating order below him */
+            rank: number;
+            user: components["schemas"]["PublicProfileResponseDto"];
+            rating: number;
+            tier: components["schemas"]["RatingTierDto"];
+            /** @description The king of the game: the best eligible player who is not suspended */
+            isKing: boolean;
+            /** @description The player was the king and played no tournament match on his day: he keeps his rating but not the title, until he plays again */
+            kingSuspended: boolean;
+        };
+        LeaderboardTopResponseDto: {
+            /** @description The king and the next nine */
+            items: components["schemas"]["LeaderboardRowDto"][];
+        };
+        LeaderboardMeResponseDto: {
+            /** @description The place on the leaderboard, or null until the player has played a rated tournament match */
+            rank: number | null;
+            rating: number;
+            tier: components["schemas"]["RatingTierDto"];
+            isKing: boolean;
+            kingSuspended: boolean;
+            /** @description Rated tournament matches played */
+            gamesPlayed: number;
+        };
+        LeaderboardPageResponseDto: {
+            items: components["schemas"]["LeaderboardRowDto"][];
+            /** @description Pass as ?cursor= for the next page */
+            nextCursor?: Record<string, never> | null;
         };
         RatingAdjustDto: {
             /** @description Points to add (negative to take away); not zero */
@@ -1994,6 +3941,513 @@ export interface components {
         RatingHistoryResponseDto: {
             items: components["schemas"]["RatingChangeResponseDto"][];
             nextCursor: Record<string, never> | null;
+        };
+        DailyRewardResponseDto: {
+            /** @description false: claimed already today, or the reward is off (amount 0) */
+            granted: boolean;
+            /** @description What this claim gave */
+            amount: number;
+            /** @description The balance now */
+            balance: number;
+            /** @description ISO 8601: when the next one can be claimed (the start of the game's next day) */
+            nextAt: string;
+        };
+        CurrencyNameDto: {
+            /** @example توكينز */
+            ar: string;
+            /** @example Tokens */
+            en: string;
+        };
+        WalletResponseDto: {
+            /** @description Tokens the player holds. Can be below zero after a store refunded tokens that were already spent. */
+            balance: number;
+            /** @description false while the balance is below zero: nothing can be bought until it is back (grants and rewards pay it back first) */
+            canSpend: boolean;
+            /** @description What to call the currency (a dashboard setting) */
+            currency: components["schemas"]["CurrencyNameDto"];
+        };
+        LedgerEntryDto: {
+            id: string;
+            /** @description Positive: tokens in. Negative: tokens out. */
+            delta: number;
+            balanceAfter: number;
+            /** @enum {string} */
+            reason: "IAP_PURCHASE" | "STORE_PURCHASE" | "ADMIN_GRANT" | "ADMIN_DEDUCT" | "REFUND" | "REWARD";
+            /** @description What the change is about (`StoreItem`, `TokenPurchase`, ...) */
+            referenceType: string | null;
+            referenceId: string | null;
+            createdAt: string;
+        };
+        LedgerPageDto: {
+            items: components["schemas"]["LedgerEntryDto"][];
+            nextCursor: string | null;
+        };
+        AdminWalletResponseDto: {
+            userId: string;
+            balance: number;
+            canSpend: boolean;
+        };
+        AdminLedgerEntryDto: {
+            id: string;
+            /** @description Positive: tokens in. Negative: tokens out. */
+            delta: number;
+            balanceAfter: number;
+            /** @enum {string} */
+            reason: "IAP_PURCHASE" | "STORE_PURCHASE" | "ADMIN_GRANT" | "ADMIN_DEDUCT" | "REFUND" | "REWARD";
+            /** @description What the change is about (`StoreItem`, `TokenPurchase`, ...) */
+            referenceType: string | null;
+            referenceId: string | null;
+            createdAt: string;
+            /** @description The admin who made it (grants and deductions) */
+            actorId: string | null;
+            /** @description The admin's reason */
+            note: string | null;
+        };
+        AdminLedgerPageDto: {
+            items: components["schemas"]["AdminLedgerEntryDto"][];
+            nextCursor: string | null;
+        };
+        AdjustWalletDto: {
+            /** @description How many tokens */
+            amount: number;
+            /** @description Why: kept on the ledger entry and in the audit log (not shown to the player) */
+            reason: string;
+            /**
+             * Format: uuid
+             * @description A new UUID per change, made by the dashboard. Sending the same one again (a retry, a double click) changes the wallet once; using it for another change is `IDEMPOTENCY_CONFLICT`.
+             */
+            requestId: string;
+        };
+        AdjustWalletResponseDto: {
+            entry: components["schemas"]["AdminLedgerEntryDto"];
+            /** @description The balance now */
+            balance: number;
+            /** @description false when this request id had been applied before: nothing changed this time */
+            applied: boolean;
+        };
+        AssetMetaDto: {
+            /** @enum {string} */
+            format: "webp" | "lottie";
+            width: number;
+            height: number;
+            bytes: number;
+            /** @description Animated assets: the number of frames */
+            frames?: number;
+            /** @description Animated assets: how long it plays */
+            durationMs?: number;
+            /** @description A card face set: the size of one card in the sheet (13 columns A, K, ... 2; 4 rows S, H, D, C) */
+            cell?: Record<string, never>;
+        };
+        StoreItemDto: {
+            id: string;
+            /** @description Stable name of the item: the apps cache by it */
+            sku: string;
+            /** @enum {string} */
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            nameAr: string;
+            nameEn: string;
+            descriptionAr: string | null;
+            descriptionEn: string | null;
+            /** @description The price in tokens; 0 for a default item */
+            priceTokens: number;
+            /** @description Free and owned by every player; worn when nothing else is chosen */
+            isDefault: boolean;
+            /** @description The image, sprite sheet or animation. Null for an item drawn by the app from `data` (a table theme), or a default with the built-in look. */
+            assetUrl: string | null;
+            /** @description Raised with every new asset: cache the asset under `sku` + this number */
+            assetVersion: number;
+            assetMeta: components["schemas"]["AssetMetaDto"] | null;
+            /** @description The picture shown in the store */
+            previewUrl: string | null;
+            /** @description Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent }`. EMOTE: `{ loop }`. CARD_BACK, CARD_FACE: `{}`. */
+            data: {
+                [key: string]: unknown;
+            };
+            /** @description ISO 8601: the sale ends then (a limited item) */
+            availableUntil: string | null;
+            /** @description Can be bought now (on sale, not owned, not a default) */
+            forSale: boolean;
+            owned: boolean;
+            /** @description Worn now (an emote: on the wheel) */
+            equipped: boolean;
+        };
+        StoreItemsResponseDto: {
+            /** @description Changes whenever an item is added or changed: a client that kept the list for this version can keep its item definitions and assets */
+            catalogVersion: string;
+            items: components["schemas"]["StoreItemDto"][];
+        };
+        CatalogVersionDto: {
+            catalogVersion: string;
+        };
+        BuyItemDto: {
+            /**
+             * Format: uuid
+             * @description A new UUID per purchase, made by the app. Sending it again (a retry after a lost answer) buys once and answers the same; using it for another item is `IDEMPOTENCY_CONFLICT`.
+             */
+            requestId: string;
+        };
+        BuyItemResponseDto: {
+            item: components["schemas"]["StoreItemDto"];
+            /** @description The balance after the purchase */
+            balance: number;
+            /** @description false when this request id had bought it before: nothing changed this time */
+            applied: boolean;
+        };
+        EquipmentDto: {
+            tableTheme: string | null;
+            cardBack: string | null;
+            cardFace: string | null;
+            frame: string | null;
+            /** @description The emote wheel, in order */
+            emotes: string[];
+        };
+        MyItemsResponseDto: {
+            /** @description Everything the player owns: what they bought, and the defaults */
+            items: components["schemas"]["StoreItemDto"][];
+            equipment: components["schemas"]["EquipmentDto"];
+            /** @description How many emotes the wheel holds (a dashboard setting) */
+            emoteWheelSize: number;
+        };
+        UpdateEquipmentDto: {
+            /** @description A TABLE_THEME SKU, or null */
+            tableTheme?: string | null;
+            /** @description A CARD_BACK SKU, or null */
+            cardBack?: string | null;
+            /** @description A CARD_FACE SKU, or null */
+            cardFace?: string | null;
+            /** @description An AVATAR_FRAME SKU, or null */
+            frame?: string | null;
+            /** @description EMOTE SKUs in wheel order, no repeats, at most `emoteWheelSize` */
+            emotes?: string[];
+        };
+        AdminStoreItemDto: {
+            id: string;
+            /** @description Stable name of the item: the apps cache by it */
+            sku: string;
+            /** @enum {string} */
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            nameAr: string;
+            nameEn: string;
+            descriptionAr: string | null;
+            descriptionEn: string | null;
+            /** @description The price in tokens; 0 for a default item */
+            priceTokens: number;
+            /** @description Free and owned by every player; worn when nothing else is chosen */
+            isDefault: boolean;
+            /** @description The image, sprite sheet or animation. Null for an item drawn by the app from `data` (a table theme), or a default with the built-in look. */
+            assetUrl: string | null;
+            /** @description Raised with every new asset: cache the asset under `sku` + this number */
+            assetVersion: number;
+            assetMeta: components["schemas"]["AssetMetaDto"] | null;
+            /** @description The picture shown in the store */
+            previewUrl: string | null;
+            /** @description Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent }`. EMOTE: `{ loop }`. CARD_BACK, CARD_FACE: `{}`. */
+            data: {
+                [key: string]: unknown;
+            };
+            /** @description ISO 8601: the sale ends then (a limited item) */
+            availableUntil: string | null;
+            /** @description Can be bought now (on sale, not owned, not a default) */
+            forSale: boolean;
+            owned: boolean;
+            /** @description Worn now (an emote: on the wheel) */
+            equipped: boolean;
+            enabled: boolean;
+            sortOrder: number;
+            availableFrom: string | null;
+            /** @description The object key of the asset */
+            asset: string | null;
+            previewImage: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        AdminStoreItemPageDto: {
+            items: components["schemas"]["AdminStoreItemDto"][];
+            nextCursor: string | null;
+        };
+        CreateStoreItemDto: {
+            /**
+             * @description Fixed once created
+             * @example cardback.gold
+             */
+            sku: string;
+            /**
+             * @description Fixed once created
+             * @enum {string}
+             */
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            nameAr: string;
+            nameEn: string;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            /** @description 0 for a default, at least 1 otherwise */
+            priceTokens: number;
+            /** @description Settings by type (see StoreItemDto.data) */
+            data?: {
+                [key: string]: unknown;
+            };
+            /** @description On sale (and listed). Needs the asset first, for every type but TABLE_THEME. Off by default. */
+            enabled?: boolean;
+            /** @description Lower first, within its type */
+            sortOrder?: number;
+            /** @description ISO 8601: on sale from then (null: no start) */
+            availableFrom?: string | null;
+            /** @description ISO 8601: off sale from then (null: no end) */
+            availableUntil?: string | null;
+            /** @description Free and owned by everybody, worn when nothing else is chosen. One per type (emotes: several). Fixed once created. */
+            isDefault?: boolean;
+        };
+        UpdateStoreItemDto: {
+            nameAr?: string;
+            nameEn?: string;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            /** @description 0 for a default, at least 1 otherwise */
+            priceTokens?: number;
+            /** @description Settings by type (see StoreItemDto.data) */
+            data?: {
+                [key: string]: unknown;
+            };
+            /** @description On sale (and listed). Needs the asset first, for every type but TABLE_THEME. Off by default. */
+            enabled?: boolean;
+            /** @description Lower first, within its type */
+            sortOrder?: number;
+            /** @description ISO 8601: on sale from then (null: no start) */
+            availableFrom?: string | null;
+            /** @description ISO 8601: off sale from then (null: no end) */
+            availableUntil?: string | null;
+        };
+        TokenPackDto: {
+            id: string;
+            tokens: number;
+            bonusTokens: number;
+            /** @description tokens + bonusTokens: what one purchase gives */
+            totalTokens: number;
+            /** @description The App Store product id to sell (ask StoreKit for its price) */
+            appleProductId: string | null;
+            /** @description The Google Play product id to sell (ask Billing for its price) */
+            googleProductId: string | null;
+        };
+        PackPlatformsDto: {
+            /** @description App Store purchases are verified on this server */
+            apple: boolean;
+            /** @description Google Play purchases are verified on this server */
+            google: boolean;
+            /** @description The mock store is on (development and staging only, never in production) */
+            mock: boolean;
+        };
+        TokenPacksResponseDto: {
+            packs: components["schemas"]["TokenPackDto"][];
+            platforms: components["schemas"]["PackPlatformsDto"];
+        };
+        AppleConsumableVerifyDto: {
+            /** @description The StoreKit transaction id of the purchase. The app must set the signed-in user's id as the purchase's `appAccountToken`. */
+            transactionId: string;
+        };
+        PackVerifyResponseDto: {
+            /**
+             * @description GRANTED and ALREADY_GRANTED: the tokens are in the wallet; finish the transaction (Apple `finishTransaction`). PENDING: nothing was given; do not finish it, report it again when the store says it is paid.
+             * @enum {string}
+             */
+            status: "GRANTED" | "ALREADY_GRANTED" | "PENDING";
+            /** @description What this purchase gave */
+            tokensGranted: number;
+            /** @description The balance now */
+            balance: number;
+            purchaseId: string | null;
+        };
+        GoogleConsumableVerifyDto: {
+            /** @description The purchase token. The app must set the signed-in user's id as the purchase's `obfuscatedAccountId`, and must not consume it itself. */
+            purchaseToken: string;
+            productId: string;
+        };
+        AdminTokenPackDto: {
+            id: string;
+            tokens: number;
+            bonusTokens: number;
+            /** @description tokens + bonusTokens: what one purchase gives */
+            totalTokens: number;
+            /** @description The App Store product id to sell (ask StoreKit for its price) */
+            appleProductId: string | null;
+            /** @description The Google Play product id to sell (ask Billing for its price) */
+            googleProductId: string | null;
+            enabled: boolean;
+            sortOrder: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        AdminTokenPacksResponseDto: {
+            packs: components["schemas"]["AdminTokenPackDto"][];
+            platforms: components["schemas"]["PackPlatformsDto"];
+        };
+        CreateTokenPackDto: {
+            /** @description The App Store product id (a consumable). Unique. */
+            appleProductId?: string | null;
+            /** @description The Google Play product id (a one-time product). Unique. */
+            googleProductId?: string | null;
+            tokens: number;
+            /** @default 0 */
+            bonusTokens: number;
+            /**
+             * @description Shown to the players
+             * @default false
+             */
+            enabled: boolean;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        UpdateTokenPackDto: {
+            /** @description The App Store product id (a consumable). Unique. */
+            appleProductId?: string | null;
+            /** @description The Google Play product id (a one-time product). Unique. */
+            googleProductId?: string | null;
+            tokens?: number;
+            /** @default 0 */
+            bonusTokens: number;
+            /**
+             * @description Shown to the players
+             * @default false
+             */
+            enabled: boolean;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        AdminTokenPurchaseDto: {
+            id: string;
+            userId: string | null;
+            packId: string | null;
+            /**
+             * @description MOCK: the development stand-in, never real money
+             * @enum {string}
+             */
+            platform: "APPLE" | "GOOGLE" | "MOCK";
+            /**
+             * @description SANDBOX: a test purchase (or the mock), never real money
+             * @enum {string}
+             */
+            environment: "SANDBOX" | "PRODUCTION";
+            /** @description The store's transaction id (Google: the purchase token) */
+            transactionId: string;
+            orderId: string | null;
+            productId: string;
+            quantity: number;
+            /** @description What was given */
+            tokens: number;
+            /** @enum {string} */
+            status: "GRANTED" | "REFUNDED";
+            /** @description A real purchase: a production store, not the mock */
+            real: boolean;
+            purchasedAt: string | null;
+            /** @description Google: when it was consumed */
+            consumedAt: string | null;
+            refundedAt: string | null;
+            createdAt: string;
+        };
+        AdminTokenPurchasePageDto: {
+            items: components["schemas"]["AdminTokenPurchaseDto"][];
+            nextCursor: string | null;
+        };
+        CirculationDto: {
+            /** @description Every wallet together, now (mock tokens included: they are spendable) */
+            tokens: number;
+            wallets: number;
+            /** @description Wallets below zero after a refund */
+            negativeWallets: number;
+            negativeTokens: number;
+        };
+        ByKindDto: {
+            /** @description From a production store: real money */
+            real: number;
+            /** @description From a store's sandbox or a license tester: not money */
+            sandbox: number;
+            /** @description From the mock store: not money */
+            mock: number;
+        };
+        TokenFlowDto: {
+            /** @description Tokens given for token packs */
+            bought: components["schemas"]["ByKindDto"];
+            /** @description Tokens taken back by refunds */
+            refunded: components["schemas"]["ByKindDto"];
+            adminGranted: number;
+            adminDeducted: number;
+            rewards: number;
+            spentOnItems: number;
+        };
+        LedgerReasonDto: {
+            /** @enum {string} */
+            reason: "IAP_PURCHASE" | "STORE_PURCHASE" | "ADMIN_GRANT" | "ADMIN_DEDUCT" | "REFUND" | "REWARD";
+            entries: number;
+            /** @description The sum of the changes (negative for spending, deductions, refunds) */
+            tokens: number;
+        };
+        PackDayDto: {
+            /** @description Purchases that gave tokens, by the day they were made */
+            purchases: number;
+            tokens: number;
+            /** @description Refunds, by the day they were refunded */
+            refunds: number;
+            refundedTokens: number;
+            day: string;
+            packId: string;
+            /** @enum {string} */
+            kind: "REAL" | "SANDBOX" | "MOCK";
+        };
+        PackFiguresDto: {
+            /** @description Purchases that gave tokens, by the day they were made */
+            purchases: number;
+            tokens: number;
+            /** @description Refunds, by the day they were refunded */
+            refunds: number;
+            refundedTokens: number;
+        };
+        PackTotalsDto: {
+            packId: string;
+            appleProductId: string | null;
+            googleProductId: string | null;
+            /** @description What one purchase gives now (tokens + bonus) */
+            tokensPerPack: number;
+            real: components["schemas"]["PackFiguresDto"];
+            sandbox: components["schemas"]["PackFiguresDto"];
+            mock: components["schemas"]["PackFiguresDto"];
+        };
+        ItemSalesDto: {
+            itemId: string;
+            sku: string;
+            /** @enum {string} */
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            purchases: number;
+            tokens: number;
+        };
+        StoreStatsResponseDto: {
+            from: string;
+            to: string;
+            /** @example Asia/Damascus */
+            timeZone: string;
+            circulation: components["schemas"]["CirculationDto"];
+            tokens: components["schemas"]["TokenFlowDto"];
+            ledger: components["schemas"]["LedgerReasonDto"][];
+            packsByDay: components["schemas"]["PackDayDto"][];
+            packs: components["schemas"]["PackTotalsDto"][];
+            /** @description Most bought first */
+            items: components["schemas"]["ItemSalesDto"][];
+        };
+        MockVerifyDto: {
+            /**
+             * Format: uuid
+             * @description The pack to "buy"
+             */
+            packId: string;
+            /** @description The mock transaction id, made by the app (a new one per purchase; the same one again is a retry) */
+            transactionId: string;
+            /**
+             * @description What the mock store does with it
+             * @default SUCCESS
+             * @enum {string}
+             */
+            scenario: "SUCCESS" | "PENDING" | "CANCELED" | "REFUNDED" | "REJECTED" | "INVALID_TRANSACTION" | "INVALID_PRODUCT" | "WRONG_ACCOUNT" | "STORE_UNAVAILABLE";
+        };
+        MockRefundDto: {
+            transactionId: string;
         };
     };
     responses: never;
@@ -2327,6 +4781,25 @@ export interface operations {
             };
         };
     };
+    ClientSettingsController_getClientSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     AuthController_requestOtp: {
         parameters: {
             query?: never;
@@ -2415,6 +4888,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OtpLoginResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_guestLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestLoginDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponseDto"];
                 };
             };
         };
@@ -2741,7 +5237,7 @@ export interface operations {
                 limit?: number;
                 /** @description Start of a username, display name, email or phone number (international form, +963…), or a whole user id */
                 q?: string;
-                role?: "PLAYER" | "ADMIN" | "SUPER_ADMIN";
+                role?: "PLAYER" | "ADMIN" | "SUPER_ADMIN" | "GUEST";
                 status?: "ACTIVE" | "BANNED";
                 /** @description true = only deleted (anonymized) accounts, false = only live ones, omitted = both */
                 deleted?: boolean;
@@ -2885,8 +5381,8 @@ export interface operations {
                 limit?: number;
                 /** @description The admin who acted */
                 actorId?: string;
-                action?: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST";
-                targetType?: "User" | "AppSetting" | "Match" | "Room";
+                action?: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "BOT_PERSONA_CREATE" | "BOT_PERSONA_UPDATE" | "BOT_PERSONA_DELETE" | "BOT_PERSONA_AVATAR_UPLOAD" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST" | "TOURNAMENT_SLOT_CREATE" | "TOURNAMENT_SLOT_UPDATE" | "TOURNAMENT_SLOT_DELETE" | "TOURNAMENT_CANCEL" | "TOURNAMENT_FORCE_ADVANCE" | "SUBSCRIPTION_GRANT" | "SUBSCRIPTION_REVOKE" | "TOKEN_GRANT" | "TOKEN_DEDUCT" | "STORE_ITEM_CREATE" | "STORE_ITEM_UPDATE" | "STORE_ITEM_ASSET_UPLOAD" | "TOKEN_PACK_CREATE" | "TOKEN_PACK_UPDATE";
+                targetType?: "User" | "AppSetting" | "BotPersona" | "Match" | "Room" | "TournamentSlot" | "Tournament" | "Subscription" | "TokenWallet" | "StoreItem" | "TokenPack";
                 /** @description A user id, or a setting key for AppSetting entries */
                 targetId?: string;
                 /** @description Entries at or after this time (ISO 8601) */
@@ -3183,6 +5679,107 @@ export interface operations {
             };
         };
     };
+    NotificationsController_list: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationsController_readAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationsController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationPreferencesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferencesDto"];
+                };
+            };
+        };
+    };
+    NotificationPreferencesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNotificationPreferencesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferencesDto"];
+                };
+            };
+        };
+    };
     AdminMatchesController_list: {
         parameters: {
             query?: {
@@ -3190,7 +5787,7 @@ export interface operations {
                 cursor?: string;
                 limit?: number;
                 status?: "WAITING_FOR_PLAYERS" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
-                contextType?: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "TOURNAMENT";
+                contextType?: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "QUICK_MATCH" | "TOURNAMENT";
                 /** @description Only matches this user holds a seat in */
                 userId?: string;
             };
@@ -3277,7 +5874,7 @@ export interface operations {
             };
         };
     };
-    DevController_client: {
+    BotPersonasController_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -3290,28 +5887,13 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-        };
-    };
-    DevController_socketIo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
+                content: {
+                    "application/json": components["schemas"]["BotPersonasResponseDto"];
                 };
-                content?: never;
             };
         };
     };
-    DevController_createBotsMatch: {
+    BotPersonasController_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -3320,7 +5902,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateBotsMatchDto"];
+                "application/json": components["schemas"]["CreateBotPersonaDto"];
             };
         };
         responses: {
@@ -3329,8 +5911,271 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateBotsMatchResponseDto"];
+                    "application/json": components["schemas"]["BotPersonaDto"];
                 };
+            };
+        };
+    };
+    BotPersonasController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BotPersonaDto"];
+                };
+            };
+        };
+    };
+    BotPersonasController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        deleted?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    BotPersonasController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBotPersonaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BotPersonaDto"];
+                };
+            };
+        };
+    };
+    BotPersonasController_bulkEnabled: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkBotPersonaEnabledDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BotPersonasResponseDto"];
+                };
+            };
+        };
+    };
+    BotPersonasController_uploadAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    avatar?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BotPersonaDto"];
+                };
+            };
+        };
+    };
+    ChatController_openDirect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenDirectConversationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDto"];
+                };
+            };
+        };
+    };
+    ChatController_openContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenContextConversationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationDto"];
+                };
+            };
+        };
+    };
+    ChatController_conversations: {
+        parameters: {
+            query?: {
+                /** @description The last conversation ID returned by the previous page. */
+                cursor?: string;
+                limit?: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatConversationListDto"];
+                };
+            };
+        };
+    };
+    ChatController_messages: {
+        parameters: {
+            query?: {
+                /** @description Fetch messages older than this message. */
+                before?: string;
+                limit?: components["schemas"]["Object"];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessagePageDto"];
+                };
+            };
+        };
+    };
+    ChatController_sendMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendChatMessageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageDto"];
+                };
+            };
+        };
+    };
+    ChatController_markRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkChatReadDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3373,6 +6218,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ActiveMatchResponseDto"];
                 };
+            };
+        };
+    };
+    UnrankedController_quickMatchSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickMatchDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickMatchResponseDto"];
+                };
+            };
+        };
+    };
+    UnrankedController_cancelQuickMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3598,6 +6483,31 @@ export interface operations {
             };
         };
     };
+    RoomsController_ready: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadyRoomDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomResponseDto"];
+                };
+            };
+        };
+    };
     RoomsController_start: {
         parameters: {
             query?: never;
@@ -3627,6 +6537,8 @@ export interface operations {
                 limit?: number;
                 /** @description `LOBBY`: players are gathering. `PLAYING`: a match is being played. */
                 status?: "LOBBY" | "PLAYING";
+                /** @description `PRIVATE`: opened by a host, with a code. `PUBLIC`: quick match, no code and no host. */
+                visibility?: "PRIVATE" | "PUBLIC";
             };
             header?: never;
             path?: never;
@@ -3669,6 +6581,596 @@ export interface operations {
             };
         };
     };
+    DevController_client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DevController_socketIo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DevController_createBotsMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBotsMatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateBotsMatchResponseDto"];
+                };
+            };
+        };
+    };
+    TournamentsController_today: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentListResponseDto"];
+                };
+            };
+        };
+    };
+    TournamentsController_live: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveTournamentMatchesResponseDto"];
+                };
+            };
+        };
+    };
+    TournamentsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentDetailDto"];
+                };
+            };
+        };
+    };
+    TournamentsController_myNextMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyNextMatchDto"];
+                };
+            };
+        };
+    };
+    TournamentsController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentSummaryDto"];
+                };
+            };
+        };
+    };
+    TournamentsController_unregister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentSummaryDto"];
+                };
+            };
+        };
+    };
+    AdminTournamentSlotsController_list: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTournamentSlotsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSlotDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTournamentSlotsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminTournamentSlotsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSlotDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTournamentsController_list: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+                status?: "SCHEDULED" | "REGISTRATION_OPEN" | "REGISTRATION_CLOSED" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
+                /** @description The Damascus date of the tournament */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTournamentListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTournamentsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentDetailDto"];
+                };
+            };
+        };
+    };
+    AdminTournamentsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelTournamentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentDetailDto"];
+                };
+            };
+        };
+    };
+    AdminTournamentsController_forceAdvance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                nodeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForceAdvanceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentDetailDto"];
+                };
+            };
+        };
+    };
+    BillingController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySubscriptionResponseDto"];
+                };
+            };
+        };
+    };
+    BillingController_verifyApple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppleVerifyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySubscriptionResponseDto"];
+                };
+            };
+        };
+    };
+    BillingController_verifyGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleVerifyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySubscriptionResponseDto"];
+                };
+            };
+        };
+    };
+    BillingController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestoreResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBillingController_list: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+                /** @description As recorded */
+                status?: "ACTIVE" | "IN_GRACE" | "ON_HOLD" | "EXPIRED" | "CANCELED_ACTIVE" | "REVOKED" | "REFUNDED";
+                platform?: "APPLE" | "GOOGLE" | "MANUAL";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBillingController_ofUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserSubscriptionResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBillingController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantSubscriptionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionDto"];
+                };
+            };
+        };
+    };
+    AdminBillingController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeSubscriptionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionDto"];
+                };
+            };
+        };
+    };
+    BillingWebhooksController_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillingWebhooksController_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     RatingController_tiers: {
         parameters: {
             query?: never;
@@ -3684,6 +7186,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RatingTiersResponseDto"];
+                };
+            };
+        };
+    };
+    LeaderboardController_top: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardTopResponseDto"];
+                };
+            };
+        };
+    };
+    LeaderboardController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardMeResponseDto"];
+                };
+            };
+        };
+    };
+    LeaderboardController_list: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardPageResponseDto"];
                 };
             };
         };
@@ -3734,6 +7297,671 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RatingHistoryResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_dailyReward: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRewardResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_ledger: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerPageDto"];
+                };
+            };
+        };
+    };
+    AdminWalletController_ofUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletResponseDto"];
+                };
+            };
+        };
+    };
+    AdminWalletController_ledger: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminLedgerPageDto"];
+                };
+            };
+        };
+    };
+    AdminWalletController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustWalletDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustWalletResponseDto"];
+                };
+            };
+        };
+    };
+    AdminWalletController_deduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustWalletDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustWalletResponseDto"];
+                };
+            };
+        };
+    };
+    StoreController_items: {
+        parameters: {
+            query?: {
+                type?: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreItemsResponseDto"];
+                };
+            };
+        };
+    };
+    StoreController_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogVersionDto"];
+                };
+            };
+        };
+    };
+    StoreController_buy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sku: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuyItemResponseDto"];
+                };
+            };
+        };
+    };
+    InventoryController_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyItemsResponseDto"];
+                };
+            };
+        };
+    };
+    InventoryController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEquipmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentDto"];
+                };
+            };
+        };
+    };
+    AdminCatalogController_list: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+                type?: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+                enabled?: boolean;
+                /** @description Part of the SKU or of a name */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreItemPageDto"];
+                };
+            };
+        };
+    };
+    AdminCatalogController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStoreItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreItemDto"];
+                };
+            };
+        };
+    };
+    AdminCatalogController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreItemDto"];
+                };
+            };
+        };
+    };
+    AdminCatalogController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStoreItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreItemDto"];
+                };
+            };
+        };
+    };
+    AdminCatalogController_uploadAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreItemDto"];
+                };
+            };
+        };
+    };
+    AdminCatalogController_uploadPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreItemDto"];
+                };
+            };
+        };
+    };
+    AdminInventoryController_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyItemsResponseDto"];
+                };
+            };
+        };
+    };
+    PacksController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPacksResponseDto"];
+                };
+            };
+        };
+    };
+    PacksController_verifyApple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppleConsumableVerifyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackVerifyResponseDto"];
+                };
+            };
+        };
+    };
+    PacksController_verifyGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleConsumableVerifyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackVerifyResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPacksController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTokenPacksResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPacksController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTokenPackDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTokenPackDto"];
+                };
+            };
+        };
+    };
+    AdminPacksController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTokenPackDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTokenPackDto"];
+                };
+            };
+        };
+    };
+    AdminPacksController_purchases: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+                platform?: "APPLE" | "GOOGLE" | "MOCK";
+                status?: "GRANTED" | "REFUNDED";
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTokenPurchasePageDto"];
+                };
+            };
+        };
+    };
+    AdminStatsController_get: {
+        parameters: {
+            query?: {
+                /** @description First day (the game's TIMEZONE). Default: 29 days before `to`. */
+                from?: string;
+                /** @description Last day, included. Default: today. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreStatsResponseDto"];
+                };
+            };
+        };
+    };
+    MockStoreController_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockVerifyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackVerifyResponseDto"];
+                };
+            };
+        };
+    };
+    MockStoreController_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockRefundDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTokenPurchaseDto"];
                 };
             };
         };

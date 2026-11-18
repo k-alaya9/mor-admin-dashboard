@@ -33,10 +33,17 @@ import {
   EyeOutlined,
   ThunderboltOutlined,
 } from "@ant-design/icons";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { useFormat, useT } from "@i18n";
 import { useLocale } from "@contexts/locale";
+import dynamic from "next/dynamic";
+
+// The wallet, inventory and subscription panels load when a player's details open (they are not needed for the list).
+const UserStorePanel = dynamic(
+  () => import("@components/users/user-store-panel").then((module) => module.UserStorePanel),
+  { ssr: false, loading: () => <Spin /> },
+);
 
 const { Title, Text } = Typography;
 const { confirm } = Modal;
@@ -126,6 +133,9 @@ export default function UsersPage() {
   const { dateTime: formatDate } = useFormat();
   const { locale } = useLocale();
   const router = useRouter();
+  // `?q=` opens the list already searched (the token purchases and subscriptions pages link a player ID here).
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
 
 const [ratingHistory, setRatingHistory] = useState<RatingChange[]>([]);
 const [ratingCursor, setRatingCursor] = useState<
@@ -149,8 +159,8 @@ const [ratingResult, setRatingResult] =
   const [error, setError] = useState("");
   const [nextCursor, setNextCursor] = useState<string | null>(null);
 
-  const [filters, setFilters] = useState<Filters>({ q: "" });
-  const [searchInput, setSearchInput] = useState("");
+  const [filters, setFilters] = useState<Filters>({ q: initialQuery });
+  const [searchInput, setSearchInput] = useState(initialQuery);
 
   const [selectedUser, setSelectedUser] = useState<UserDetails | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -863,6 +873,8 @@ const unbanUser = (user: User) => {
     {t("Load more rating history")}
   </Button>
 )}
+
+            <UserStorePanel userId={selectedUser.id} />
 
             <Title level={5}>{t("Recent sessions")}</Title>
             {selectedUser.recentSessions?.length ? (

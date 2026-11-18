@@ -24,6 +24,11 @@ import {
   ThunderboltOutlined,
   AppstoreOutlined,
   RobotOutlined,
+  ShopOutlined,
+  GoldOutlined,
+  AreaChartOutlined,
+  WalletOutlined,
+  CrownOutlined,
 } from "@ant-design/icons";
 import { useT } from "@i18n";
 import { usePathname } from "next/navigation";
@@ -141,6 +146,46 @@ const pathname = usePathname();
   meta: {
     label: t("Bot Characters"),
     icon: <RobotOutlined />,
+  },
+},
+{
+  name: "store",
+  list: "/store",
+  meta: {
+    label: t("Store Statistics"),
+    icon: <AreaChartOutlined />,
+  },
+},
+{
+  name: "store-items",
+  list: "/store/items",
+  meta: {
+    label: t("Store Items"),
+    icon: <ShopOutlined />,
+  },
+},
+{
+  name: "store-packs",
+  list: "/store/packs",
+  meta: {
+    label: t("Token Packs"),
+    icon: <GoldOutlined />,
+  },
+},
+{
+  name: "store-purchases",
+  list: "/store/purchases",
+  meta: {
+    label: t("Token Purchases"),
+    icon: <WalletOutlined />,
+  },
+},
+{
+  name: "subscriptions",
+  list: "/subscriptions",
+  meta: {
+    label: t("Subscriptions"),
+    icon: <CrownOutlined />,
   },
 },
 {

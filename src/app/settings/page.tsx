@@ -26,6 +26,7 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
+import { resetCurrencyNameCache } from "@/lib/use-currency-name";
 import { useFormat, useT, type TranslateVars } from "@i18n";
 
 const { Title, Text } = Typography;
@@ -78,6 +79,7 @@ const GROUPS: Record<string, string> = {
   king: "King",
   tournament: "Tournament",
   billing: "Billing",
+  store: "Store",
 };
 
 const SUITS = [
@@ -141,10 +143,21 @@ function SettingCard({
   const save = async () => {
     let nextValue = value;
 
+    // The currency name is two fields, checked here: both are needed.
+    if (setting.key === "store.currencyName") {
+      const name = (value as { ar?: string; en?: string } | null) ?? {};
+      if (!name.ar?.trim() || !name.en?.trim()) {
+        message.error(t("Enter the currency name in both languages."));
+        return;
+      }
+      nextValue = { ar: name.ar.trim(), en: name.en.trim() };
+    }
+
     // Generic object/array editor.
     if (
       setting.key !== "game.botMoveDelayMs" &&
       setting.key !== "rating.tiers" &&
+      setting.key !== "store.currencyName" &&
       typeof setting.value === "object" &&
       setting.value !== null
     ) {
@@ -165,6 +178,7 @@ function SettingCard({
       );
 
       message.success(t("{key} updated successfully.", { key: label }));
+      if (setting.key === "store.currencyName") resetCurrencyNameCache();
       await onSaved();
     } catch (error: any) {
       message.error(getErrorMessage(error, t));
@@ -178,11 +192,13 @@ function SettingCard({
   const isNumber = typeof setting.value === "number";
   const isBotDelay = setting.key === "game.botMoveDelayMs";
   const isTiers = setting.key === "rating.tiers";
+  const isCurrencyName = setting.key === "store.currencyName";
   const isGenericObject =
     typeof setting.value === "object" &&
     setting.value !== null &&
     !isBotDelay &&
-    !isTiers;
+    !isTiers &&
+    !isCurrencyName;
 
   const tiers = (value as RatingTier[]) || [];
 
@@ -291,6 +307,41 @@ function SettingCard({
                   setValue((previous: unknown) => ({
                     ...((previous as object) || {}),
                     max: next ?? 0,
+                  }))
+                }
+              />
+            </Col>
+          </Row>
+        )}
+
+        {isCurrencyName && (
+          <Row gutter={[16, 12]}>
+            <Col xs={24} sm={12}>
+              <Text>{t("Arabic name")}</Text>
+              <Input
+                dir="rtl"
+                lang="ar"
+                maxLength={30}
+                style={{ marginTop: 6 }}
+                value={(value as { ar?: string } | null)?.ar ?? ""}
+                onChange={(event) =>
+                  setValue((previous: unknown) => ({
+                    ...((previous as object) || {}),
+                    ar: event.target.value,
+                  }))
+                }
+              />
+            </Col>
+            <Col xs={24} sm={12}>
+              <Text>{t("English name")}</Text>
+              <Input
+                maxLength={30}
+                style={{ marginTop: 6 }}
+                value={(value as { en?: string } | null)?.en ?? ""}
+                onChange={(event) =>
+                  setValue((previous: unknown) => ({
+                    ...((previous as object) || {}),
+                    en: event.target.value,
                   }))
                 }
               />
@@ -410,7 +461,7 @@ function SettingCard({
           </div>
         )}
 
-        {!isBoolean && !isNumber && !isBotDelay && !isTiers && !isGenericObject && (
+        {!isBoolean && !isNumber && !isBotDelay && !isTiers && !isGenericObject && !isCurrencyName && (
           <Input
             value={String(value ?? "")}
             onChange={(event) => setValue(event.target.value)}
