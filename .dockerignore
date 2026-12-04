@@ -5,3 +5,9 @@ npm-debug.log
 .coverage
 .coverage.*
 .env
+# The local Next.js build and its cache (made on Windows; the image builds its own), saved images, and local env files:
+# NEXT_PUBLIC_API_URL comes from --build-arg.
+.next
+*.tar
+.env.local
+.env.*.local

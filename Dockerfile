@@ -23,7 +23,9 @@ COPY . .
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
-RUN npx next build
+# Docker Desktop passes its own proxy (http.docker.internal:3128) into builds, and next/font fetches Google Fonts through
+# it, which breaks the font download. The build reaches Google directly, so the proxy is switched off for this step.
+RUN HTTP_PROXY= HTTPS_PROXY= http_proxy= https_proxy= npx next build
 
 FROM base AS runner
 
