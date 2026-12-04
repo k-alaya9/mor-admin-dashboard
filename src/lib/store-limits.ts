@@ -22,8 +22,8 @@ const MB = 1024 * 1024;
 const STILL_TYPES = ["image/png", "image/webp", "image/jpeg"] as const;
 /** The animations' limits, by type: an emote is small and short, a win animation larger and a little shorter. */
 const ANIMATION_LIMITS = {
-  EMOTE: { lottieBytes: 512 * KB, webpBytes: 1 * MB, minSide: 64, maxSide: 512, maxMs: 5000 },
-  WIN_ANIMATION: { lottieBytes: 1 * MB, webpBytes: 2 * MB, minSide: 128, maxSide: 1024, maxMs: 4000 },
+  EMOTE: { lottieBytes: 2 * MB, webpBytes: 2 * MB, minSide: 64, maxSide: 512, maxMs: 5000 },
+  WIN_ANIMATION: { lottieBytes: 2 * MB, webpBytes: 2 * MB, minSide: 128, maxSide: 1024, maxMs: 4000 },
 } as const;
 type AnimatedType = keyof typeof ANIMATION_LIMITS;
 

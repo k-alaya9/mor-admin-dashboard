@@ -130,10 +130,10 @@ export const store: Record<string, string> = {
     "صورة واحدة تضم الأوجه: 13 عموداً (A وK وQ وJ و10 ... 2) و4 صفوف (S وH وD وC) من خلايا بشكل بطاقة، بعرض من 64 إلى 512 بكسل لكل بطاقة، حتى 8 ميغابايت.",
   "PNG or WebP with transparency, square, 128 to 1024 pixels, up to 1 MB.":
     "PNG أو WebP بشفافية، مربع، من 128 إلى 1024 بكسل، حتى 1 ميغابايت.",
-  "A Lottie JSON file (up to 512 KB) or an animated WebP (64 to 512 pixels, up to 1 MB), at most 5 seconds.":
-    "ملف Lottie بصيغة JSON (حتى 512 كيلوبايت) أو WebP متحرك (من 64 إلى 512 بكسل، حتى 1 ميغابايت)، بمدة 5 ثوان على الأكثر.",
-  "A Lottie JSON file (up to 1 MB) or an animated WebP (128 to 1024 pixels, up to 2 MB), at most 4 seconds.":
-    "ملف Lottie JSON (حتى 1 ميغابايت) أو WebP متحرك (من 128 إلى 1024 بكسل، حتى 2 ميغابايت)، 4 ثوانٍ على الأكثر.",
+  "A Lottie JSON file (up to 2 MB, its sound may be embedded) or an animated WebP (64 to 512 pixels, up to 2 MB), at most 5 seconds.":
+    "ملف Lottie JSON (حتى 2 ميغابايت، ويمكن أن يحمل صوته) أو WebP متحرك (من 64 إلى 512 بكسل، حتى 2 ميغابايت)، 5 ثوانٍ على الأكثر.",
+  "A Lottie JSON file (up to 2 MB) or an animated WebP (128 to 1024 pixels, up to 2 MB), at most 4 seconds.":
+    "ملف Lottie JSON (حتى 2 ميغابايت) أو WebP متحرك (من 128 إلى 1024 بكسل، حتى 2 ميغابايت)، 4 ثوانٍ على الأكثر.",
   "No file: the colour is the whole item.": "بلا ملف: اللون هو العنصر كله.",
   "Only PNG, WebP and JPEG files are accepted.": "تُقبل ملفات PNG وWebP وJPEG فقط.",
   "A table texture is 256 to 2048 pixels on each side.": "نسيج الطاولة من 256 إلى 2048 بكسل في كل جانب.",

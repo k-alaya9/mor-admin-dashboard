@@ -48,9 +48,9 @@ export function storeAssetHint(type: StoreItemType, t: Translate): string {
     case "AVATAR_FRAME":
       return t("PNG or WebP with transparency, square, 128 to 1024 pixels, up to 1 MB.");
     case "EMOTE":
-      return t("A Lottie JSON file (up to 512 KB) or an animated WebP (64 to 512 pixels, up to 1 MB), at most 5 seconds.");
+      return t("A Lottie JSON file (up to 2 MB, its sound may be embedded) or an animated WebP (64 to 512 pixels, up to 2 MB), at most 5 seconds.");
     case "WIN_ANIMATION":
-      return t("A Lottie JSON file (up to 1 MB) or an animated WebP (128 to 1024 pixels, up to 2 MB), at most 4 seconds.");
+      return t("A Lottie JSON file (up to 2 MB) or an animated WebP (128 to 1024 pixels, up to 2 MB), at most 4 seconds.");
     case "NAME_COLOR":
       return t("No file: the colour is the whole item.");
   }
