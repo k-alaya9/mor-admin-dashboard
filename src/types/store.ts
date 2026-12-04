@@ -3,7 +3,14 @@
  * …) in `docs/openapi.json`. Hand-written, like `admin.ts`; `api.ts` is the generated reference.
  */
 
-export type StoreItemType = "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+export type StoreItemType =
+  | "TABLE_THEME"
+  | "CARD_BACK"
+  | "CARD_FACE"
+  | "AVATAR_FRAME"
+  | "EMOTE"
+  | "WIN_ANIMATION"
+  | "NAME_COLOR";
 
 export const STORE_ITEM_TYPES: readonly StoreItemType[] = [
   "TABLE_THEME",
@@ -11,6 +18,8 @@ export const STORE_ITEM_TYPES: readonly StoreItemType[] = [
   "CARD_FACE",
   "AVATAR_FRAME",
   "EMOTE",
+  "WIN_ANIMATION",
+  "NAME_COLOR",
 ];
 
 /** What the server read from an uploaded asset (`AssetMetaDto`). `cell` is one card of a card-face sheet. */
@@ -39,7 +48,10 @@ export type AdminStoreItem = {
   assetVersion: number;
   assetMeta: AssetMeta | null;
   previewUrl: string | null;
-  /** Settings by type: `TABLE_THEME` {feltColor, rimColor, accentColor?}, `AVATAR_FRAME` {insetPercent}, `EMOTE` {loop}. */
+  /**
+   * Settings by type: `TABLE_THEME` {feltColor, rimColor, accentColor?}, `AVATAR_FRAME` {insetPercent, shimmer},
+   * `EMOTE` {loop}, `NAME_COLOR` {color, shimmer}. The others have none.
+   */
   data: Record<string, unknown>;
   availableFrom: string | null;
   availableUntil: string | null;
@@ -70,6 +82,59 @@ export type CreateStoreItemBody = {
 
 /** `PATCH /admin/store/items/:id`. `sku`, `type` and `isDefault` cannot change. */
 export type UpdateStoreItemBody = Omit<CreateStoreItemBody, "sku" | "type" | "isDefault">;
+
+/**
+ * One bundle as the admin sees it (`AdminStoreBundleDto`): several items sold together for one price in tokens.
+ * `itemsPriceTokens` is what its items cost one by one, added up, to show the saving.
+ */
+export type AdminStoreBundle = {
+  id: string;
+  sku: string;
+  nameAr: string;
+  nameEn: string;
+  descriptionAr: string | null;
+  descriptionEn: string | null;
+  priceTokens: number;
+  itemsPriceTokens: number;
+  previewUrl: string | null;
+  previewImage: string | null;
+  /** In the order the store shows them. */
+  items: AdminStoreItem[];
+  enabled: boolean;
+  /** Switched on and inside its sale window. */
+  forSale: boolean;
+  sortOrder: number;
+  availableFrom: string | null;
+  availableUntil: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminStoreBundlePage = {
+  items: AdminStoreBundle[];
+  nextCursor: string | null;
+};
+
+/** `POST /admin/store/bundles`. 2 to 20 item SKUs, each once, no defaults. Off until every item that takes a file has it. */
+export type CreateStoreBundleBody = {
+  sku: string;
+  nameAr: string;
+  nameEn: string;
+  descriptionAr: string | null;
+  descriptionEn: string | null;
+  priceTokens: number;
+  items: string[];
+  enabled: boolean;
+  sortOrder: number;
+  availableFrom: string | null;
+  availableUntil: string | null;
+};
+
+/** `PATCH /admin/store/bundles/:id`. `sku` cannot change; `items` replaces the list. */
+export type UpdateStoreBundleBody = Omit<CreateStoreBundleBody, "sku">;
+
+export const BUNDLE_MIN_ITEMS = 2;
+export const BUNDLE_MAX_ITEMS = 20;
 
 export type AdminStoreItemPage = {
   items: AdminStoreItem[];

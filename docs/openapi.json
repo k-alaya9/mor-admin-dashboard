@@ -1509,6 +1509,9 @@
                 "STORE_ITEM_CREATE",
                 "STORE_ITEM_UPDATE",
                 "STORE_ITEM_ASSET_UPLOAD",
+                "STORE_BUNDLE_CREATE",
+                "STORE_BUNDLE_UPDATE",
+                "STORE_BUNDLE_PREVIEW_UPLOAD",
                 "TOKEN_PACK_CREATE",
                 "TOKEN_PACK_UPDATE"
               ]
@@ -1531,6 +1534,7 @@
                 "Subscription",
                 "TokenWallet",
                 "StoreItem",
+                "StoreBundle",
                 "TokenPack"
               ]
             }
@@ -5259,7 +5263,7 @@
     },
     "/api/v1/store/items": {
       "get": {
-        "description": "In tab order (TABLE_THEME, CARD_BACK, CARD_FACE, AVATAR_FRAME, EMOTE), then the dashboard order. `catalogVersion` changes whenever an item is added or changed: a client can keep item definitions and assets for a version (each asset also has its own `assetVersion`). The whole list, not pages: the catalog is small.",
+        "description": "In tab order (TABLE_THEME, CARD_BACK, CARD_FACE, AVATAR_FRAME, EMOTE, WIN_ANIMATION, NAME_COLOR), then the dashboard order. `catalogVersion` changes whenever an item is added or changed: a client can keep item definitions and assets for a version (each asset also has its own `assetVersion`). The whole list, not pages: the catalog is small.",
         "operationId": "StoreController_items",
         "parameters": [
           {
@@ -5273,7 +5277,9 @@
                 "CARD_BACK",
                 "CARD_FACE",
                 "AVATAR_FRAME",
-                "EMOTE"
+                "EMOTE",
+                "WIN_ANIMATION",
+                "NAME_COLOR"
               ]
             }
           }
@@ -5372,6 +5378,82 @@
           }
         ],
         "summary": "Buy an item with tokens",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/bundles": {
+      "get": {
+        "description": "In the dashboard order. Each bundle carries its items in full (an item may be sold only in bundles, so it may be missing from `GET /store/items`). `catalogVersion` is the one of `GET /store/items`. A bundle the player owns entirely is listed with `fullyOwned: true` and `forSale: false`.",
+        "operationId": "BundlesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreBundlesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bundles on sale, with what the player owns of each",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/bundles/{sku}/buy": {
+      "post": {
+        "description": "The full price, whatever the player owns of it; it gives the items they do not own yet (`granted`). The tokens, the items and the ledger entry commit together. Errors: `STORE_BUNDLE_NOT_FOUND` (404), `ALREADY_OWNED` (409: the player owns every item), `ITEM_NOT_AVAILABLE` (409: switched off or outside its sale window), `INSUFFICIENT_TOKENS` (400, `details: { balance, required }`), `IDEMPOTENCY_CONFLICT` (409: the request id bought something else, item or bundle). The same `requestId` again answers the first purchase with `applied: false`.",
+        "operationId": "BundlesController_buy",
+        "parameters": [
+          {
+            "name": "sku",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "bundle.ramadan",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyBundleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Buy a bundle with tokens",
         "tags": [
           "store"
         ]
@@ -5479,7 +5561,9 @@
                 "CARD_BACK",
                 "CARD_FACE",
                 "AVATAR_FRAME",
-                "EMOTE"
+                "EMOTE",
+                "WIN_ANIMATION",
+                "NAME_COLOR"
               ]
             }
           },
@@ -5643,7 +5727,7 @@
     },
     "/api/v1/admin/store/items/{id}/asset": {
       "post": {
-        "description": "multipart/form-data with one `file`. The format is read from the bytes. CARD_BACK: png, webp or jpeg, card-shaped, 128 to 1024 wide, at most 1 MB. AVATAR_FRAME: png or webp with transparency, square, 128 to 1024, 1 MB. CARD_FACE: one sheet of 13 columns (A, K, … 2) by 4 rows (S, H, D, C), each card 64 to 512 wide and card-shaped, 8 MB. TABLE_THEME (optional texture): 256 to 2048 on each side, 2 MB. EMOTE: a Lottie JSON (at most 512 KB, images embedded) or an animated webp (64 to 512, 1 MB), at most 5 seconds. Pictures are stored as webp without their metadata. Raises `assetVersion`. `STORE_ASSET_INVALID` (400, `details.reason`) or `STORE_ASSET_REQUIRED`.",
+        "description": "multipart/form-data with one `file`. The format is read from the bytes. CARD_BACK: png, webp or jpeg, card-shaped, 128 to 1024 wide, at most 1 MB. AVATAR_FRAME: png or webp with transparency, square, 128 to 1024, 1 MB. CARD_FACE: one sheet of 13 columns (A, K, … 2) by 4 rows (S, H, D, C), each card 64 to 512 wide and card-shaped, 8 MB. TABLE_THEME (optional texture): 256 to 2048 on each side, 2 MB. EMOTE: a Lottie JSON (at most 512 KB, images embedded) or an animated webp (64 to 512, 1 MB), at most 5 seconds. WIN_ANIMATION: a Lottie JSON (at most 1 MB, images embedded) or an animated webp (128 to 1024, 2 MB), at most 4 seconds. NAME_COLOR has no file (refused). Pictures are stored as webp without their metadata. Raises `assetVersion`. `STORE_ASSET_INVALID` (400, `details.reason`) or `STORE_ASSET_REQUIRED`.",
         "operationId": "AdminCatalogController_uploadAsset",
         "parameters": [
           {
@@ -5742,6 +5826,242 @@
           }
         ],
         "summary": "Upload a store item's preview picture",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/store/bundles": {
+      "get": {
+        "description": "Every bundle, on sale or not. Filters: `enabled`, `q` (part of the SKU or a name).",
+        "operationId": "AdminBundlesController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page (`nextCursor`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "enabled",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the SKU or of a name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStoreBundlePageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Store bundles, newest first",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Several items (2 to 20, any types, each once, no defaults) for one price in tokens. An item need not be on sale on its own. Off by default; switching it on needs every item that takes an asset to have it. Errors: `STORE_BUNDLE_SKU_TAKEN` (409), `STORE_BUNDLE_INVALID` (400, `details.field`, `details.skus`). Audited.",
+        "operationId": "AdminBundlesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStoreBundleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStoreBundleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a store bundle",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/store/bundles/{id}": {
+      "get": {
+        "operationId": "AdminBundlesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStoreBundleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One store bundle",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "Names, descriptions, price, `items` (replaces the list), `enabled`, `sortOrder` and the sale window (`null` removes an end). `sku` does not change. Players who bought it keep what it gave them. Audited with what changed.",
+        "operationId": "AdminBundlesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStoreBundleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStoreBundleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a store bundle",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/store/bundles/{id}/preview": {
+      "post": {
+        "description": "multipart/form-data with one `file`: png, webp or jpeg, at least 64 pixels on each side, at most 2 MB. Stored as a webp of at most 512 × 512.",
+        "operationId": "AdminBundlesController_uploadPreview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStoreBundleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a store bundle's preview picture",
         "tags": [
           "admin"
         ]
@@ -6084,7 +6404,7 @@
     },
     "/api/v1/admin/store/stats": {
       "get": {
-        "description": "Token packs per day and per pack, items per SKU, the ledger by reason, and the tokens in circulation. Days are the game's (TIMEZONE); at most 366 days. **Real, sandbox and mock purchases are always apart and never added up**: only `real` is money. There is no revenue: the stores hold the prices.",
+        "description": "Token packs per day and per pack, items per SKU, bundles, the ledger by reason, and the tokens in circulation. Days are the game's (TIMEZONE); at most 366 days. **Real, sandbox and mock purchases are always apart and never added up**: only `real` is money. There is no revenue: the stores hold the prices.",
         "operationId": "AdminStatsController_get",
         "parameters": [
           {
@@ -6411,11 +6731,33 @@
                 "$ref": "#/components/schemas/CosmeticViewDto"
               }
             ]
+          },
+          "winAnimation": {
+            "nullable": true,
+            "description": "Played over the table when the player wins; null: the app plays its own celebration",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CosmeticViewDto"
+              }
+            ]
+          },
+          "nameColor": {
+            "nullable": true,
+            "description": "The colour of the player's name, `data` `{ color, shimmer }`; null: the app's own text colour",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CosmeticViewDto"
+              }
+            ]
           }
         },
         "required": [
           "cardBack",
-          "frame"
+          "frame",
+          "winAnimation",
+          "nameColor"
         ]
       },
       "PublicProfileResponseDto": {
@@ -6440,7 +6782,7 @@
             "example": 1500
           },
           "cosmetics": {
-            "description": "The card back and avatar frame the player wears (the table theme and card faces are their own)",
+            "description": "The card back, avatar frame, win animation and name colour the player wears (the table theme and card faces are their own)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PublicCosmeticsDto"
@@ -7386,6 +7728,9 @@
               "STORE_ITEM_CREATE",
               "STORE_ITEM_UPDATE",
               "STORE_ITEM_ASSET_UPLOAD",
+              "STORE_BUNDLE_CREATE",
+              "STORE_BUNDLE_UPDATE",
+              "STORE_BUNDLE_PREVIEW_UPLOAD",
               "TOKEN_PACK_CREATE",
               "TOKEN_PACK_UPDATE"
             ]
@@ -7403,6 +7748,7 @@
               "Subscription",
               "TokenWallet",
               "StoreItem",
+              "StoreBundle",
               "TokenPack"
             ]
           },
@@ -10793,7 +11139,9 @@
               "CARD_BACK",
               "CARD_FACE",
               "AVATAR_FRAME",
-              "EMOTE"
+              "EMOTE",
+              "WIN_ANIMATION",
+              "NAME_COLOR"
             ]
           },
           "nameAr": {
@@ -10844,7 +11192,7 @@
           "data": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent }`. EMOTE: `{ loop }`. CARD_BACK, CARD_FACE: `{}`."
+            "description": "Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent, shimmer }`. NAME_COLOR: `{ color, shimmer }` (#RRGGBB; shimmer: a soft light sweeps over it). EMOTE: `{ loop }`. CARD_BACK, CARD_FACE, WIN_ANIMATION: `{}`."
           },
           "availableUntil": {
             "type": "string",
@@ -10948,6 +11296,133 @@
           "applied"
         ]
       },
+      "StoreBundleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Stable name of the bundle (bundles have their own SKUs)"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "descriptionAr": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceTokens": {
+            "type": "number",
+            "description": "The price in tokens: the same whatever the player owns of it already"
+          },
+          "itemsPriceTokens": {
+            "type": "number",
+            "description": "What its items cost one by one, added up: to show the saving. Items sold only in bundles count with their own price."
+          },
+          "previewUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The picture shown in the store"
+          },
+          "availableUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601: the sale ends then (a limited bundle)"
+          },
+          "items": {
+            "description": "In the bundle's order, with `owned` and `equipped` for this player. An item may be sold only in bundles: its own `forSale` is then false.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreItemDto"
+            }
+          },
+          "ownedCount": {
+            "type": "number",
+            "description": "How many of its items the player owns already"
+          },
+          "fullyOwned": {
+            "type": "boolean",
+            "description": "The player owns every item: the bundle cannot be bought"
+          },
+          "forSale": {
+            "type": "boolean",
+            "description": "Can be bought now (on sale, and not fully owned)"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "nameAr",
+          "nameEn",
+          "descriptionAr",
+          "descriptionEn",
+          "priceTokens",
+          "itemsPriceTokens",
+          "previewUrl",
+          "availableUntil",
+          "items",
+          "ownedCount",
+          "fullyOwned",
+          "forSale"
+        ]
+      },
+      "StoreBundlesResponseDto": {
+        "type": "object",
+        "properties": {
+          "catalogVersion": {
+            "type": "string",
+            "description": "The same version as `GET /store/items`: it moves with any item or bundle change"
+          },
+          "bundles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreBundleDto"
+            }
+          }
+        },
+        "required": [
+          "catalogVersion",
+          "bundles"
+        ]
+      },
+      "BuyBundleResponseDto": {
+        "type": "object",
+        "properties": {
+          "bundle": {
+            "$ref": "#/components/schemas/StoreBundleDto"
+          },
+          "granted": {
+            "description": "The SKUs of the items this purchase gave (the ones the player did not own). On a replay, what the first purchase gave.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "balance": {
+            "type": "number",
+            "description": "The balance after the purchase"
+          },
+          "applied": {
+            "type": "boolean",
+            "description": "false when this request id had bought it before: nothing changed this time"
+          }
+        },
+        "required": [
+          "bundle",
+          "granted",
+          "balance",
+          "applied"
+        ]
+      },
       "EquipmentDto": {
         "type": "object",
         "properties": {
@@ -10967,6 +11442,16 @@
             "type": "string",
             "nullable": true
           },
+          "winAnimation": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null: no item, the app plays its own celebration"
+          },
+          "nameColor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null: no item, the app's own text colour"
+          },
           "emotes": {
             "description": "The emote wheel, in order",
             "type": "array",
@@ -10980,6 +11465,8 @@
           "cardBack",
           "cardFace",
           "frame",
+          "winAnimation",
+          "nameColor",
           "emotes"
         ]
       },
@@ -11030,6 +11517,16 @@
             "nullable": true,
             "description": "An AVATAR_FRAME SKU, or null"
           },
+          "winAnimation": {
+            "type": "string",
+            "nullable": true,
+            "description": "A WIN_ANIMATION SKU, or null (the app plays its own celebration)"
+          },
+          "nameColor": {
+            "type": "string",
+            "nullable": true,
+            "description": "A NAME_COLOR SKU, or null (the app's own text colour)"
+          },
           "emotes": {
             "description": "EMOTE SKUs in wheel order, no repeats, at most `emoteWheelSize`",
             "type": "array",
@@ -11056,7 +11553,9 @@
               "CARD_BACK",
               "CARD_FACE",
               "AVATAR_FRAME",
-              "EMOTE"
+              "EMOTE",
+              "WIN_ANIMATION",
+              "NAME_COLOR"
             ]
           },
           "nameAr": {
@@ -11107,7 +11606,7 @@
           "data": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent }`. EMOTE: `{ loop }`. CARD_BACK, CARD_FACE: `{}`."
+            "description": "Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent, shimmer }`. NAME_COLOR: `{ color, shimmer }` (#RRGGBB; shimmer: a soft light sweeps over it). EMOTE: `{ loop }`. CARD_BACK, CARD_FACE, WIN_ANIMATION: `{}`."
           },
           "availableUntil": {
             "type": "string",
@@ -11213,7 +11712,9 @@
               "CARD_BACK",
               "CARD_FACE",
               "AVATAR_FRAME",
-              "EMOTE"
+              "EMOTE",
+              "WIN_ANIMATION",
+              "NAME_COLOR"
             ],
             "description": "Fixed once created"
           },
@@ -11320,6 +11821,241 @@
           "sortOrder": {
             "type": "number",
             "description": "Lower first, within its type"
+          },
+          "availableFrom": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601: on sale from then (null: no start)"
+          },
+          "availableUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601: off sale from then (null: no end)"
+          }
+        }
+      },
+      "AdminStoreBundleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "descriptionAr": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceTokens": {
+            "type": "number"
+          },
+          "itemsPriceTokens": {
+            "type": "number"
+          },
+          "previewUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "previewImage": {
+            "type": "string",
+            "nullable": true,
+            "description": "The object key of the preview"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminStoreItemDto"
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "forSale": {
+            "type": "boolean",
+            "description": "Switched on and inside its sale window"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "availableFrom": {
+            "type": "string",
+            "nullable": true
+          },
+          "availableUntil": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "nameAr",
+          "nameEn",
+          "descriptionAr",
+          "descriptionEn",
+          "priceTokens",
+          "itemsPriceTokens",
+          "previewUrl",
+          "previewImage",
+          "items",
+          "enabled",
+          "forSale",
+          "sortOrder",
+          "availableFrom",
+          "availableUntil",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminStoreBundlePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminStoreBundleDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CreateStoreBundleDto": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "example": "bundle.ramadan",
+            "description": "Fixed once created"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "descriptionAr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "priceTokens": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "items": {
+            "minItems": 2,
+            "maxItems": 20,
+            "description": "Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "On sale. Every item that needs an asset must have it first. Off by default."
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Lower first"
+          },
+          "availableFrom": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601: on sale from then (null: no start)"
+          },
+          "availableUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601: off sale from then (null: no end)"
+          }
+        },
+        "required": [
+          "sku",
+          "nameAr",
+          "nameEn",
+          "priceTokens",
+          "items"
+        ]
+      },
+      "UpdateStoreBundleDto": {
+        "type": "object",
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "descriptionAr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "priceTokens": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "items": {
+            "minItems": 2,
+            "maxItems": 20,
+            "description": "Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "On sale. Every item that needs an asset must have it first. Off by default."
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Lower first"
           },
           "availableFrom": {
             "type": "string",
@@ -11803,7 +12539,12 @@
             "type": "number"
           },
           "spentOnItems": {
-            "type": "number"
+            "type": "number",
+            "description": "Every token spent in the store: items one by one and bundles"
+          },
+          "spentOnBundles": {
+            "type": "number",
+            "description": "The part of `spentOnItems` spent on bundles"
           }
         },
         "required": [
@@ -11812,7 +12553,8 @@
           "adminGranted",
           "adminDeducted",
           "rewards",
-          "spentOnItems"
+          "spentOnItems",
+          "spentOnBundles"
         ]
       },
       "LedgerReasonDto": {
@@ -11964,7 +12706,9 @@
               "CARD_BACK",
               "CARD_FACE",
               "AVATAR_FRAME",
-              "EMOTE"
+              "EMOTE",
+              "WIN_ANIMATION",
+              "NAME_COLOR"
             ]
           },
           "purchases": {
@@ -11980,6 +12724,34 @@
           "type",
           "purchases",
           "tokens"
+        ]
+      },
+      "BundleSalesDto": {
+        "type": "object",
+        "properties": {
+          "bundleId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "purchases": {
+            "type": "number"
+          },
+          "tokens": {
+            "type": "number"
+          },
+          "itemsGiven": {
+            "type": "number",
+            "description": "The items those purchases gave: fewer than purchases × items when buyers owned some"
+          }
+        },
+        "required": [
+          "bundleId",
+          "sku",
+          "purchases",
+          "tokens",
+          "itemsGiven"
         ]
       },
       "StoreStatsResponseDto": {
@@ -12020,10 +12792,17 @@
             }
           },
           "items": {
-            "description": "Most bought first",
+            "description": "Items bought one by one, most bought first (items a bundle gave are under `bundles`)",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ItemSalesDto"
+            }
+          },
+          "bundles": {
+            "description": "Most bought first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BundleSalesDto"
             }
           }
         },
@@ -12036,7 +12815,8 @@
           "ledger",
           "packsByDay",
           "packs",
-          "items"
+          "items",
+          "bundles"
         ]
       },
       "MockVerifyDto": {

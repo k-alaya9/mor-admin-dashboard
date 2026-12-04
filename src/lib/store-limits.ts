@@ -20,9 +20,16 @@ export const PREVIEW_MIN_SIDE = 64;
 const KB = 1024;
 const MB = 1024 * 1024;
 const STILL_TYPES = ["image/png", "image/webp", "image/jpeg"] as const;
-const EMOTE_MAX_DURATION_MS = 5000;
-const LOTTIE_MAX_BYTES = 512 * KB;
-const ANIMATED_WEBP_MAX_BYTES = 1 * MB;
+/** The animations' limits, by type: an emote is small and short, a win animation larger and a little shorter. */
+const ANIMATION_LIMITS = {
+  EMOTE: { lottieBytes: 512 * KB, webpBytes: 1 * MB, minSide: 64, maxSide: 512, maxMs: 5000 },
+  WIN_ANIMATION: { lottieBytes: 1 * MB, webpBytes: 2 * MB, minSide: 128, maxSide: 1024, maxMs: 4000 },
+} as const;
+type AnimatedType = keyof typeof ANIMATION_LIMITS;
+
+function isAnimated(type: StoreItemType): type is AnimatedType {
+  return type === "EMOTE" || type === "WIN_ANIMATION";
+}
 
 type Translate = (key: string, vars?: TranslateVars) => string;
 
@@ -33,9 +40,17 @@ export type AssetCheck =
   | { ok: true; kind: AssetKind; cell: { width: number; height: number } | null }
   | { ok: false; message: string };
 
-/** A type needs an asset unless it is a table theme (drawn from its colours) or a default (drawn by the apps). */
+/**
+ * A type needs an asset unless it is a table theme or a name colour (both drawn from their colours) or a default
+ * (drawn by the apps).
+ */
 export function needsAsset(type: StoreItemType, isDefault: boolean): boolean {
-  return type !== "TABLE_THEME" && !isDefault;
+  return type !== "TABLE_THEME" && type !== "NAME_COLOR" && !isDefault;
+}
+
+/** Whether the type takes a file at all. A name colour is only its colour: the server refuses any file. */
+export function takesAsset(type: StoreItemType): boolean {
+  return type !== "NAME_COLOR";
 }
 
 /** Only the formats and the byte limit of each type; the pixel rules are in `checkItemAsset`. */
@@ -44,7 +59,9 @@ const ITEM_ASSET_FORMATS: Record<StoreItemType, { accept: string; maxBytes: numb
   CARD_BACK: { accept: "image/png,image/webp,image/jpeg", maxBytes: 1 * MB },
   CARD_FACE: { accept: "image/png,image/webp,image/jpeg", maxBytes: 8 * MB },
   AVATAR_FRAME: { accept: "image/png,image/webp", maxBytes: 1 * MB },
-  EMOTE: { accept: "application/json,.json,image/webp", maxBytes: ANIMATED_WEBP_MAX_BYTES },
+  EMOTE: { accept: "application/json,.json,image/webp", maxBytes: ANIMATION_LIMITS.EMOTE.webpBytes },
+  WIN_ANIMATION: { accept: "application/json,.json,image/webp", maxBytes: ANIMATION_LIMITS.WIN_ANIMATION.webpBytes },
+  NAME_COLOR: { accept: "", maxBytes: 0 },
 };
 
 export function assetAccept(type: StoreItemType): string {
@@ -79,12 +96,19 @@ async function imageSize(file: File): Promise<{ width: number; height: number } 
  * needs. `t` is the translator, so the messages come back in the dashboard language.
  */
 export async function checkItemAsset(type: StoreItemType, file: File, t: Translate): Promise<AssetCheck> {
-  if (type === "EMOTE" && isJsonFile(file)) return checkLottie(file, t);
+  if (type === "NAME_COLOR") return { ok: false, message: t("A name colour has no file: its colour is the whole item.") };
+  if (isAnimated(type) && isJsonFile(file)) return checkLottie(type, file, t);
 
   const rule = ITEM_ASSET_FORMATS[type];
-  if (type === "EMOTE") {
+  if (isAnimated(type)) {
     if (file.type !== "image/webp") {
-      return { ok: false, message: t("An emote is a Lottie JSON file or an animated WebP.") };
+      return {
+        ok: false,
+        message:
+          type === "EMOTE"
+            ? t("An emote is a Lottie JSON file or an animated WebP.")
+            : t("A win animation is a Lottie JSON file or an animated WebP."),
+      };
     }
   } else if (type === "AVATAR_FRAME") {
     if (file.type !== "image/png" && file.type !== "image/webp") {
@@ -102,9 +126,13 @@ export async function checkItemAsset(type: StoreItemType, file: File, t: Transla
   if (!size) return { ok: false, message: t("The file is not a valid image.") };
   const { width, height } = size;
 
-  if (type === "EMOTE") {
-    if (width < 64 || width > 512 || height < 64 || height > 512) {
-      return { ok: false, message: t("An animated emote is 64 to 512 pixels on each side.") };
+  if (isAnimated(type)) {
+    const { minSide, maxSide } = ANIMATION_LIMITS[type];
+    if (width < minSide || width > maxSide || height < minSide || height > maxSide) {
+      return {
+        ok: false,
+        message: t("This animation is {min} to {max} pixels on each side.", { min: minSide, max: maxSide }),
+      };
     }
     return { ok: true, kind: "animated", cell: null };
   }
@@ -152,9 +180,10 @@ function isCardShaped(width: number, height: number): boolean {
   return ratio >= 0.6 && ratio <= 0.8;
 }
 
-async function checkLottie(file: File, t: Translate): Promise<AssetCheck> {
-  if (file.size > LOTTIE_MAX_BYTES) {
-    return { ok: false, message: t("A Lottie emote is at most {size}.", { size: formatBytes(LOTTIE_MAX_BYTES) }) };
+async function checkLottie(type: AnimatedType, file: File, t: Translate): Promise<AssetCheck> {
+  const limits = ANIMATION_LIMITS[type];
+  if (file.size > limits.lottieBytes) {
+    return { ok: false, message: t("A Lottie file here is at most {size}.", { size: formatBytes(limits.lottieBytes) }) };
   }
   let json: Record<string, unknown>;
   try {
@@ -167,8 +196,8 @@ async function checkLottie(file: File, t: Translate): Promise<AssetCheck> {
     return { ok: false, message: t("A Lottie animation needs a version, a frame rate and frames (v, fr, ip, op).") };
   }
   const durationMs = Math.round(((op - ip) / fr) * 1000);
-  if (durationMs <= 0 || durationMs > EMOTE_MAX_DURATION_MS) {
-    return { ok: false, message: t("An emote plays for at most 5 seconds.") };
+  if (durationMs <= 0 || durationMs > limits.maxMs) {
+    return { ok: false, message: t("This animation plays for at most {seconds} seconds.", { seconds: limits.maxMs / 1000 }) };
   }
   return { ok: true, kind: "lottie", cell: null };
 }

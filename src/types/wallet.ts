@@ -61,6 +61,10 @@ export type InventoryEquipment = {
   cardBack: string | null;
   cardFace: string | null;
   frame: string | null;
+  /** Null: the app's own celebration. */
+  winAnimation: string | null;
+  /** Null: the app's own text colour. */
+  nameColor: string | null;
   emotes: string[];
 };
 

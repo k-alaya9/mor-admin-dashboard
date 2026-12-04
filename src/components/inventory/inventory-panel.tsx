@@ -19,7 +19,7 @@ function previewAssetOf(item: InventoryItem): PreviewAsset | null {
   if (!item.assetUrl || item.assetMeta?.format === "lottie") return null;
   return {
     url: item.assetUrl,
-    kind: item.type === "EMOTE" ? "animated" : "image",
+    kind: item.type === "EMOTE" || item.type === "WIN_ANIMATION" ? "animated" : "image",
     cell: item.assetMeta?.cell ?? null,
   };
 }
@@ -147,6 +147,8 @@ export function InventoryPanel({ userId }: { userId: string }) {
             <Descriptions.Item label={t("Card back")}>{worn(inventory.equipment.cardBack)}</Descriptions.Item>
             <Descriptions.Item label={t("Card face set")}>{worn(inventory.equipment.cardFace)}</Descriptions.Item>
             <Descriptions.Item label={t("Avatar frame")}>{worn(inventory.equipment.frame)}</Descriptions.Item>
+            <Descriptions.Item label={t("Win animation")}>{worn(inventory.equipment.winAnimation ?? null)}</Descriptions.Item>
+            <Descriptions.Item label={t("Name colour")}>{worn(inventory.equipment.nameColor ?? null)}</Descriptions.Item>
             <Descriptions.Item label={t("Emote wheel")}>
               {inventory.equipment.emotes.length > 0 ? (
                 <Space size={4} wrap>

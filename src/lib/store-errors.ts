@@ -26,6 +26,19 @@ export function storeErrorMessage(error: unknown, t: Translate, fallback?: strin
       return t("Another item already uses this SKU.");
     case "STORE_ITEM_NOT_FOUND":
       return t("This item no longer exists.");
+    case "STORE_BUNDLE_SKU_TAKEN":
+      return t("Another bundle already uses this SKU.");
+    case "STORE_BUNDLE_NOT_FOUND":
+      return t("This bundle no longer exists.");
+    case "STORE_BUNDLE_INVALID": {
+      const skus = response?.data?.details?.skus;
+      if (Array.isArray(skus) && skus.length > 0) {
+        return t("These items need their file before the bundle can be switched on: {skus}", { skus: skus.join(", ") });
+      }
+      return t("The bundle does not fit together: {reason}", {
+        reason: String(response?.data?.message ?? ""),
+      });
+    }
     case "STORE_ASSET_INVALID": {
       const reason = response?.data?.details?.reason;
       return typeof reason === "string"

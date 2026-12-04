@@ -10,6 +10,8 @@ export const STORE_TYPE_COLOR: Record<StoreItemType, string> = {
   CARD_FACE: "geekblue",
   AVATAR_FRAME: "gold",
   EMOTE: "magenta",
+  WIN_ANIMATION: "volcano",
+  NAME_COLOR: "purple",
 };
 
 /** The English text is the key; the Arabic dictionary holds the translation. */
@@ -25,6 +27,10 @@ export function storeTypeLabel(type: StoreItemType, t: Translate): string {
       return t("Avatar frame");
     case "EMOTE":
       return t("Emote");
+    case "WIN_ANIMATION":
+      return t("Win animation");
+    case "NAME_COLOR":
+      return t("Name colour");
   }
 }
 
@@ -43,6 +49,10 @@ export function storeAssetHint(type: StoreItemType, t: Translate): string {
       return t("PNG or WebP with transparency, square, 128 to 1024 pixels, up to 1 MB.");
     case "EMOTE":
       return t("A Lottie JSON file (up to 512 KB) or an animated WebP (64 to 512 pixels, up to 1 MB), at most 5 seconds.");
+    case "WIN_ANIMATION":
+      return t("A Lottie JSON file (up to 1 MB) or an animated WebP (128 to 1024 pixels, up to 2 MB), at most 4 seconds.");
+    case "NAME_COLOR":
+      return t("No file: the colour is the whole item.");
   }
 }
 

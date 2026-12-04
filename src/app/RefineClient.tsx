@@ -29,6 +29,7 @@ import {
   AreaChartOutlined,
   WalletOutlined,
   CrownOutlined,
+  GiftOutlined,
 } from "@ant-design/icons";
 import { useT } from "@i18n";
 import { usePathname } from "next/navigation";
@@ -162,6 +163,14 @@ const pathname = usePathname();
   meta: {
     label: t("Store Items"),
     icon: <ShopOutlined />,
+  },
+},
+{
+  name: "store-bundles",
+  list: "/store/bundles",
+  meta: {
+    label: t("Store Bundles"),
+    icon: <GiftOutlined />,
   },
 },
 {

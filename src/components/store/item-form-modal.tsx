@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, App, Button, Col, ColorPicker, DatePicker, Form, type FormInstance, Input, InputNumber, Modal, Row, Select, Space, Switch, Typography, Upload } from "antd";
+import { Alert, App, Button, Col, ColorPicker, type ColorPickerProps, DatePicker, Form, type FormInstance, Input, InputNumber, Modal, Row, Select, Space, Switch, Typography, Upload } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import dayjs, { type Dayjs } from "dayjs";
 import { api } from "@/lib/api";
@@ -20,6 +20,7 @@ import {
   needsAsset,
   PRICE_MAX,
   SKU_PATTERN,
+  takesAsset,
   type AssetKind,
 } from "@/lib/store-limits";
 import { storeAssetHint, storeTypeLabel } from "@/lib/store-labels";
@@ -34,6 +35,15 @@ const ENDPOINT = "/api/v1/admin/store/items";
 /** A multipart upload sends its own Content-Type (with the boundary); the instance default is JSON. */
 const MULTIPART = { headers: { "Content-Type": undefined } };
 const PREVIEW_ACCEPT = "image/png,image/webp,image/jpeg";
+
+type PickedColour = Parameters<NonNullable<ColorPickerProps["onChange"]>>[0];
+
+/**
+ * The value a colour field keeps: `#RRGGBB`, or nothing once cleared. antd's ColorPicker reports a change as the colour
+ * and its CSS string, and that string is `rgb(...)` whatever `format` says, so the hex is read from the colour itself.
+ */
+const hexOf = (colour: PickedColour | null | undefined): string | undefined =>
+  colour && !colour.cleared ? colour.toHexString().toUpperCase() : undefined;
 
 export type ItemFormValues = {
   sku: string;
@@ -53,6 +63,10 @@ export type ItemFormValues = {
   accentColor?: string;
   insetPercent?: number;
   loop?: boolean;
+  /** A name colour's colour. */
+  nameColor?: string;
+  /** A soft light sweeping over a name colour or a frame (the metal ones, gold and titanium). */
+  shimmer?: boolean;
 };
 
 type PendingAsset = { file: File; kind: AssetKind; cell: { width: number; height: number } | null };
@@ -72,7 +86,25 @@ const CREATE_DEFAULTS: Partial<ItemFormValues> = {
   rimColor: "#D4A94E",
   insetPercent: INSET_DEFAULT,
   loop: false,
+  nameColor: "#E5344A",
+  shimmer: false,
 };
+
+/**
+ * The name colours the store plans to sell, one click each in the form: seven plain colours, and gold and titanium
+ * with their light (sold for more). The admin can still pick any other colour.
+ */
+const NAME_COLOUR_PRESETS: ReadonlyArray<{ label: string; color: string; shimmer: boolean }> = [
+  { label: "Red", color: "#E5344A", shimmer: false },
+  { label: "Blue", color: "#2F6FE4", shimmer: false },
+  { label: "Yellow", color: "#F5C518", shimmer: false },
+  { label: "Green", color: "#2E9E4F", shimmer: false },
+  { label: "Sky blue", color: "#38BDF8", shimmer: false },
+  { label: "Mauve", color: "#9B5DE5", shimmer: false },
+  { label: "Pink", color: "#F472B6", shimmer: false },
+  { label: "Gold", color: "#C9A227", shimmer: true },
+  { label: "Titanium", color: "#8C99A6", shimmer: true },
+];
 
 function valuesFromItem(item: AdminStoreItem): Partial<ItemFormValues> {
   const data = item.data ?? {};
@@ -96,13 +128,15 @@ function valuesFromItem(item: AdminStoreItem): Partial<ItemFormValues> {
     accentColor: typeof data.accentColor === "string" ? data.accentColor : undefined,
     insetPercent: typeof data.insetPercent === "number" ? data.insetPercent : INSET_DEFAULT,
     loop: data.loop === true,
+    nameColor: typeof data.color === "string" ? data.color : CREATE_DEFAULTS.nameColor,
+    shimmer: data.shimmer === true,
   };
 }
 
 /** The `data` each type takes, from the form. Only the keys the type knows: the backend refuses any other. */
 export function buildItemData(
   type: StoreItemType,
-  values: Pick<ItemFormValues, "feltColor" | "rimColor" | "accentColor" | "insetPercent" | "loop">,
+  values: Pick<ItemFormValues, "feltColor" | "rimColor" | "accentColor" | "insetPercent" | "loop" | "nameColor" | "shimmer">,
 ): Record<string, unknown> {
   switch (type) {
     case "TABLE_THEME":
@@ -112,11 +146,14 @@ export function buildItemData(
         ...(values.accentColor ? { accentColor: values.accentColor } : {}),
       };
     case "AVATAR_FRAME":
-      return { insetPercent: values.insetPercent ?? INSET_DEFAULT };
+      return { insetPercent: values.insetPercent ?? INSET_DEFAULT, shimmer: values.shimmer === true };
     case "EMOTE":
       return { loop: values.loop === true };
+    case "NAME_COLOR":
+      return { color: values.nameColor, shimmer: values.shimmer === true };
     case "CARD_BACK":
     case "CARD_FACE":
+    case "WIN_ANIMATION":
       return {};
   }
 }
@@ -138,7 +175,7 @@ function useObjectUrl(file: File | null): string | null {
 
 function kindOf(item: AdminStoreItem): AssetKind {
   if (item.assetMeta?.format === "lottie") return "lottie";
-  return item.type === "EMOTE" ? "animated" : "image";
+  return item.type === "EMOTE" || item.type === "WIN_ANIMATION" ? "animated" : "image";
 }
 
 type ItemFormModalProps = {
@@ -247,7 +284,8 @@ export function ItemFormModal({ open, editing, onClose, onSaved }: ItemFormModal
     }
 
     try {
-      if (pendingAsset) {
+      // A file picked before the type was switched to a name colour is not sent: that type takes none.
+      if (pendingAsset && takesAsset(values.type)) {
         const body = new FormData();
         body.append("file", pendingAsset.file);
         const { data } = await api.post<AdminStoreItem>(`${ENDPOINT}/${encodeURIComponent(item.id)}/asset`, body, MULTIPART);
@@ -365,6 +403,8 @@ function ItemFormBody({
   const accentColor: string | undefined = Form.useWatch("accentColor", form);
   const insetPercent: number | undefined = Form.useWatch("insetPercent", form);
   const loop: boolean | undefined = Form.useWatch("loop", form);
+  const nameColor: string | undefined = Form.useWatch("nameColor", form);
+  const shimmer: boolean | undefined = Form.useWatch("shimmer", form);
 
   const isEditing = editing !== null;
   const itemNeedsAsset = needsAsset(type, isDefault);
@@ -516,7 +556,7 @@ function ItemFormBody({
               <Form.Item
                 name="feltColor"
                 label={t("Felt colour")}
-                getValueFromEvent={(_color: unknown, hex: string) => hex}
+                getValueFromEvent={hexOf}
                 rules={[{ required: true, message: t("Choose a colour.") }, { pattern: COLOUR_PATTERN, message: t("A colour is #RRGGBB.") }]}
               >
                 <ColorPicker format="hex" showText disabledAlpha />
@@ -526,7 +566,7 @@ function ItemFormBody({
               <Form.Item
                 name="rimColor"
                 label={t("Rim colour")}
-                getValueFromEvent={(_color: unknown, hex: string) => hex}
+                getValueFromEvent={hexOf}
                 rules={[{ required: true, message: t("Choose a colour.") }, { pattern: COLOUR_PATTERN, message: t("A colour is #RRGGBB.") }]}
               >
                 <ColorPicker format="hex" showText disabledAlpha />
@@ -537,7 +577,7 @@ function ItemFormBody({
                 name="accentColor"
                 label={t("Accent colour")}
                 extra={t("Optional.")}
-                getValueFromEvent={(_color: unknown, hex: string) => hex}
+                getValueFromEvent={hexOf}
                 rules={[{ pattern: COLOUR_PATTERN, message: t("A colour is #RRGGBB.") }]}
               >
                 <ColorPicker format="hex" showText disabledAlpha allowClear />
@@ -557,13 +597,76 @@ function ItemFormBody({
           </Form.Item>
         )}
 
+        {type === "AVATAR_FRAME" && (
+          <Form.Item
+            name="shimmer"
+            label={t("Shimmer")}
+            valuePropName="checked"
+            extra={t("A soft light sweeps over the frame. For the metal frames, gold and titanium.")}
+          >
+            <Switch checkedChildren={t("On")} unCheckedChildren={t("Off")} />
+          </Form.Item>
+        )}
+
+        {type === "NAME_COLOR" && (
+          <>
+            <Form.Item label={t("Ready colours")} extra={t("One click fills the colour and the shimmer.")}>
+              <Space wrap size={6}>
+                {NAME_COLOUR_PRESETS.map((preset) => (
+                  <Button
+                    key={preset.label}
+                    size="small"
+                    onClick={() => form.setFieldsValue({ nameColor: preset.color, shimmer: preset.shimmer })}
+                    icon={
+                      <span
+                        style={{
+                          display: "inline-block",
+                          width: 12,
+                          height: 12,
+                          borderRadius: 3,
+                          background: preset.color,
+                          border: "1px solid rgba(0, 0, 0, 0.2)",
+                        }}
+                      />
+                    }
+                  >
+                    {t(preset.label)}
+                  </Button>
+                ))}
+              </Space>
+            </Form.Item>
+            <Row gutter={12}>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  name="nameColor"
+                  label={t("Name colour")}
+                  getValueFromEvent={hexOf}
+                  rules={[{ required: true, message: t("Choose a colour.") }, { pattern: COLOUR_PATTERN, message: t("A colour is #RRGGBB.") }]}
+                >
+                  <ColorPicker format="hex" showText disabledAlpha />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  name="shimmer"
+                  label={t("Shimmer")}
+                  valuePropName="checked"
+                  extra={t("A soft light sweeps over the name. For the metal colours, gold and titanium.")}
+                >
+                  <Switch checkedChildren={t("On")} unCheckedChildren={t("Off")} />
+                </Form.Item>
+              </Col>
+            </Row>
+          </>
+        )}
+
         {type === "EMOTE" && (
           <Form.Item name="loop" label={t("Loop")} valuePropName="checked" extra={t("Off: the animation plays once.")}>
             <Switch checkedChildren={t("Loop")} unCheckedChildren={t("Once")} />
           </Form.Item>
         )}
 
-        {(type === "CARD_BACK" || type === "CARD_FACE") && (
+        {(type === "CARD_BACK" || type === "CARD_FACE" || type === "WIN_ANIMATION") && (
           <Text type="secondary" style={{ fontSize: 12 }}>
             {t("This type has no settings of its own: its asset is its look.")}
           </Text>
@@ -575,7 +678,7 @@ function ItemFormBody({
         <ItemPreview
           input={{
             type,
-            data: buildItemData(type, { feltColor, rimColor, accentColor, insetPercent, loop }),
+            data: buildItemData(type, { feltColor, rimColor, accentColor, insetPercent, loop, nameColor, shimmer }),
             asset: previewAsset,
             previewUrl: previewPicture,
           }}
@@ -587,6 +690,8 @@ function ItemFormBody({
         <Text type="secondary" style={{ fontSize: 12 }}>
           {storeAssetHint(type, t)}
         </Text>
+        {takesAsset(type) && (
+          <>
         {editing?.assetUrl && !pendingAsset && (
           <Text type="secondary">{t("Current asset, version {version}.", { version: editing.assetVersion })}</Text>
         )}
@@ -620,6 +725,8 @@ function ItemFormBody({
         <Text type="secondary" style={{ fontSize: 12 }}>
           {t("The file is uploaded when the item is saved.")}
         </Text>
+          </>
+        )}
 
         <Text strong style={{ marginTop: 8 }}>
           {t("Preview picture (optional)")}

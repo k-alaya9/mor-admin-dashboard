@@ -143,6 +143,64 @@ function CardFacePreview({ asset, size }: { asset: PreviewAsset | null; size: Si
   );
 }
 
+/** The light that sweeps over a shimmering name or frame, as the apps draw it: a soft band crossing every 2.6 s. */
+const SHIMMER_CSS = `
+@keyframes trix-shimmer-sweep {
+  0% { background-position: 150% 0; }
+  60%, 100% { background-position: -50% 0; }
+}`;
+const SHIMMER_BAND =
+  "linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%)";
+
+function ShimmerStyle() {
+  return <style>{SHIMMER_CSS}</style>;
+}
+
+/** A sample name in the colour, on a light and on a dark background, as it shows in the apps' lists and at the table. */
+function NameColorPreview({ data, size }: { data: Record<string, unknown>; size: Size }) {
+  const color = colour(data.color, "#E5344A");
+  const shimmer = data.shimmer === true;
+  const fontSize = size === "large" ? 26 : 13;
+  const name = (background: string) => (
+    <div
+      style={{
+        background,
+        borderRadius: 10,
+        padding: size === "large" ? "10px 18px" : "2px 6px",
+        fontSize,
+        fontWeight: 800,
+        lineHeight: 1.3,
+      }}
+    >
+      <span
+        dir="auto"
+        style={
+          shimmer
+            ? {
+                color: "transparent",
+                backgroundImage: `${SHIMMER_BAND}, linear-gradient(${color}, ${color})`,
+                backgroundSize: "250% 100%, 100% 100%",
+                backgroundRepeat: "no-repeat",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                animation: "trix-shimmer-sweep 2.6s ease-in-out infinite",
+              }
+            : { color }
+        }
+      >
+        {size === "large" ? "خالد · Khaled" : "خالد"}
+      </span>
+    </div>
+  );
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: size === "large" ? 10 : 2, alignItems: "center" }}>
+      {shimmer && <ShimmerStyle />}
+      {name("#FFF8E7")}
+      {size === "large" && name("#1D3139")}
+    </div>
+  );
+}
+
 /** A frame around a sample avatar. The avatar is inset by `insetPercent` on each side, as the apps draw it. */
 function AvatarFramePreview({ data, asset, size }: { data: Record<string, unknown>; asset: PreviewAsset | null; size: Size }) {
   const box = size === "large" ? 128 : 48;
@@ -184,6 +242,31 @@ function AvatarFramePreview({ data, asset, size }: { data: Record<string, unknow
         <div
           style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "2px dashed rgba(128, 128, 128, 0.6)" }}
         />
+      )}
+      {asset && data.shimmer === true && (
+        <>
+          <ShimmerStyle />
+          {/* The light crosses the frame only: the frame picture is its own mask. */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              backgroundImage: SHIMMER_BAND,
+              backgroundSize: "250% 100%",
+              backgroundRepeat: "no-repeat",
+              animation: "trix-shimmer-sweep 2.6s ease-in-out infinite",
+              WebkitMaskImage: `url("${asset.url}")`,
+              maskImage: `url("${asset.url}")`,
+              WebkitMaskSize: "contain",
+              maskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              maskRepeat: "no-repeat",
+              WebkitMaskPosition: "center",
+              maskPosition: "center",
+              pointerEvents: "none",
+            }}
+          />
+        </>
       )}
     </div>
   );
@@ -270,6 +353,13 @@ export function ItemPreview({ input, size = "large" }: { input: PreviewInput; si
       break;
     case "EMOTE":
       content = <EmotePreview data={data} asset={asset} previewUrl={previewUrl} size={size} />;
+      break;
+    case "WIN_ANIMATION":
+      // Played once, like the apps do over the table.
+      content = <EmotePreview data={{ loop: false }} asset={asset} previewUrl={previewUrl} size={size} />;
+      break;
+    case "NAME_COLOR":
+      content = <NameColorPreview data={data} size={size} />;
       break;
   }
 

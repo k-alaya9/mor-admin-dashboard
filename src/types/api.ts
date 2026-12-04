@@ -2212,7 +2212,7 @@ export interface paths {
         };
         /**
          * The store: items on sale and the defaults, with what the player owns and wears
-         * @description In tab order (TABLE_THEME, CARD_BACK, CARD_FACE, AVATAR_FRAME, EMOTE), then the dashboard order. `catalogVersion` changes whenever an item is added or changed: a client can keep item definitions and assets for a version (each asset also has its own `assetVersion`). The whole list, not pages: the catalog is small.
+         * @description In tab order (TABLE_THEME, CARD_BACK, CARD_FACE, AVATAR_FRAME, EMOTE, WIN_ANIMATION, NAME_COLOR), then the dashboard order. `catalogVersion` changes whenever an item is added or changed: a client can keep item definitions and assets for a version (each asset also has its own `assetVersion`). The whole list, not pages: the catalog is small.
          */
         get: operations["StoreController_items"];
         put?: never;
@@ -2257,6 +2257,46 @@ export interface paths {
          * @description The tokens, the ownership and the ledger entry commit together. Errors: `STORE_ITEM_NOT_FOUND` (404), `ALREADY_OWNED` (409, defaults included), `ITEM_NOT_AVAILABLE` (409: switched off or outside its sale window), `INSUFFICIENT_TOKENS` (400, `details: { balance, required }`; also while the balance is below zero after a refund), `IDEMPOTENCY_CONFLICT` (409: the request id bought another item). The same `requestId` again answers the first purchase with `applied: false`.
          */
         post: operations["StoreController_buy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bundles on sale, with what the player owns of each
+         * @description In the dashboard order. Each bundle carries its items in full (an item may be sold only in bundles, so it may be missing from `GET /store/items`). `catalogVersion` is the one of `GET /store/items`. A bundle the player owns entirely is listed with `fullyOwned: true` and `forSale: false`.
+         */
+        get: operations["BundlesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/bundles/{sku}/buy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Buy a bundle with tokens
+         * @description The full price, whatever the player owns of it; it gives the items they do not own yet (`granted`). The tokens, the items and the ledger entry commit together. Errors: `STORE_BUNDLE_NOT_FOUND` (404), `ALREADY_OWNED` (409: the player owns every item), `ITEM_NOT_AVAILABLE` (409: switched off or outside its sale window), `INSUFFICIENT_TOKENS` (400, `details: { balance, required }`), `IDEMPOTENCY_CONFLICT` (409: the request id bought something else, item or bundle). The same `requestId` again answers the first purchase with `applied: false`.
+         */
+        post: operations["BundlesController_buy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2359,7 +2399,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a store item's asset
-         * @description multipart/form-data with one `file`. The format is read from the bytes. CARD_BACK: png, webp or jpeg, card-shaped, 128 to 1024 wide, at most 1 MB. AVATAR_FRAME: png or webp with transparency, square, 128 to 1024, 1 MB. CARD_FACE: one sheet of 13 columns (A, K, … 2) by 4 rows (S, H, D, C), each card 64 to 512 wide and card-shaped, 8 MB. TABLE_THEME (optional texture): 256 to 2048 on each side, 2 MB. EMOTE: a Lottie JSON (at most 512 KB, images embedded) or an animated webp (64 to 512, 1 MB), at most 5 seconds. Pictures are stored as webp without their metadata. Raises `assetVersion`. `STORE_ASSET_INVALID` (400, `details.reason`) or `STORE_ASSET_REQUIRED`.
+         * @description multipart/form-data with one `file`. The format is read from the bytes. CARD_BACK: png, webp or jpeg, card-shaped, 128 to 1024 wide, at most 1 MB. AVATAR_FRAME: png or webp with transparency, square, 128 to 1024, 1 MB. CARD_FACE: one sheet of 13 columns (A, K, … 2) by 4 rows (S, H, D, C), each card 64 to 512 wide and card-shaped, 8 MB. TABLE_THEME (optional texture): 256 to 2048 on each side, 2 MB. EMOTE: a Lottie JSON (at most 512 KB, images embedded) or an animated webp (64 to 512, 1 MB), at most 5 seconds. WIN_ANIMATION: a Lottie JSON (at most 1 MB, images embedded) or an animated webp (128 to 1024, 2 MB), at most 4 seconds. NAME_COLOR has no file (refused). Pictures are stored as webp without their metadata. Raises `assetVersion`. `STORE_ASSET_INVALID` (400, `details.reason`) or `STORE_ASSET_REQUIRED`.
          */
         post: operations["AdminCatalogController_uploadAsset"];
         delete?: never;
@@ -2382,6 +2422,71 @@ export interface paths {
          * @description multipart/form-data with one `file`: png, webp or jpeg, at least 64 pixels on each side, at most 2 MB. Stored as a webp of at most 512 × 512.
          */
         post: operations["AdminCatalogController_uploadPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Store bundles, newest first
+         * @description Every bundle, on sale or not. Filters: `enabled`, `q` (part of the SKU or a name).
+         */
+        get: operations["AdminBundlesController_list"];
+        put?: never;
+        /**
+         * Create a store bundle
+         * @description Several items (2 to 20, any types, each once, no defaults) for one price in tokens. An item need not be on sale on its own. Off by default; switching it on needs every item that takes an asset to have it. Errors: `STORE_BUNDLE_SKU_TAKEN` (409), `STORE_BUNDLE_INVALID` (400, `details.field`, `details.skus`). Audited.
+         */
+        post: operations["AdminBundlesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/bundles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One store bundle */
+        get: operations["AdminBundlesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a store bundle
+         * @description Names, descriptions, price, `items` (replaces the list), `enabled`, `sortOrder` and the sale window (`null` removes an end). `sku` does not change. Players who bought it keep what it gave them. Audited with what changed.
+         */
+        patch: operations["AdminBundlesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/store/bundles/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a store bundle's preview picture
+         * @description multipart/form-data with one `file`: png, webp or jpeg, at least 64 pixels on each side, at most 2 MB. Stored as a webp of at most 512 × 512.
+         */
+        post: operations["AdminBundlesController_uploadPreview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2541,7 +2646,7 @@ export interface paths {
         };
         /**
          * The store's figures over a range of days
-         * @description Token packs per day and per pack, items per SKU, the ledger by reason, and the tokens in circulation. Days are the game's (TIMEZONE); at most 366 days. **Real, sandbox and mock purchases are always apart and never added up**: only `real` is money. There is no revenue: the stores hold the prices.
+         * @description Token packs per day and per pack, items per SKU, bundles, the ledger by reason, and the tokens in circulation. Days are the game's (TIMEZONE); at most 366 days. **Real, sandbox and mock purchases are always apart and never added up**: only `real` is money. There is no revenue: the stores hold the prices.
          */
         get: operations["AdminStatsController_get"];
         put?: never;
@@ -2655,6 +2760,10 @@ export interface components {
         PublicCosmeticsDto: {
             cardBack: components["schemas"]["CosmeticViewDto"] | null;
             frame: components["schemas"]["CosmeticViewDto"] | null;
+            /** @description Played over the table when the player wins; null: the app plays its own celebration */
+            winAnimation: components["schemas"]["CosmeticViewDto"] | null;
+            /** @description The colour of the player's name, `data` `{ color, shimmer }`; null: the app's own text colour */
+            nameColor: components["schemas"]["CosmeticViewDto"] | null;
         };
         PublicProfileResponseDto: {
             id: string;
@@ -2663,7 +2772,7 @@ export interface components {
             avatarUrl?: Record<string, never> | null;
             /** @example 1500 */
             rating: number;
-            /** @description The card back and avatar frame the player wears (the table theme and card faces are their own) */
+            /** @description The card back, avatar frame, win animation and name colour the player wears (the table theme and card faces are their own) */
             cosmetics: components["schemas"]["PublicCosmeticsDto"];
         };
         UserSearchResponseDto: {
@@ -2957,9 +3066,9 @@ export interface components {
             actorId?: Record<string, never> | null;
             actor?: components["schemas"]["AuditActorDto"] | null;
             /** @enum {string} */
-            action: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "BOT_PERSONA_CREATE" | "BOT_PERSONA_UPDATE" | "BOT_PERSONA_DELETE" | "BOT_PERSONA_AVATAR_UPLOAD" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST" | "TOURNAMENT_SLOT_CREATE" | "TOURNAMENT_SLOT_UPDATE" | "TOURNAMENT_SLOT_DELETE" | "TOURNAMENT_CANCEL" | "TOURNAMENT_FORCE_ADVANCE" | "SUBSCRIPTION_GRANT" | "SUBSCRIPTION_REVOKE" | "TOKEN_GRANT" | "TOKEN_DEDUCT" | "STORE_ITEM_CREATE" | "STORE_ITEM_UPDATE" | "STORE_ITEM_ASSET_UPLOAD" | "TOKEN_PACK_CREATE" | "TOKEN_PACK_UPDATE";
+            action: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "BOT_PERSONA_CREATE" | "BOT_PERSONA_UPDATE" | "BOT_PERSONA_DELETE" | "BOT_PERSONA_AVATAR_UPLOAD" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST" | "TOURNAMENT_SLOT_CREATE" | "TOURNAMENT_SLOT_UPDATE" | "TOURNAMENT_SLOT_DELETE" | "TOURNAMENT_CANCEL" | "TOURNAMENT_FORCE_ADVANCE" | "SUBSCRIPTION_GRANT" | "SUBSCRIPTION_REVOKE" | "TOKEN_GRANT" | "TOKEN_DEDUCT" | "STORE_ITEM_CREATE" | "STORE_ITEM_UPDATE" | "STORE_ITEM_ASSET_UPLOAD" | "STORE_BUNDLE_CREATE" | "STORE_BUNDLE_UPDATE" | "STORE_BUNDLE_PREVIEW_UPLOAD" | "TOKEN_PACK_CREATE" | "TOKEN_PACK_UPDATE";
             /** @enum {string} */
-            targetType: "User" | "AppSetting" | "BotPersona" | "Match" | "Room" | "TournamentSlot" | "Tournament" | "Subscription" | "TokenWallet" | "StoreItem" | "TokenPack";
+            targetType: "User" | "AppSetting" | "BotPersona" | "Match" | "Room" | "TournamentSlot" | "Tournament" | "Subscription" | "TokenWallet" | "StoreItem" | "StoreBundle" | "TokenPack";
             targetId: string;
             /** @description What changed, e.g. { from, to } or { reason }. Never contains secrets. */
             payload: Record<string, never>;
@@ -4043,7 +4152,7 @@ export interface components {
             /** @description Stable name of the item: the apps cache by it */
             sku: string;
             /** @enum {string} */
-            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE" | "WIN_ANIMATION" | "NAME_COLOR";
             nameAr: string;
             nameEn: string;
             descriptionAr: string | null;
@@ -4059,7 +4168,7 @@ export interface components {
             assetMeta: components["schemas"]["AssetMetaDto"] | null;
             /** @description The picture shown in the store */
             previewUrl: string | null;
-            /** @description Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent }`. EMOTE: `{ loop }`. CARD_BACK, CARD_FACE: `{}`. */
+            /** @description Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent, shimmer }`. NAME_COLOR: `{ color, shimmer }` (#RRGGBB; shimmer: a soft light sweeps over it). EMOTE: `{ loop }`. CARD_BACK, CARD_FACE, WIN_ANIMATION: `{}`. */
             data: {
                 [key: string]: unknown;
             };
@@ -4093,11 +4202,54 @@ export interface components {
             /** @description false when this request id had bought it before: nothing changed this time */
             applied: boolean;
         };
+        StoreBundleDto: {
+            id: string;
+            /** @description Stable name of the bundle (bundles have their own SKUs) */
+            sku: string;
+            nameAr: string;
+            nameEn: string;
+            descriptionAr: string | null;
+            descriptionEn: string | null;
+            /** @description The price in tokens: the same whatever the player owns of it already */
+            priceTokens: number;
+            /** @description What its items cost one by one, added up: to show the saving. Items sold only in bundles count with their own price. */
+            itemsPriceTokens: number;
+            /** @description The picture shown in the store */
+            previewUrl: string | null;
+            /** @description ISO 8601: the sale ends then (a limited bundle) */
+            availableUntil: string | null;
+            /** @description In the bundle's order, with `owned` and `equipped` for this player. An item may be sold only in bundles: its own `forSale` is then false. */
+            items: components["schemas"]["StoreItemDto"][];
+            /** @description How many of its items the player owns already */
+            ownedCount: number;
+            /** @description The player owns every item: the bundle cannot be bought */
+            fullyOwned: boolean;
+            /** @description Can be bought now (on sale, and not fully owned) */
+            forSale: boolean;
+        };
+        StoreBundlesResponseDto: {
+            /** @description The same version as `GET /store/items`: it moves with any item or bundle change */
+            catalogVersion: string;
+            bundles: components["schemas"]["StoreBundleDto"][];
+        };
+        BuyBundleResponseDto: {
+            bundle: components["schemas"]["StoreBundleDto"];
+            /** @description The SKUs of the items this purchase gave (the ones the player did not own). On a replay, what the first purchase gave. */
+            granted: string[];
+            /** @description The balance after the purchase */
+            balance: number;
+            /** @description false when this request id had bought it before: nothing changed this time */
+            applied: boolean;
+        };
         EquipmentDto: {
             tableTheme: string | null;
             cardBack: string | null;
             cardFace: string | null;
             frame: string | null;
+            /** @description Null: no item, the app plays its own celebration */
+            winAnimation: string | null;
+            /** @description Null: no item, the app's own text colour */
+            nameColor: string | null;
             /** @description The emote wheel, in order */
             emotes: string[];
         };
@@ -4117,6 +4269,10 @@ export interface components {
             cardFace?: string | null;
             /** @description An AVATAR_FRAME SKU, or null */
             frame?: string | null;
+            /** @description A WIN_ANIMATION SKU, or null (the app plays its own celebration) */
+            winAnimation?: string | null;
+            /** @description A NAME_COLOR SKU, or null (the app's own text colour) */
+            nameColor?: string | null;
             /** @description EMOTE SKUs in wheel order, no repeats, at most `emoteWheelSize` */
             emotes?: string[];
         };
@@ -4125,7 +4281,7 @@ export interface components {
             /** @description Stable name of the item: the apps cache by it */
             sku: string;
             /** @enum {string} */
-            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE" | "WIN_ANIMATION" | "NAME_COLOR";
             nameAr: string;
             nameEn: string;
             descriptionAr: string | null;
@@ -4141,7 +4297,7 @@ export interface components {
             assetMeta: components["schemas"]["AssetMetaDto"] | null;
             /** @description The picture shown in the store */
             previewUrl: string | null;
-            /** @description Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent }`. EMOTE: `{ loop }`. CARD_BACK, CARD_FACE: `{}`. */
+            /** @description Settings by type. TABLE_THEME: `{ feltColor, rimColor, accentColor? }` (#RRGGBB). AVATAR_FRAME: `{ insetPercent, shimmer }`. NAME_COLOR: `{ color, shimmer }` (#RRGGBB; shimmer: a soft light sweeps over it). EMOTE: `{ loop }`. CARD_BACK, CARD_FACE, WIN_ANIMATION: `{}`. */
             data: {
                 [key: string]: unknown;
             };
@@ -4175,7 +4331,7 @@ export interface components {
              * @description Fixed once created
              * @enum {string}
              */
-            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE" | "WIN_ANIMATION" | "NAME_COLOR";
             nameAr: string;
             nameEn: string;
             descriptionAr?: string | null;
@@ -4211,6 +4367,71 @@ export interface components {
             /** @description On sale (and listed). Needs the asset first, for every type but TABLE_THEME. Off by default. */
             enabled?: boolean;
             /** @description Lower first, within its type */
+            sortOrder?: number;
+            /** @description ISO 8601: on sale from then (null: no start) */
+            availableFrom?: string | null;
+            /** @description ISO 8601: off sale from then (null: no end) */
+            availableUntil?: string | null;
+        };
+        AdminStoreBundleDto: {
+            id: string;
+            sku: string;
+            nameAr: string;
+            nameEn: string;
+            descriptionAr: string | null;
+            descriptionEn: string | null;
+            priceTokens: number;
+            itemsPriceTokens: number;
+            previewUrl: string | null;
+            /** @description The object key of the preview */
+            previewImage: string | null;
+            items: components["schemas"]["AdminStoreItemDto"][];
+            enabled: boolean;
+            /** @description Switched on and inside its sale window */
+            forSale: boolean;
+            sortOrder: number;
+            availableFrom: string | null;
+            availableUntil: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        AdminStoreBundlePageDto: {
+            items: components["schemas"]["AdminStoreBundleDto"][];
+            nextCursor: string | null;
+        };
+        CreateStoreBundleDto: {
+            /**
+             * @description Fixed once created
+             * @example bundle.ramadan
+             */
+            sku: string;
+            nameAr: string;
+            nameEn: string;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            priceTokens: number;
+            /** @description Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own. */
+            items: string[];
+            /** @description On sale. Every item that needs an asset must have it first. Off by default. */
+            enabled?: boolean;
+            /** @description Lower first */
+            sortOrder?: number;
+            /** @description ISO 8601: on sale from then (null: no start) */
+            availableFrom?: string | null;
+            /** @description ISO 8601: off sale from then (null: no end) */
+            availableUntil?: string | null;
+        };
+        UpdateStoreBundleDto: {
+            nameAr?: string;
+            nameEn?: string;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            priceTokens?: number;
+            /** @description Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own. */
+            items?: string[];
+            /** @description On sale. Every item that needs an asset must have it first. Off by default. */
+            enabled?: boolean;
+            /** @description Lower first */
             sortOrder?: number;
             /** @description ISO 8601: on sale from then (null: no start) */
             availableFrom?: string | null;
@@ -4371,7 +4592,10 @@ export interface components {
             adminGranted: number;
             adminDeducted: number;
             rewards: number;
+            /** @description Every token spent in the store: items one by one and bundles */
             spentOnItems: number;
+            /** @description The part of `spentOnItems` spent on bundles */
+            spentOnBundles: number;
         };
         LedgerReasonDto: {
             /** @enum {string} */
@@ -4414,9 +4638,17 @@ export interface components {
             itemId: string;
             sku: string;
             /** @enum {string} */
-            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+            type: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE" | "WIN_ANIMATION" | "NAME_COLOR";
             purchases: number;
             tokens: number;
+        };
+        BundleSalesDto: {
+            bundleId: string;
+            sku: string;
+            purchases: number;
+            tokens: number;
+            /** @description The items those purchases gave: fewer than purchases × items when buyers owned some */
+            itemsGiven: number;
         };
         StoreStatsResponseDto: {
             from: string;
@@ -4428,8 +4660,10 @@ export interface components {
             ledger: components["schemas"]["LedgerReasonDto"][];
             packsByDay: components["schemas"]["PackDayDto"][];
             packs: components["schemas"]["PackTotalsDto"][];
-            /** @description Most bought first */
+            /** @description Items bought one by one, most bought first (items a bundle gave are under `bundles`) */
             items: components["schemas"]["ItemSalesDto"][];
+            /** @description Most bought first */
+            bundles: components["schemas"]["BundleSalesDto"][];
         };
         MockVerifyDto: {
             /**
@@ -5381,8 +5615,8 @@ export interface operations {
                 limit?: number;
                 /** @description The admin who acted */
                 actorId?: string;
-                action?: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "BOT_PERSONA_CREATE" | "BOT_PERSONA_UPDATE" | "BOT_PERSONA_DELETE" | "BOT_PERSONA_AVATAR_UPLOAD" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST" | "TOURNAMENT_SLOT_CREATE" | "TOURNAMENT_SLOT_UPDATE" | "TOURNAMENT_SLOT_DELETE" | "TOURNAMENT_CANCEL" | "TOURNAMENT_FORCE_ADVANCE" | "SUBSCRIPTION_GRANT" | "SUBSCRIPTION_REVOKE" | "TOKEN_GRANT" | "TOKEN_DEDUCT" | "STORE_ITEM_CREATE" | "STORE_ITEM_UPDATE" | "STORE_ITEM_ASSET_UPLOAD" | "TOKEN_PACK_CREATE" | "TOKEN_PACK_UPDATE";
-                targetType?: "User" | "AppSetting" | "BotPersona" | "Match" | "Room" | "TournamentSlot" | "Tournament" | "Subscription" | "TokenWallet" | "StoreItem" | "TokenPack";
+                action?: "ADMIN_CREATE" | "ADMIN_PASSWORD_CHANGE" | "USER_BAN" | "USER_UNBAN" | "USER_ROLE_CHANGE" | "SETTING_UPDATE" | "BOT_PERSONA_CREATE" | "BOT_PERSONA_UPDATE" | "BOT_PERSONA_DELETE" | "BOT_PERSONA_AVATAR_UPLOAD" | "MATCH_VIEW" | "MATCH_CANCEL" | "ROOM_CLOSE" | "RATING_ADJUST" | "TOURNAMENT_SLOT_CREATE" | "TOURNAMENT_SLOT_UPDATE" | "TOURNAMENT_SLOT_DELETE" | "TOURNAMENT_CANCEL" | "TOURNAMENT_FORCE_ADVANCE" | "SUBSCRIPTION_GRANT" | "SUBSCRIPTION_REVOKE" | "TOKEN_GRANT" | "TOKEN_DEDUCT" | "STORE_ITEM_CREATE" | "STORE_ITEM_UPDATE" | "STORE_ITEM_ASSET_UPLOAD" | "STORE_BUNDLE_CREATE" | "STORE_BUNDLE_UPDATE" | "STORE_BUNDLE_PREVIEW_UPLOAD" | "TOKEN_PACK_CREATE" | "TOKEN_PACK_UPDATE";
+                targetType?: "User" | "AppSetting" | "BotPersona" | "Match" | "Room" | "TournamentSlot" | "Tournament" | "Subscription" | "TokenWallet" | "StoreItem" | "StoreBundle" | "TokenPack";
                 /** @description A user id, or a setting key for AppSetting entries */
                 targetId?: string;
                 /** @description Entries at or after this time (ISO 8601) */
@@ -7461,7 +7695,7 @@ export interface operations {
     StoreController_items: {
         parameters: {
             query?: {
-                type?: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+                type?: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE" | "WIN_ANIMATION" | "NAME_COLOR";
             };
             header?: never;
             path?: never;
@@ -7523,6 +7757,50 @@ export interface operations {
             };
         };
     };
+    BundlesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreBundlesResponseDto"];
+                };
+            };
+        };
+    };
+    BundlesController_buy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sku: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuyBundleResponseDto"];
+                };
+            };
+        };
+    };
     InventoryController_items: {
         parameters: {
             query?: never;
@@ -7571,7 +7849,7 @@ export interface operations {
                 /** @description Opaque cursor from the previous page (`nextCursor`) */
                 cursor?: string;
                 limit?: number;
-                type?: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE";
+                type?: "TABLE_THEME" | "CARD_BACK" | "CARD_FACE" | "AVATAR_FRAME" | "EMOTE" | "WIN_ANIMATION" | "NAME_COLOR";
                 enabled?: boolean;
                 /** @description Part of the SKU or of a name */
                 q?: string;
@@ -7713,6 +7991,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminStoreItemDto"];
+                };
+            };
+        };
+    };
+    AdminBundlesController_list: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page (`nextCursor`) */
+                cursor?: string;
+                limit?: number;
+                enabled?: boolean;
+                /** @description Part of the SKU or of a name */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreBundlePageDto"];
+                };
+            };
+        };
+    };
+    AdminBundlesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStoreBundleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreBundleDto"];
+                };
+            };
+        };
+    };
+    AdminBundlesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreBundleDto"];
+                };
+            };
+        };
+    };
+    AdminBundlesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStoreBundleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreBundleDto"];
+                };
+            };
+        };
+    };
+    AdminBundlesController_uploadPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStoreBundleDto"];
                 };
             };
         };
