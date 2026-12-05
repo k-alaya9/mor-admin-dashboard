@@ -72,7 +72,8 @@ async function loadBundleableItems(): Promise<AdminStoreItem[]> {
     cursor = response.data.nextCursor ?? null;
     if (!cursor) break;
   }
-  return all.filter((item) => !item.isDefault);
+  // Defaults and free items are everybody's already: the server refuses them in a bundle.
+  return all.filter((item) => !item.isDefault && item.priceTokens > 0);
 }
 
 type BundleFormModalProps = {

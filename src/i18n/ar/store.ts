@@ -70,6 +70,9 @@ export const store: Record<string, string> = {
   "Enter a price.": "أدخل السعر.",
   "A default item is free.": "العنصر الافتراضي مجاني.",
   "A whole number, at least 1.": "عدد صحيح، 1 على الأقل.",
+  "0 makes it free: every player owns it and can put it on. A free item cannot be priced later.":
+    "السعر 0 يجعله مجانياً: يملكه كل اللاعبين ويستطيعون استخدامه. لا يمكن وضع سعر للعنصر المجاني لاحقاً.",
+  "A free item stays free: every player owns it.": "العنصر المجاني يبقى مجانياً: يملكه كل اللاعبين.",
   "Between 1 and {max}.": "بين 1 و{max}.",
   "Between 0 and {max}.": "بين 0 و{max}.",
   "Sort order": "ترتيب العرض",

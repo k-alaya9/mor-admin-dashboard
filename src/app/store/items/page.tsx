@@ -152,6 +152,11 @@ export default function StoreItemsPage() {
                 {t("Default")}
               </Tag>
             )}
+            {!item.isDefault && item.priceTokens === 0 && (
+              <Tag color="green" bordered={false} style={{ marginInlineEnd: 0 }}>
+                {t("Free")}
+              </Tag>
+            )}
           </Space>
         </Space>
       ),
@@ -173,7 +178,7 @@ export default function StoreItemsPage() {
       key: "price",
       width: 130,
       render: (_, item) =>
-        item.isDefault ? (
+        item.isDefault || item.priceTokens === 0 ? (
           <Text type="secondary">{t("Free")}</Text>
         ) : (
           <Text style={{ fontVariantNumeric: "tabular-nums" }}>

@@ -2383,7 +2383,7 @@ export interface paths {
         head?: never;
         /**
          * Change a store item
-         * @description Names, descriptions, price, `data`, `enabled`, `sortOrder` and the sale window (`null` removes an end). `sku`, `type` and `isDefault` do not change. Switching an item off stops its sale; its owners keep it. Players who wear it see new `data` at once. Audited with what changed.
+         * @description Names, descriptions, price, `data`, `enabled`, `sortOrder` and the sale window (`null` removes an end). `sku`, `type` and `isDefault` do not change. A paid item may become free (price 0); a free item stays free (`STORE_ITEM_INVALID`, `details.field: priceTokens`). Switching an item off stops its sale; its owners keep it. Players who wear it see new `data` at once. Audited with what changed.
          */
         patch: operations["AdminCatalogController_update"];
         trace?: never;
@@ -2443,7 +2443,7 @@ export interface paths {
         put?: never;
         /**
          * Create a store bundle
-         * @description Several items (2 to 20, any types, each once, no defaults) for one price in tokens. An item need not be on sale on its own. Off by default; switching it on needs every item that takes an asset to have it. Errors: `STORE_BUNDLE_SKU_TAKEN` (409), `STORE_BUNDLE_INVALID` (400, `details.field`, `details.skus`). Audited.
+         * @description Several items (2 to 20, any types, each once, no defaults and no free items) for one price in tokens. An item need not be on sale on its own. Off by default; switching it on needs every item that takes an asset to have it. Errors: `STORE_BUNDLE_SKU_TAKEN` (409), `STORE_BUNDLE_INVALID` (400, `details.field`, `details.skus`). Audited.
          */
         post: operations["AdminBundlesController_create"];
         delete?: never;
@@ -4157,7 +4157,7 @@ export interface components {
             nameEn: string;
             descriptionAr: string | null;
             descriptionEn: string | null;
-            /** @description The price in tokens; 0 for a default item */
+            /** @description The price in tokens. 0 for a default, and for a free item (not a default, owned by every player: put on, never bought) */
             priceTokens: number;
             /** @description Free and owned by every player; worn when nothing else is chosen */
             isDefault: boolean;
@@ -4286,7 +4286,7 @@ export interface components {
             nameEn: string;
             descriptionAr: string | null;
             descriptionEn: string | null;
-            /** @description The price in tokens; 0 for a default item */
+            /** @description The price in tokens. 0 for a default, and for a free item (not a default, owned by every player: put on, never bought) */
             priceTokens: number;
             /** @description Free and owned by every player; worn when nothing else is chosen */
             isDefault: boolean;
@@ -4336,7 +4336,7 @@ export interface components {
             nameEn: string;
             descriptionAr?: string | null;
             descriptionEn?: string | null;
-            /** @description 0 for a default, at least 1 otherwise */
+            /** @description 0 for a default. Otherwise 0 makes a free item (owned by every player, put on by choosing it), and a free item stays free */
             priceTokens: number;
             /** @description Settings by type (see StoreItemDto.data) */
             data?: {
@@ -4358,7 +4358,7 @@ export interface components {
             nameEn?: string;
             descriptionAr?: string | null;
             descriptionEn?: string | null;
-            /** @description 0 for a default, at least 1 otherwise */
+            /** @description 0 for a default. Otherwise 0 makes a free item (owned by every player, put on by choosing it), and a free item stays free */
             priceTokens?: number;
             /** @description Settings by type (see StoreItemDto.data) */
             data?: {
@@ -4410,7 +4410,7 @@ export interface components {
             descriptionAr?: string | null;
             descriptionEn?: string | null;
             priceTokens: number;
-            /** @description Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own. */
+            /** @description Item SKUs in the order the store shows them: any types, each once, no defaults and no free items. An item need not be on sale on its own. */
             items: string[];
             /** @description On sale. Every item that needs an asset must have it first. Off by default. */
             enabled?: boolean;
@@ -4427,7 +4427,7 @@ export interface components {
             descriptionAr?: string | null;
             descriptionEn?: string | null;
             priceTokens?: number;
-            /** @description Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own. */
+            /** @description Item SKUs in the order the store shows them: any types, each once, no defaults and no free items. An item need not be on sale on its own. */
             items?: string[];
             /** @description On sale. Every item that needs an asset must have it first. Off by default. */
             enabled?: boolean;

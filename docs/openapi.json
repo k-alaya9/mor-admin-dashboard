@@ -5680,7 +5680,7 @@
         ]
       },
       "patch": {
-        "description": "Names, descriptions, price, `data`, `enabled`, `sortOrder` and the sale window (`null` removes an end). `sku`, `type` and `isDefault` do not change. Switching an item off stops its sale; its owners keep it. Players who wear it see new `data` at once. Audited with what changed.",
+        "description": "Names, descriptions, price, `data`, `enabled`, `sortOrder` and the sale window (`null` removes an end). `sku`, `type` and `isDefault` do not change. A paid item may become free (price 0); a free item stays free (`STORE_ITEM_INVALID`, `details.field: priceTokens`). Switching an item off stops its sale; its owners keep it. Players who wear it see new `data` at once. Audited with what changed.",
         "operationId": "AdminCatalogController_update",
         "parameters": [
           {
@@ -5897,7 +5897,7 @@
         ]
       },
       "post": {
-        "description": "Several items (2 to 20, any types, each once, no defaults) for one price in tokens. An item need not be on sale on its own. Off by default; switching it on needs every item that takes an asset to have it. Errors: `STORE_BUNDLE_SKU_TAKEN` (409), `STORE_BUNDLE_INVALID` (400, `details.field`, `details.skus`). Audited.",
+        "description": "Several items (2 to 20, any types, each once, no defaults and no free items) for one price in tokens. An item need not be on sale on its own. Off by default; switching it on needs every item that takes an asset to have it. Errors: `STORE_BUNDLE_SKU_TAKEN` (409), `STORE_BUNDLE_INVALID` (400, `details.field`, `details.skus`). Audited.",
         "operationId": "AdminBundlesController_create",
         "parameters": [],
         "requestBody": {
@@ -11160,7 +11160,7 @@
           },
           "priceTokens": {
             "type": "number",
-            "description": "The price in tokens; 0 for a default item"
+            "description": "The price in tokens. 0 for a default, and for a free item (not a default, owned by every player: put on, never bought)"
           },
           "isDefault": {
             "type": "boolean",
@@ -11574,7 +11574,7 @@
           },
           "priceTokens": {
             "type": "number",
-            "description": "The price in tokens; 0 for a default item"
+            "description": "The price in tokens. 0 for a default, and for a free item (not a default, owned by every player: put on, never bought)"
           },
           "isDefault": {
             "type": "boolean",
@@ -11742,7 +11742,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "description": "0 for a default, at least 1 otherwise"
+            "description": "0 for a default. Otherwise 0 makes a free item (owned by every player, put on by choosing it), and a free item stays free"
           },
           "data": {
             "type": "object",
@@ -11807,7 +11807,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "description": "0 for a default, at least 1 otherwise"
+            "description": "0 for a default. Otherwise 0 makes a free item (owned by every player, put on by choosing it), and a free item stays free"
           },
           "data": {
             "type": "object",
@@ -11979,7 +11979,7 @@
           "items": {
             "minItems": 2,
             "maxItems": 20,
-            "description": "Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own.",
+            "description": "Item SKUs in the order the store shows them: any types, each once, no defaults and no free items. An item need not be on sale on its own.",
             "type": "array",
             "items": {
               "type": "string"
@@ -12043,7 +12043,7 @@
           "items": {
             "minItems": 2,
             "maxItems": 20,
-            "description": "Item SKUs in the order the store shows them: any types, each once, no defaults. An item need not be on sale on its own.",
+            "description": "Item SKUs in the order the store shows them: any types, each once, no defaults and no free items. An item need not be on sale on its own.",
             "type": "array",
             "items": {
               "type": "string"

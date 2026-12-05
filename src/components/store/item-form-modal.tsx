@@ -407,6 +407,8 @@ function ItemFormBody({
   const shimmer: boolean | undefined = Form.useWatch("shimmer", form);
 
   const isEditing = editing !== null;
+  // A free item (not a default, price 0) stays free: the server refuses a price on it.
+  const staysFree = editing !== null && !editing.isDefault && editing.priceTokens === 0;
   const itemNeedsAsset = needsAsset(type, isDefault);
   const hasAsset = Boolean(editing?.assetUrl) || pendingAsset !== null;
 
@@ -487,17 +489,29 @@ function ItemFormBody({
             <Form.Item
               name="priceTokens"
               label={`${t("Price")} (${currencyName})`}
-              extra={isDefault ? t("A default item is free.") : t("A whole number, at least 1.")}
-              rules={
+              extra={
                 isDefault
+                  ? t("A default item is free.")
+                  : staysFree
+                    ? t("A free item stays free: every player owns it.")
+                    : t("0 makes it free: every player owns it and can put it on. A free item cannot be priced later.")
+              }
+              rules={
+                isDefault || staysFree
                   ? []
                   : [
                       { required: true, message: t("Enter a price.") },
-                      { type: "number", min: 1, max: PRICE_MAX, message: t("Between 1 and {max}.", { max: PRICE_MAX }) },
+                      { type: "number", min: 0, max: PRICE_MAX, message: t("Between 0 and {max}.", { max: PRICE_MAX }) },
                     ]
               }
             >
-              <InputNumber min={0} max={PRICE_MAX} precision={0} disabled={isDefault} style={{ width: "100%" }} />
+              <InputNumber
+                min={0}
+                max={PRICE_MAX}
+                precision={0}
+                disabled={isDefault || staysFree}
+                style={{ width: "100%" }}
+              />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
