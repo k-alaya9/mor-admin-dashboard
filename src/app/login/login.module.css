@@ -1,8 +1,8 @@
 .page {
   min-height: 100vh;
   display: flex;
-  background: radial-gradient(ellipse 120% 90% at 30% -10%, #16402f 0%, #0b1e17 55%, #070f0c 100%);
-  color: #eeede6;
+  background: radial-gradient(ellipse 120% 90% at 30% -10%, #24404a 0%, #16262c 55%, #0f1b20 100%);
+  color: #f3e6cc;
 }
 
 .formSide {
@@ -30,18 +30,18 @@
   margin: 0 0 6px;
   font-size: 30px;
   font-weight: 700;
-  color: #eeede6;
+  color: #f3e6cc;
   line-height: 1.2;
 }
 
 .sub {
   margin: 0 0 30px;
   font-size: 14px;
-  color: #9aa7a0;
+  color: #cdb99a;
 }
 
 .formBox :global(.ant-form-item-label > label) {
-  color: #9aa7a0;
+  color: #cdb99a;
   font-size: 13px;
 }
 
@@ -62,9 +62,9 @@
   border: 0 !important;
   font-weight: 700 !important;
   font-size: 15px !important;
-  color: #2a1c04 !important;
-  background: linear-gradient(180deg, #f2d27e 0%, #c99a3c 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(201, 154, 60, 0.28) !important;
+  color: #3e2419 !important;
+  background: linear-gradient(180deg, #ffd36e 0%, #f2ae2a 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(242, 174, 42, 0.28) !important;
 }
 
 .submit:hover {
@@ -74,7 +74,7 @@
 .foot {
   margin-top: 28px;
   font-size: 12px;
-  color: #6f7c76;
+  color: #b8a383;
 }
 
 /* Brand panel (right) */
@@ -89,15 +89,15 @@
   justify-content: center;
   gap: 8px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 38%, #1e6e4f 0%, #114330 68%, #0c3022 100%);
-  box-shadow: inset 1px 0 0 rgba(217, 180, 92, 0.3);
+  background: radial-gradient(ellipse at 50% 38%, #1bb0c0 0%, #159dab 60%, #0e7c88 100%);
+  box-shadow: inset 1px 0 0 rgba(242, 174, 42, 0.3);
 }
 
 .felt::before {
   content: "";
   position: absolute;
   inset: 22px;
-  border: 1px solid rgba(217, 180, 92, 0.16);
+  border: 1px solid rgba(255, 248, 231, 0.22);
   border-radius: 28px;
   pointer-events: none;
 }
@@ -164,7 +164,7 @@
 .wordmark {
   font-size: 88px;
   line-height: 1;
-  color: #f0cf7a;
+  color: #ffd36e;
   text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
 }
 
@@ -172,14 +172,14 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 6px;
-  color: #e2be68;
-  opacity: 0.85;
+  color: #fff8e7;
+  opacity: 0.9;
 }
 
 .tagline {
   margin-top: 10px;
   font-size: 14px;
-  color: #cfe3d9;
+  color: #fff8e7;
 }
 
 @media (max-width: 900px) {

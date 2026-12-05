@@ -50,7 +50,7 @@ export default function LoginPage() {
           type="text"
           onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
           aria-label={locale === "ar" ? t("Switch to English") : t("Switch to Arabic")}
-          style={{ position: "absolute", top: 20, insetInlineEnd: 20, color: "#eeede6", fontWeight: 700 }}
+          style={{ position: "absolute", top: 20, insetInlineEnd: 20, color: "#F3E6CC", fontWeight: 700 }}
         >
           {locale === "ar" ? "EN" : "ع"}
         </Button>
@@ -74,7 +74,7 @@ export default function LoginPage() {
             >
               <Input
                 size="large"
-                prefix={<MailOutlined style={{ color: "#7F8C86" }} />}
+                prefix={<MailOutlined style={{ color: "#B8A383" }} />}
                 placeholder="admin@example.com"
                 autoComplete="username"
               />
@@ -87,7 +87,7 @@ export default function LoginPage() {
             >
               <Input.Password
                 size="large"
-                prefix={<LockOutlined style={{ color: "#7F8C86" }} />}
+                prefix={<LockOutlined style={{ color: "#B8A383" }} />}
                 placeholder={t("Password")}
                 autoComplete="current-password"
               />

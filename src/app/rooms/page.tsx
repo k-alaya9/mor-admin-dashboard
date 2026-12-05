@@ -213,7 +213,7 @@ export default function RoomsPage() {
                   {r.phase === "READY_CHECK" &&
                     (m.ready ? (
                       <Tooltip title={t("Marked ready")}>
-                        <CheckCircleFilled style={{ color: "#4CC38A" }} />
+                        <CheckCircleFilled style={{ color: token.colorSuccess }} />
                       </Tooltip>
                     ) : (
                       <Tooltip title={t("Not ready yet")}>
@@ -310,7 +310,7 @@ export default function RoomsPage() {
 
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={12} md={6}>{stat(t("Open rooms"), items.length)}</Col>
-        <Col xs={12} md={6}>{stat(t("Playing now"), playing, playing ? "#4CC38A" : undefined)}</Col>
+        <Col xs={12} md={6}>{stat(t("Playing now"), playing, playing ? token.colorSuccess : undefined)}</Col>
         <Col xs={12} md={6}>{stat(t("In lobby"), items.length - playing)}</Col>
         <Col xs={12} md={6}>{stat(t("Players in rooms"), humans)}</Col>
       </Row>

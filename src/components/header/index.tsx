@@ -5,6 +5,7 @@ import type { RefineThemedLayoutHeaderProps } from "@refinedev/antd";
 import { useGetIdentity } from "@refinedev/core";
 import { MoonOutlined, SunOutlined } from "@ant-design/icons";
 import { Avatar, Button, Layout as AntdLayout, Space, Tooltip, theme, Typography } from "antd";
+import { brand, headerBg } from "@theme";
 import React, { useContext } from "react";
 import { useLocale } from "@contexts/locale";
 import { useT } from "@i18n";
@@ -36,7 +37,7 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({ sticky = true 
     : null;
 
   const headerStyles: React.CSSProperties = {
-    backgroundColor: mode === "light" ? "#FFFFFF" : "#0D1814",
+    backgroundColor: mode === "light" ? headerBg.light : headerBg.dark,
     borderBottom: `1px solid ${token.colorBorderSecondary}`,
     display: "flex",
     justifyContent: "flex-end",
@@ -84,7 +85,7 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({ sticky = true 
             </span>
             <Avatar
               src={user?.avatarUrl || user?.avatar}
-              style={{ background: token.colorPrimary, color: "#1A1405", fontWeight: 700 }}
+              style={{ background: token.colorPrimary, color: mode === "light" ? "#FFFFFF" : brand.ink, fontWeight: 700 }}
             >
               {display.charAt(0).toUpperCase()}
             </Avatar>

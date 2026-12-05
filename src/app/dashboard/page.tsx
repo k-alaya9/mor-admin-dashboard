@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Col, Empty, List, Row, Skeleton, Space, Tag, theme, Typography } from "antd";
+import { tints } from "@theme";
 import {
   AppstoreOutlined,
   FireOutlined,
@@ -299,7 +300,7 @@ export default function DashboardPage() {
           title={t("Live matches")}
           value={fmt(live)}
           icon={<FireOutlined />}
-          tint="#E8774A"
+          tint={tints.orange}
           loading={loading && !live}
           hint={today ? t("{n} matches today", { n: fmt(today) }) : undefined}
           onClick={() => router.push("/matches?status=IN_PROGRESS")}
@@ -308,7 +309,7 @@ export default function DashboardPage() {
           title={t("Tournaments today")}
           value={tournamentsOk ? tournaments.length : "—"}
           icon={<TrophyOutlined />}
-          tint="#6AA9E0"
+          tint={tints.blue}
           loading={loading && tournaments.length === 0}
           hint={running ? t("{n} running now", { n: running }) : undefined}
           onClick={() => router.push("/tournaments")}
@@ -317,7 +318,7 @@ export default function DashboardPage() {
           title={t("Open rooms")}
           value={rooms ? roomFmt(rooms.open, rooms.capped) : "—"}
           icon={<AppstoreOutlined />}
-          tint="#4CC38A"
+          tint={tints.green}
           loading={loading && !rooms}
           hint={rooms && rooms.playing ? t("{n} playing now", { n: rooms.playing }) : undefined}
           onClick={() => router.push("/rooms")}
@@ -326,7 +327,7 @@ export default function DashboardPage() {
           title={t("Searching for a match")}
           value={rooms ? roomFmt(rooms.searching, rooms.capped) : "—"}
           icon={<SearchOutlined />}
-          tint="#9B7BE0"
+          tint={tints.purple}
           loading={loading && !rooms}
           hint={rooms ? t("{n} in public rooms", { n: roomFmt(rooms.inPublic, rooms.capped) }) : undefined}
           onClick={() => router.push("/rooms?visibility=PUBLIC")}
@@ -338,7 +339,7 @@ export default function DashboardPage() {
           <Card
             title={
               <Space>
-                <TrophyOutlined style={{ color: "#6AA9E0" }} />
+                <TrophyOutlined style={{ color: tints.blue }} />
                 {t("Today's tournaments")}
               </Space>
             }
@@ -384,7 +385,7 @@ export default function DashboardPage() {
           <Card
             title={
               <Space>
-                <ThunderboltOutlined style={{ color: "#E8774A" }} />
+                <ThunderboltOutlined style={{ color: tints.orange }} />
                 {t("Live matches")}
               </Space>
             }

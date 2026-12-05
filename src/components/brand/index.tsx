@@ -18,8 +18,8 @@ export const BrandMark: React.FC<{ size?: number }> = ({ size = 34 }) => (
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
-      background: `linear-gradient(160deg, #F2D27E 0%, ${brand.goldDeep} 100%)`,
-      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 12px rgba(201,154,60,0.25)",
+      background: `linear-gradient(160deg, ${brand.goldLight} 0%, ${brand.goldDeep} 100%)`,
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 12px rgba(194,133,26,0.25)",
     }}
   >
     <svg width={size * 0.56} height={size * 0.56} viewBox="0 0 24 24" fill={brand.ink}>

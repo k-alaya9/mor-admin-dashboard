@@ -113,7 +113,7 @@ export function WalletPanel({ userId }: { userId: string }) {
       key: "delta",
       width: 110,
       render: (value: number) => (
-        <Text strong style={{ color: value > 0 ? "#4CC38A" : "#E5675F", fontVariantNumeric: "tabular-nums" }}>
+        <Text strong type={value > 0 ? "success" : "danger"} style={{ fontVariantNumeric: "tabular-nums" }}>
           {value > 0 ? `+${value}` : value}
         </Text>
       ),

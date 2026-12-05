@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Avatar, Form, Input, Modal, Space, Tag, Tooltip, Typography } from "antd";
+import { brand } from "@theme";
 import { RobotOutlined, CrownFilled } from "@ant-design/icons";
 import { useT } from "@i18n";
 import { useLocale, type Locale } from "@contexts/locale";
@@ -132,7 +133,7 @@ export function SeatLine({ seat, showScore = true }: { seat: AdminMatchSeat; sho
           {seat.finalScore}
         </Text>
       )}
-      {winner && <CrownFilled style={{ color: "#D4A94E" }} />}
+      {winner && <CrownFilled style={{ color: brand.gold }} />}
     </Space>
   );
 }
