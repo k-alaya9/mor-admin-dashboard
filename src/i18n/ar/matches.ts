@@ -110,11 +110,8 @@ export const matches: Record<string, string> = {
   "New meld": "نزلة جديدة",
   "Added to meld {id}": "أضاف إلى النزلة {id}",
   Discarded: "رمى",
-  SOURCE_PLAYER: "اللاعب",
-  SOURCE_BOT: "بوت",
-  SOURCE_TIMEOUT: "انتهى الوقت",
-  SOURCE_DISCONNECTED: "منقطع",
-  SOURCE_SERVER: "الخادم",
+  "Time ran out": "انتهى الوقت",
+  Server: "الخادم",
 
   // Reason dialog
   "Enter a reason": "اكتب السبب",
@@ -122,9 +119,9 @@ export const matches: Record<string, string> = {
   "Written to the audit log": "يُكتب في سجل التدقيق",
 
   // Engine phases
-  PHASE_FIRST_DRAW: "السحبة الأولى",
-  PHASE_DRAW: "السحب",
-  PHASE_PLAY: "اللعب",
-  PHASE_ROUND_OVER: "انتهت الجولة",
-  PHASE_GAME_OVER: "انتهت المباراة",
+  "First draw": "السحبة الأولى",
+  Draw: "السحب",
+  "Meld and discard": "التنزيل والرمي",
+  "Round over": "انتهت الجولة",
+  "Game over": "انتهت المباراة",
 };

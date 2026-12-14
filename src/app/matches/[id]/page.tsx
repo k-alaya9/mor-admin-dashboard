@@ -38,6 +38,7 @@ import type { AdminMatchDetail, AdminMatchReplay, AdminMatchSeat } from "@/types
 import {
   teamOf,
   type CompletedRound,
+  type GamePhase,
   type GameView,
   type ReplayAction,
   type ReplayLogEntry,
@@ -65,6 +66,22 @@ const SOURCE_COLOR: Record<ReplayLogEntry["source"], string> = {
   TIMEOUT: "orange",
   DISCONNECTED: "red",
   SERVER: "purple",
+};
+
+const SOURCE_LABEL: Record<ReplayLogEntry["source"], string> = {
+  PLAYER: "Player",
+  BOT: "Bot",
+  TIMEOUT: "Time ran out",
+  DISCONNECTED: "Disconnected",
+  SERVER: "Server",
+};
+
+const PHASE_LABEL: Record<GamePhase, string> = {
+  FIRST_DRAW: "First draw",
+  DRAW: "Draw",
+  PLAY: "Meld and discard",
+  ROUND_OVER: "Round over",
+  GAME_OVER: "Game over",
 };
 
 /** The rows of the rounds table: one per round played, with each team's score. */
@@ -328,12 +345,15 @@ export default function MatchDetailPage() {
       width: 120,
       render: (v: ReplayLogEntry["source"]) => (
         <Tag color={SOURCE_COLOR[v]} bordered={false}>
-          {t(`SOURCE_${v}`)}
+          {t(SOURCE_LABEL[v] ?? v)}
         </Tag>
       ),
     },
     { title: t("Move"), key: "action", render: (_, e) => actionText(e.action) },
   ];
+
+  // `live` stays true for a moment after the end (the match is still in Redis); the status says whether it is over.
+  const replayOngoing = replay !== null && (replay.status === "IN_PROGRESS" || replay.status === "WAITING_FOR_PLAYERS");
 
   const pileBox = (title: ReactNode, body: ReactNode) => (
     <div style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 8, padding: 12 }}>
@@ -398,7 +418,7 @@ export default function MatchDetailPage() {
               <Descriptions.Item label={t("Ended")}>{dateTime(match.endedAt)}</Descriptions.Item>
               {game?.phase && (
                 <Descriptions.Item label={t("Phase")}>
-                  <Tag>{t(`PHASE_${game.phase}`)}</Tag>
+                  <Tag>{t(PHASE_LABEL[game.phase] ?? game.phase)}</Tag>
                 </Descriptions.Item>
               )}
               {game?.currentSeat !== undefined && game?.currentSeat !== null && (
@@ -641,8 +661,8 @@ export default function MatchDetailPage() {
                       {t("First dealer")}: <Text strong>{nameOf(replay.firstDealer)}</Text>
                     </Text>
                   )}
-                  {replay.live && <Tag color="processing">{t("Only the rounds dealt so far are shown.")}</Tag>}
-                  {replay.live && <Tag>{t("The decks are given once the match has ended.")}</Tag>}
+                  {replayOngoing && <Tag color="processing">{t("Only the rounds dealt so far are shown.")}</Tag>}
+                  {replayOngoing && <Tag>{t("The decks are given once the match has ended.")}</Tag>}
                 </Space>
                 <Collapse
                   items={[
