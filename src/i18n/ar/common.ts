@@ -46,7 +46,7 @@ export const common: Record<string, string> = {
   No: "لا",
   Reason: "السبب",
   Status: "الحالة",
-  Mode: "النوع",
+  Mode: "النمط",
   Players: "اللاعبون",
   Player: "اللاعب",
   Created: "تاريخ الإنشاء",
