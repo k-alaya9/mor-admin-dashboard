@@ -3,7 +3,7 @@ export const users: Record<string, string> = {
   // Page header and filters
   "Users Management": "إدارة المستخدمين",
   "Search, filter and manage platform accounts.": "ابحث في حسابات المنصة وصفِّها وأدِرها.",
-  "Search username, email, phone or ID": "ابحث باسم المستخدم أو البريد أو الهاتف أو المعرّف",
+  "Search username, email or ID": "ابحث باسم المستخدم أو البريد أو المعرّف",
   "All roles": "كل الأدوار",
   Admin: "مشرف",
   "Super Admin": "مشرف عام",
@@ -18,7 +18,6 @@ export const users: Record<string, string> = {
 
   // Table
   User: "المستخدم",
-  "Email / Phone": "البريد / الهاتف",
   Role: "الدور",
   Ban: "حظر",
   Unban: "إلغاء الحظر",
@@ -32,7 +31,6 @@ export const users: Record<string, string> = {
   "View matches": "عرض المباريات",
   "Failed to load user details.": "تعذّر تحميل تفاصيل المستخدم.",
   Email: "البريد الإلكتروني",
-  Phone: "الهاتف",
   Arabic: "العربية",
   English: "الإنكليزية",
   "Profile complete": "الملف الشخصي مكتمل",

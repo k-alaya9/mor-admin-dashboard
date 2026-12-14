@@ -53,7 +53,6 @@ type User = {
   username: string;
   displayName?: string | null;
   email?: string | null;
-  phone?: string | null;
   avatarUrl?: string | null;
   role: "PLAYER" | "ADMIN" | "SUPER_ADMIN";
   status: "ACTIVE" | "BANNED";
@@ -435,14 +434,9 @@ const unbanUser = (user: User) => {
       ),
     },
     {
-      title: t("Email / Phone"),
+      title: t("Email"),
       key: "contact",
-      render: (_, user) => (
-        <div>
-          <div>{user.email || "—"}</div>
-          <Text type="secondary">{user.phone || "—"}</Text>
-        </div>
-      ),
+      render: (_, user) => user.email || "—",
     },
     {
       title: t("Role"),
@@ -551,7 +545,7 @@ const unbanUser = (user: User) => {
               allowClear
               value={searchInput}
               prefix={<SearchOutlined />}
-              placeholder={t("Search username, email, phone or ID")}
+              placeholder={t("Search username, email or ID")}
               maxLength={60}
               onChange={(event) => setSearchInput(event.target.value)}
               onPressEnter={applySearch}
@@ -705,9 +699,6 @@ const unbanUser = (user: User) => {
               </Descriptions.Item>
               <Descriptions.Item label={t("Email")}>
                 {selectedUser.email || "—"}
-              </Descriptions.Item>
-              <Descriptions.Item label={t("Phone")}>
-                {selectedUser.phone || "—"}
               </Descriptions.Item>
               <Descriptions.Item label={t("Role")}>
                 {locale === "ar"
