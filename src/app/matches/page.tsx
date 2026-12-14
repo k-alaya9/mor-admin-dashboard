@@ -129,7 +129,7 @@ export default function MatchesPage() {
         render: (_, m) => (
           <Space direction="vertical" size={4}>
             <ContextTag value={m.contextType} />
-            <ModeTags mode={m.mode} teamMode={m.teamMode} />
+            <ModeTags mode={m.mode} />
           </Space>
         ),
       },

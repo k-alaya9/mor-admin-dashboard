@@ -13,8 +13,9 @@ import type {
   MatchMode,
   MatchPersona,
   MatchStatus,
-  TeamMode,
 } from "@/types/admin";
+import { MATCH_MODE_SEATS } from "@/types/admin";
+import { recordedScore } from "@/lib/points";
 
 const { Text } = Typography;
 
@@ -59,18 +60,17 @@ export function ContextTag({ value }: { value: MatchContextType }) {
   );
 }
 
-export function ModeTags({ mode, teamMode }: { mode: MatchMode; teamMode?: TeamMode }) {
+/** The mode and the teams it implies: SYRIAN is two against two, RUSSIAN one against one. */
+export function ModeTags({ mode }: { mode: MatchMode }) {
   const t = useT();
   return (
     <Space size={4} wrap>
-      <Tag color={mode === "TRIX" ? "blue" : "purple"} style={{ marginInlineEnd: 0 }}>
+      <Tag color={mode === "SYRIAN" ? "blue" : "purple"} style={{ marginInlineEnd: 0 }}>
         {t(mode)}
       </Tag>
-      {teamMode === "PARTNERSHIP" && (
-        <Tag color="magenta" style={{ marginInlineEnd: 0 }}>
-          {t(teamMode)}
-        </Tag>
-      )}
+      <Tag bordered={false} style={{ marginInlineEnd: 0 }}>
+        {MATCH_MODE_SEATS[mode] === 4 ? t("2 vs 2") : t("1 vs 1")}
+      </Tag>
     </Space>
   );
 }
@@ -130,7 +130,7 @@ export function SeatLine({ seat, showScore = true }: { seat: AdminMatchSeat; sho
       )}
       {showScore && seat.finalScore !== null && (
         <Text type="secondary" style={{ fontVariantNumeric: "tabular-nums" }}>
-          {seat.finalScore}
+          {recordedScore(seat.finalScore)}
         </Text>
       )}
       {winner && <CrownFilled style={{ color: brand.gold }} />}

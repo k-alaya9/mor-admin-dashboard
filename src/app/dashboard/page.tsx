@@ -15,7 +15,7 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { useFormat, useT } from "@i18n";
-import type { AdminMatch, AdminRoom, Paged } from "@/types/admin";
+import type { AdminMatch, AdminRoom, MatchMode, Paged } from "@/types/admin";
 import { ModeTags, SeatLine } from "@components/admin-ui";
 
 const { Title, Text } = Typography;
@@ -24,7 +24,7 @@ type TournamentRow = {
   id: string;
   nameAr: string;
   nameEn: string;
-  mode: "TRIX" | "COMPLEX";
+  mode: MatchMode;
   status: string;
   startsAt: string;
   registeredCount: number;
@@ -403,7 +403,7 @@ export default function DashboardPage() {
                 renderItem={(m) => (
                   <List.Item style={{ cursor: "pointer" }} onClick={() => router.push(`/matches/${m.id}`)} extra={<Tag>{t(m.contextType)}</Tag>}>
                     <Space direction="vertical" size={2}>
-                      <ModeTags mode={m.mode} teamMode={m.teamMode} />
+                      <ModeTags mode={m.mode} />
                       <Space size={14} wrap>
                         {[...m.seats]
                           .filter((s) => !s.isBot)

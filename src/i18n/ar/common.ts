@@ -63,13 +63,10 @@ export const common: Record<string, string> = {
   "All types": "كل الأنواع",
 
   // Game modes
-  TRIX: "تركس",
-  COMPLEX: "كومبليكس",
-  Complex: "كومبليكس",
-  SOLO: "فردي",
-  PARTNERSHIP: "شراكة",
-  Solo: "فردي",
-  Partnership: "شراكة",
+  SYRIAN: "سوري",
+  RUSSIAN: "روسي",
+  "2 vs 2": "٢ ضد ٢",
+  "1 vs 1": "١ ضد ١",
 
   // Match statuses / contexts / end reasons
   WAITING_FOR_PLAYERS: "بانتظار اللاعبين",

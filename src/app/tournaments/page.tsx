@@ -26,6 +26,8 @@ import dayjs, { type Dayjs } from "dayjs";
 import { api } from "@/lib/api";
 import { useLocale } from "@contexts/locale";
 import { useFormat, useT } from "@i18n";
+import type { MatchMode } from "@/types/admin";
+import { ModeTags } from "@components/admin-ui";
 
 const { Title, Text } = Typography;
 
@@ -42,7 +44,7 @@ type Tournament = {
   slotId: string;
   nameAr: string;
   nameEn: string;
-  mode: "TRIX" | "COMPLEX";
+  mode: MatchMode;
   status: TournamentStatus;
   slotDate: string;
   registrationOpensAt: string;
@@ -202,9 +204,7 @@ export default function TournamentsPage() {
       dataIndex: "mode",
       key: "mode",
       render: (mode: Tournament["mode"]) => (
-        <Tag color={mode === "TRIX" ? "blue" : "purple"}>
-          {mode === "TRIX" ? t("Trix") : t("Complex")}
-        </Tag>
+        <ModeTags mode={mode} />
       ),
     },
     {

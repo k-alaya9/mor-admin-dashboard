@@ -2980,7 +2980,7 @@
     },
     "/api/v1/unranked/bots": {
       "post": {
-        "description": "Makes a match with me in seat 0 and three bots (with `teamMode: \"PARTNERSHIP\"` the bot in seat 2 is my partner against the two bots in seats 1 and 3), and answers with its id: join it over the socket (`match:join`). It counts for nothing: no rating, no stats. A player is in one match at a time: if I am in one already (of any kind) the answer is `ALREADY_IN_MATCH` with `details.matchId`, the match to go back to.",
+        "description": "Makes a match with me in seat 0 and bots in the other seats (in `SYRIAN` the bot in seat 2 is my partner against the two bots in seats 1 and 3; `RUSSIAN` is me against one bot), and answers with its id: join it over the socket (`match:join`). It counts for nothing: no rating, no stats. A player is in one match at a time: if I am in one already (of any kind) the answer is `ALREADY_IN_MATCH` with `details.matchId`, the match to go back to.",
         "operationId": "UnrankedController_startBots",
         "parameters": [],
         "requestBody": {
@@ -3046,7 +3046,7 @@
     },
     "/api/v1/unranked/quick-match": {
       "post": {
-        "description": "Puts me in the oldest open public room of my queue (mode and team mode) that has a free seat, or opens a new one. A public room has no code, no host and no invitations: it fills up, and after `quickMatch.fillWithBotsAfterSeconds` the empty seats get bots. When it is full (or the bots came) the ready check starts for `quickMatch.readySeconds`; everybody who is ready starts the match at once, and the match starts at the end of the check anyway. The answer is the room id; the room comes as `room:state`. Asking again while I am in a waiting room returns it. `ALREADY_IN_ROOM` if I am in a private room, `ALREADY_IN_MATCH` if I am in a match, `QUICK_MATCH_DISABLED` while the feature is off, `RATE_LIMITED` past 10 searches a minute. Leave with `DELETE /unranked/quick-match`.",
+        "description": "Puts me in the oldest open public room of my queue (the mode) that has a free seat, or opens a new one. A public room has no code, no host and no invitations: it fills up, and after `quickMatch.fillWithBotsAfterSeconds` the empty seats get bots. When it is full (or the bots came) the ready check starts for `quickMatch.readySeconds`; everybody who is ready starts the match at once, and the match starts at the end of the check anyway. The answer is the room id; the room comes as `room:state`. Asking again while I am in a waiting room returns it. `ALREADY_IN_ROOM` if I am in a private room, `ALREADY_IN_MATCH` if I am in a match, `QUICK_MATCH_DISABLED` while the feature is off, `RATE_LIMITED` past 10 searches a minute. Leave with `DELETE /unranked/quick-match`.",
         "operationId": "UnrankedController_quickMatchSearch",
         "parameters": [],
         "requestBody": {
@@ -3271,7 +3271,7 @@
         ]
       },
       "patch": {
-        "description": "Send `mode`, `teamMode` or both (at least one). Partnership is seats 0 + 2 against seats 1 + 3: move players with the seat call to choose who partners whom. Everybody gets the new room as `room:update` (`MODE_CHANGED`, or `TEAM_MODE_CHANGED` when only the team mode changed).",
+        "description": "In SYRIAN seats 0 + 2 play against seats 1 + 3: move players with the seat call to choose who partners whom. RUSSIAN has two seats: it is refused with `ROOM_FULL` while more than two players are in the room, and a player in seat 2 or 3 moves to the free one. Everybody gets the new room as `room:update` (`MODE_CHANGED`).",
         "operationId": "RoomsController_update",
         "parameters": [
           {
@@ -3310,7 +3310,7 @@
             "bearer": []
           }
         ],
-        "summary": "Host: choose the mode and solo or partnership for the next match (lobby only)",
+        "summary": "Host: choose the mode of the next match (lobby only)",
         "tags": [
           "rooms"
         ]
@@ -6529,8 +6529,8 @@
     }
   },
   "info": {
-    "title": "Trix API",
-    "description": "Backend for the Trix card game. Every error is `{ code, message, details }`.",
+    "title": "Mor API",
+    "description": "Backend for the Mor card game. Every error is `{ code, message, details }`.",
     "version": "0.1.0",
     "contact": {}
   },
@@ -8174,22 +8174,22 @@
           "placement": {
             "type": "object",
             "nullable": true,
-            "description": "Once the match has ended; ties share a rank"
+            "description": "Once the match has ended: the seat's team's rank (1 for the winning team, 2 for the other)"
           },
           "abandoned": {
             "type": "boolean",
             "description": "Stayed away past the reconnect window, or gave the seat up"
           },
           "team": {
-            "type": "object",
-            "nullable": true,
-            "description": "In a partnership match: 0 for seats 0 and 2, 1 for seats 1 and 3. Null in a solo match"
+            "type": "number",
+            "description": "The seat's team: in SYRIAN 0 for seats 0 and 2, 1 for seats 1 and 3; in RUSSIAN the seat"
           }
         },
         "required": [
           "seat",
           "isBot",
-          "abandoned"
+          "abandoned",
+          "team"
         ]
       },
       "AdminMatchDto": {
@@ -8201,16 +8201,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "contextType": {
@@ -8269,7 +8261,6 @@
         "required": [
           "id",
           "mode",
-          "teamMode",
           "contextType",
           "status",
           "createdAt",
@@ -8327,16 +8318,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "contextType": {
@@ -8405,13 +8388,12 @@
           "game": {
             "type": "object",
             "nullable": true,
-            "description": "The game: `config`, `phase`, `currentSeat`, `totals`, `completedDeals` and, while a deal is being played, `deal` with every seat's **hand**. For a match that has ended it is rebuilt from the log (no deal left). Null if there is no game (it never started). Reading this is written to the audit log."
+            "description": "The game: `config`, `phase`, `currentSeat`, `totals`, `completedRounds` and `round` (every seat's **hand**, the stock, the pile, the mors and the melds). For a match that has ended it is rebuilt from the log. Null if there is no game (it never started). Reading this is written to the audit log."
           }
         },
         "required": [
           "id",
           "mode",
-          "teamMode",
           "contextType",
           "status",
           "createdAt",
@@ -8429,9 +8411,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "status": {
@@ -8457,8 +8438,8 @@
               "type": "object"
             }
           },
-          "deals": {
-            "description": "The hands of each deal as dealt (`startingHands`), for the deals played so far. A match still being played does not reveal the deals to come.",
+          "rounds": {
+            "description": "Each round dealt so far: `index`, `dealer`, the hands as dealt (`startingHands`) and, once it is over, its `end` and `scores`.",
             "type": "array",
             "items": {
               "type": "object"
@@ -8472,11 +8453,16 @@
           "config": {
             "type": "object",
             "nullable": true,
-            "description": "The game settings. With `deckPlan` and `actions`, the game can be replayed exactly."
+            "description": "The game settings and rules. With `firstDealer`, `decks` and `actions`, the game can be replayed exactly."
           },
-          "deckPlan": {
+          "firstDealer": {
+            "type": "object",
             "nullable": true,
-            "description": "The shuffled 52-card order of every deal. Only for a match that has ended: while it is being played it would give away the deals to come.",
+            "description": "Who dealt the first round. Only for a match that has ended, like `decks`."
+          },
+          "decks": {
+            "nullable": true,
+            "description": "The shuffled order of the 106 cards of every round. Only for a match that has ended: while it is being played it would give away the stock and the mors.",
             "type": "array",
             "items": {
               "type": "object"
@@ -8489,7 +8475,7 @@
           "status",
           "live",
           "actions",
-          "deals"
+          "rounds"
         ]
       },
       "CancelMatchDto": {
@@ -8865,19 +8851,10 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ],
-            "default": "SOLO",
-            "description": "`PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3; I am in seat 0, so my partner is the bot in seat 2"
+            "description": "`SYRIAN`: I am in seat 0 with the bot in seat 2 as my partner, against the bots in seats 1 and 3. `RUSSIAN`: me against one bot"
           }
         },
         "required": [
@@ -8914,19 +8891,10 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ],
-            "default": "SOLO",
-            "description": "The queue I look in: `SOLO` or `PARTNERSHIP` (two teams of two, seats 0 + 2 against 1 + 3, by seat, the way players fill the room)"
+            "description": "The queue I look in. In `SYRIAN` seats 0 + 2 play against 1 + 3, by seat, the way players fill the room; `RUSSIAN` has two seats"
           }
         },
         "required": [
@@ -8952,19 +8920,10 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ],
-            "default": "SOLO",
-            "description": "`PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3 (the host can change it, and the seats, in the lobby)"
+            "description": "`SYRIAN`: four seats, two teams (seats 0 + 2 against 1 + 3; the host can move players in the lobby). `RUSSIAN`: two seats."
           }
         },
         "required": [
@@ -8999,8 +8958,7 @@
               0,
               1
             ],
-            "nullable": true,
-            "description": "In a partnership room the team of this seat (seats 0 and 2: team 0, seats 1 and 3: team 1); two players are partners when it is the same. Null in a solo room"
+            "description": "The team of this seat: in SYRIAN seats 0 and 2 are team 0, seats 1 and 3 team 1 (two players are partners when it is the same); in RUSSIAN the seat is its team"
           }
         },
         "required": [
@@ -9008,7 +8966,8 @@
           "seat",
           "isHost",
           "joinedAt",
-          "ready"
+          "ready",
+          "team"
         ]
       },
       "RoomResponseDto": {
@@ -9060,16 +9019,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "status": {
@@ -9111,7 +9062,6 @@
           "fillDeadline",
           "readyDeadline",
           "mode",
-          "teamMode",
           "status",
           "hostId",
           "members",
@@ -9163,20 +9113,14 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
+              "SYRIAN",
+              "RUSSIAN"
             ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
-            ],
-            "description": "At least one of `mode` and `teamMode` is required"
           }
-        }
+        },
+        "required": [
+          "mode"
+        ]
       },
       "MoveSeatDto": {
         "type": "object",
@@ -9189,7 +9133,8 @@
           "seat": {
             "type": "number",
             "minimum": 0,
-            "maximum": 3
+            "maximum": 3,
+            "description": "A seat of the room's mode: 0 to 3 in SYRIAN, 0 or 1 in RUSSIAN"
           }
         },
         "required": [
@@ -9277,16 +9222,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "visibility": {
@@ -9358,7 +9295,6 @@
           "id",
           "code",
           "mode",
-          "teamMode",
           "visibility",
           "status",
           "phase",
@@ -9408,24 +9344,15 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
-            ]
-          },
-          "teamMode": {
-            "type": "string",
-            "enum": [
-              "SOLO",
-              "PARTNERSHIP"
+              "SYRIAN",
+              "RUSSIAN"
             ],
-            "default": "SOLO",
-            "description": "`PARTNERSHIP`: seats 0 + 2 against 1 + 3. With a `partnerUserId` the second human is your partner (seat 2)"
+            "description": "`SYRIAN`: four seats, seats 0 + 2 against 1 + 3. `RUSSIAN`: two seats"
           },
           "partnerUserId": {
             "type": "string",
             "format": "uuid",
-            "description": "A second human, seated at seat 2 (seat 1 and 3 stay bots). The match starts when both have joined. The load script uses it."
+            "description": "A second human: in `SYRIAN` your partner in seat 2 (seats 1 and 3 stay bots), in `RUSSIAN` your opponent in seat 1. The match starts when both have joined. The load script uses it."
           }
         },
         "required": [
@@ -9465,9 +9392,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "status": {
@@ -9732,7 +9658,6 @@
             "enum": [
               "SCORE",
               "LAST_DEAL",
-              "TRIX_FINISH",
               "COIN_FLIP",
               "NO_SHOW",
               "WALKOVER",
@@ -9817,9 +9742,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "status": {
@@ -9966,9 +9890,8 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX",
-              "MIXED"
+              "SYRIAN",
+              "RUSSIAN"
             ]
           },
           "registrationOpensAt": {
@@ -10040,10 +9963,9 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX"
-            ],
-            "description": "MIXED is not offered in ranked tournaments"
+              "SYRIAN",
+              "RUSSIAN"
+            ]
           },
           "registrationOpensAt": {
             "type": "string",
@@ -10087,10 +10009,9 @@
           "mode": {
             "type": "string",
             "enum": [
-              "TRIX",
-              "COMPLEX"
-            ],
-            "description": "MIXED is not offered in ranked tournaments"
+              "SYRIAN",
+              "RUSSIAN"
+            ]
           },
           "registrationOpensAt": {
             "type": "string",

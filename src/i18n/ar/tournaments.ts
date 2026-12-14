@@ -25,8 +25,7 @@ export const tournaments: Record<string, string> = {
   Done: "انتهت",
 
   // How a pairing was decided
-  "Last Deal": "الجولة الأخيرة",
-  "Trix Finish": "إنهاء التركس",
+  "Last round": "الجولة الأخيرة",
   "Coin Flip": "القرعة",
   "No Show": "لم يحضر",
   Walkover: "تأهل مباشر",

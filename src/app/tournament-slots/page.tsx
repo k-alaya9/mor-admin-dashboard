@@ -29,10 +29,12 @@ import {
 import dayjs, { type Dayjs } from "dayjs";
 import { api } from "@/lib/api";
 import { useFormat, useT, type TranslateVars } from "@i18n";
+import { ModeTags } from "@components/admin-ui";
+import { MATCH_MODES, type MatchMode } from "@/types/admin";
 
 const { Title, Text } = Typography;
 
-type TournamentMode = "TRIX" | "COMPLEX";
+type TournamentMode = MatchMode;
 
 type TournamentSlot = {
   id: string;
@@ -118,7 +120,7 @@ export default function TournamentSlotsPage() {
     setEditing(null);
     form.resetFields();
     form.setFieldsValue({
-      mode: "TRIX",
+      mode: "SYRIAN",
       enabled: true,
       sortOrder: 0,
       registrationOpensAt: dayjs("04:00", "HH:mm"),
@@ -285,9 +287,7 @@ export default function TournamentSlotsPage() {
       dataIndex: "mode",
       key: "mode",
       render: (mode: TournamentMode) => (
-        <Tag color={mode === "TRIX" ? "blue" : "purple"}>
-          {mode === "TRIX" ? t("Trix") : t("Complex")}
-        </Tag>
+        <ModeTags mode={mode} />
       ),
     },
     {
@@ -485,10 +485,7 @@ export default function TournamentSlotsPage() {
             rules={[{ required: true }]}
           >
             <Select
-              options={[
-                { label: t("Trix"), value: "TRIX" },
-                { label: t("Complex"), value: "COMPLEX" },
-              ]}
+              options={MATCH_MODES.map((mode) => ({ label: t(mode), value: mode }))}
             />
           </Form.Item>
 

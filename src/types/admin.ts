@@ -3,8 +3,10 @@
 export type MatchStatus = "WAITING_FOR_PLAYERS" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
 export type MatchContextType = "UNRANKED_BOTS" | "PRIVATE_ROOM" | "TOURNAMENT" | "QUICK_MATCH";
 export type MatchEndReason = "COMPLETED" | "CANCELLED" | "FORFEIT";
-export type MatchMode = "TRIX" | "COMPLEX";
-export type TeamMode = "SOLO" | "PARTNERSHIP";
+/** `SYRIAN`: four seats, 0 + 2 against 1 + 3. `RUSSIAN`: two seats, one against one. The mode says the teams. */
+export type MatchMode = "SYRIAN" | "RUSSIAN";
+export const MATCH_MODES: readonly MatchMode[] = ["SYRIAN", "RUSSIAN"];
+export const MATCH_MODE_SEATS: Readonly<Record<MatchMode, number>> = { SYRIAN: 4, RUSSIAN: 2 };
 
 /** A bot character (`MatchPersona` on the backend). Attached only to a true bot seat. */
 export type MatchPersona = {
@@ -26,7 +28,8 @@ export type AdminMatchSeat = {
   finalScore: number | null;
   placement: number | null;
   abandoned: boolean;
-  team: number | null;
+  /** `seat % 2`: in SYRIAN 0 for seats 0 and 2, 1 for seats 1 and 3; in RUSSIAN the seat. */
+  team: number;
 };
 
 export type BotPersonaGender = "MALE" | "FEMALE";
@@ -52,7 +55,6 @@ export type BotPersonasResponse = { items: BotPersona[] };
 export type AdminMatch = {
   id: string;
   mode: MatchMode;
-  teamMode: TeamMode;
   contextType: MatchContextType;
   contextRefId: string | null;
   status: MatchStatus;
@@ -60,6 +62,8 @@ export type AdminMatch = {
   createdAt: string;
   startedAt: string | null;
   endedAt: string | null;
+  /** Connected spectators, non-zero only while the match is watched live. */
+  spectatorCount?: number;
   seats: AdminMatchSeat[];
 };
 
@@ -83,10 +87,14 @@ export type AdminMatchReplay = {
   endReason: MatchEndReason | null;
   live: boolean;
   actions: unknown[];
-  deals: unknown[];
+  /** Each round dealt so far: `index`, `dealer`, `startingHands` and, once over, `end` and `scores`. */
+  rounds: unknown[];
   result: unknown;
   config: unknown;
-  deckPlan: unknown;
+  /** Who dealt the first round. Only once the match has ended. */
+  firstDealer: number | null;
+  /** The shuffled deck of every round. Only once the match has ended. */
+  decks: unknown;
 };
 
 export type RoomStatus = "LOBBY" | "PLAYING";
@@ -111,7 +119,6 @@ export type AdminRoom = {
   /** Null in a public room. */
   code: string | null;
   mode: MatchMode;
-  teamMode: TeamMode;
   visibility: RoomVisibility;
   status: RoomStatus;
   phase: RoomPhase | null;

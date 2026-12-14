@@ -1158,7 +1158,7 @@ export interface paths {
         put?: never;
         /**
          * Play against three bots
-         * @description Makes a match with me in seat 0 and three bots (with `teamMode: "PARTNERSHIP"` the bot in seat 2 is my partner against the two bots in seats 1 and 3), and answers with its id: join it over the socket (`match:join`). It counts for nothing: no rating, no stats. A player is in one match at a time: if I am in one already (of any kind) the answer is `ALREADY_IN_MATCH` with `details.matchId`, the match to go back to.
+         * @description Makes a match with me in seat 0 and bots in the other seats (in `SYRIAN` the bot in seat 2 is my partner against the two bots in seats 1 and 3; `RUSSIAN` is me against one bot), and answers with its id: join it over the socket (`match:join`). It counts for nothing: no rating, no stats. A player is in one match at a time: if I am in one already (of any kind) the answer is `ALREADY_IN_MATCH` with `details.matchId`, the match to go back to.
          */
         post: operations["UnrankedController_startBots"];
         delete?: never;
@@ -1198,7 +1198,7 @@ export interface paths {
         put?: never;
         /**
          * Look for a match with players
-         * @description Puts me in the oldest open public room of my queue (mode and team mode) that has a free seat, or opens a new one. A public room has no code, no host and no invitations: it fills up, and after `quickMatch.fillWithBotsAfterSeconds` the empty seats get bots. When it is full (or the bots came) the ready check starts for `quickMatch.readySeconds`; everybody who is ready starts the match at once, and the match starts at the end of the check anyway. The answer is the room id; the room comes as `room:state`. Asking again while I am in a waiting room returns it. `ALREADY_IN_ROOM` if I am in a private room, `ALREADY_IN_MATCH` if I am in a match, `QUICK_MATCH_DISABLED` while the feature is off, `RATE_LIMITED` past 10 searches a minute. Leave with `DELETE /unranked/quick-match`.
+         * @description Puts me in the oldest open public room of my queue (the mode) that has a free seat, or opens a new one. A public room has no code, no host and no invitations: it fills up, and after `quickMatch.fillWithBotsAfterSeconds` the empty seats get bots. When it is full (or the bots came) the ready check starts for `quickMatch.readySeconds`; everybody who is ready starts the match at once, and the match starts at the end of the check anyway. The answer is the room id; the room comes as `room:state`. Asking again while I am in a waiting room returns it. `ALREADY_IN_ROOM` if I am in a private room, `ALREADY_IN_MATCH` if I am in a match, `QUICK_MATCH_DISABLED` while the feature is off, `RATE_LIMITED` past 10 searches a minute. Leave with `DELETE /unranked/quick-match`.
          */
         post: operations["UnrankedController_quickMatchSearch"];
         /**
@@ -1306,8 +1306,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Host: choose the mode and solo or partnership for the next match (lobby only)
-         * @description Send `mode`, `teamMode` or both (at least one). Partnership is seats 0 + 2 against seats 1 + 3: move players with the seat call to choose who partners whom. Everybody gets the new room as `room:update` (`MODE_CHANGED`, or `TEAM_MODE_CHANGED` when only the team mode changed).
+         * Host: choose the mode of the next match (lobby only)
+         * @description In SYRIAN seats 0 + 2 play against seats 1 + 3: move players with the seat call to choose who partners whom. RUSSIAN has two seats: it is refused with `ROOM_FULL` while more than two players are in the room, and a player in seat 2 or 3 moves to the free one. Everybody gets the new room as `room:update` (`MODE_CHANGED`).
          */
         patch: operations["RoomsController_update"];
         trace?: never;
@@ -3196,19 +3196,17 @@ export interface components {
             persona?: Record<string, never> | null;
             /** @description Once the match has ended */
             finalScore?: Record<string, never> | null;
-            /** @description Once the match has ended; ties share a rank */
+            /** @description Once the match has ended: the seat's team's rank (1 for the winning team, 2 for the other) */
             placement?: Record<string, never> | null;
             /** @description Stayed away past the reconnect window, or gave the seat up */
             abandoned: boolean;
-            /** @description In a partnership match: 0 for seats 0 and 2, 1 for seats 1 and 3. Null in a solo match */
-            team?: Record<string, never> | null;
+            /** @description The seat's team: in SYRIAN 0 for seats 0 and 2, 1 for seats 1 and 3; in RUSSIAN the seat */
+            team: number;
         };
         AdminMatchDto: {
             id: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
-            /** @enum {string} */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @enum {string} */
             contextType: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "QUICK_MATCH" | "TOURNAMENT";
             contextRefId?: Record<string, never> | null;
@@ -3236,9 +3234,7 @@ export interface components {
         AdminMatchDetailDto: {
             id: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
-            /** @enum {string} */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @enum {string} */
             contextType: "UNRANKED_BOTS" | "PRIVATE_ROOM" | "QUICK_MATCH" | "TOURNAMENT";
             contextRefId?: Record<string, never> | null;
@@ -3255,27 +3251,29 @@ export interface components {
             /** @description The match is still in Redis (waiting or being played, or just ended) */
             live: boolean;
             liveSeats?: components["schemas"]["AdminMatchLiveSeatDto"][] | null;
-            /** @description The game: `config`, `phase`, `currentSeat`, `totals`, `completedDeals` and, while a deal is being played, `deal` with every seat's **hand**. For a match that has ended it is rebuilt from the log (no deal left). Null if there is no game (it never started). Reading this is written to the audit log. */
+            /** @description The game: `config`, `phase`, `currentSeat`, `totals`, `completedRounds` and `round` (every seat's **hand**, the stock, the pile, the mors and the melds). For a match that has ended it is rebuilt from the log. Null if there is no game (it never started). Reading this is written to the audit log. */
             game?: Record<string, never> | null;
         };
         AdminMatchReplayDto: {
             matchId: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @enum {string} */
             status: "WAITING_FOR_PLAYERS" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
             endReason?: Record<string, never> | null;
             live: boolean;
             /** @description Every move: seq, seat, action, source, time */
             actions: Record<string, never>[];
-            /** @description The hands of each deal as dealt (`startingHands`), for the deals played so far. A match still being played does not reveal the deals to come. */
-            deals: Record<string, never>[];
+            /** @description Each round dealt so far: `index`, `dealer`, the hands as dealt (`startingHands`) and, once it is over, its `end` and `scores`. */
+            rounds: Record<string, never>[];
             /** @description The result, once the match has ended */
             result?: Record<string, never> | null;
-            /** @description The game settings. With `deckPlan` and `actions`, the game can be replayed exactly. */
+            /** @description The game settings and rules. With `firstDealer`, `decks` and `actions`, the game can be replayed exactly. */
             config?: Record<string, never> | null;
-            /** @description The shuffled 52-card order of every deal. Only for a match that has ended: while it is being played it would give away the deals to come. */
-            deckPlan?: Record<string, never>[] | null;
+            /** @description Who dealt the first round. Only for a match that has ended, like `decks`. */
+            firstDealer?: Record<string, never> | null;
+            /** @description The shuffled order of the 106 cards of every round. Only for a match that has ended: while it is being played it would give away the stock and the mors. */
+            decks?: Record<string, never>[] | null;
         };
         CancelMatchDto: {
             /** @description Why: kept in the audit log */
@@ -3399,14 +3397,11 @@ export interface components {
             messageId: string;
         };
         StartBotsMatchDto: {
-            /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
             /**
-             * @description `PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3; I am in seat 0, so my partner is the bot in seat 2
-             * @default SOLO
+             * @description `SYRIAN`: I am in seat 0 with the bot in seat 2 as my partner, against the bots in seats 1 and 3. `RUSSIAN`: me against one bot
              * @enum {string}
              */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
         };
         StartBotsMatchResponseDto: {
             /**
@@ -3423,14 +3418,11 @@ export interface components {
             matchId?: Record<string, never> | null;
         };
         QuickMatchDto: {
-            /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
             /**
-             * @description The queue I look in: `SOLO` or `PARTNERSHIP` (two teams of two, seats 0 + 2 against 1 + 3, by seat, the way players fill the room)
-             * @default SOLO
+             * @description The queue I look in. In `SYRIAN` seats 0 + 2 play against 1 + 3, by seat, the way players fill the room; `RUSSIAN` has two seats
              * @enum {string}
              */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
         };
         QuickMatchResponseDto: {
             /**
@@ -3440,14 +3432,11 @@ export interface components {
             roomId: string;
         };
         CreateRoomDto: {
-            /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
             /**
-             * @description `PARTNERSHIP`: two teams of two, seats 0 + 2 against 1 + 3 (the host can change it, and the seats, in the lobby)
-             * @default SOLO
+             * @description `SYRIAN`: four seats, two teams (seats 0 + 2 against 1 + 3; the host can move players in the lobby). `RUSSIAN`: two seats.
              * @enum {string}
              */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
         };
         RoomMemberResponseDto: {
             user: components["schemas"]["PublicProfileResponseDto"];
@@ -3458,10 +3447,10 @@ export interface components {
             /** @description Pressed ready in a public room's ready check. Always false in a private room. */
             ready: boolean;
             /**
-             * @description In a partnership room the team of this seat (seats 0 and 2: team 0, seats 1 and 3: team 1); two players are partners when it is the same. Null in a solo room
-             * @enum {number|null}
+             * @description The team of this seat: in SYRIAN seats 0 and 2 are team 0, seats 1 and 3 team 1 (two players are partners when it is the same); in RUSSIAN the seat is its team
+             * @enum {number}
              */
-            team?: 0 | 1 | null;
+            team: 0 | 1;
         };
         RoomResponseDto: {
             /** Format: uuid */
@@ -3488,9 +3477,7 @@ export interface components {
             /** @description Public, READY_CHECK: when the match starts whatever the ready marks say (milliseconds since the epoch). Otherwise null. */
             readyDeadline: Record<string, never> | null;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
-            /** @enum {string} */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @enum {string} */
             status: "LOBBY" | "PLAYING";
             /** Format: uuid */
@@ -3521,12 +3508,7 @@ export interface components {
         };
         UpdateRoomDto: {
             /** @enum {string} */
-            mode?: "TRIX" | "COMPLEX" | "MIXED";
-            /**
-             * @description At least one of `mode` and `teamMode` is required
-             * @enum {string}
-             */
-            teamMode?: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
         };
         MoveSeatDto: {
             /**
@@ -3534,6 +3516,7 @@ export interface components {
              * @description The player to move (the host may move themselves too)
              */
             userId: string;
+            /** @description A seat of the room's mode: 0 to 3 in SYRIAN, 0 or 1 in RUSSIAN */
             seat: number;
         };
         ReadyRoomDto: {
@@ -3567,9 +3550,7 @@ export interface components {
              */
             code: Record<string, never> | null;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
-            /** @enum {string} */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @enum {string} */
             visibility: "PRIVATE" | "PUBLIC";
             /** @enum {string} */
@@ -3610,17 +3591,14 @@ export interface components {
             reason: string;
         };
         CreateBotsMatchDto: {
-            /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
             /**
-             * @description `PARTNERSHIP`: seats 0 + 2 against 1 + 3. With a `partnerUserId` the second human is your partner (seat 2)
-             * @default SOLO
+             * @description `SYRIAN`: four seats, seats 0 + 2 against 1 + 3. `RUSSIAN`: two seats
              * @enum {string}
              */
-            teamMode: "SOLO" | "PARTNERSHIP";
+            mode: "SYRIAN" | "RUSSIAN";
             /**
              * Format: uuid
-             * @description A second human, seated at seat 2 (seat 1 and 3 stay bots). The match starts when both have joined. The load script uses it.
+             * @description A second human: in `SYRIAN` your partner in seat 2 (seats 1 and 3 stay bots), in `RUSSIAN` your opponent in seat 1. The match starts when both have joined. The load script uses it.
              */
             partnerUserId?: string;
         };
@@ -3639,7 +3617,7 @@ export interface components {
             /** @example Dawn */
             nameEn: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @enum {string} */
             status: "SCHEDULED" | "REGISTRATION_OPEN" | "REGISTRATION_CLOSED" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
             /**
@@ -3718,7 +3696,7 @@ export interface components {
             botPersona?: Record<string, never> | null;
             winnerId: string | null;
             /** @enum {string|null} */
-            decidedBy: "SCORE" | "LAST_DEAL" | "TRIX_FINISH" | "COIN_FLIP" | "NO_SHOW" | "WALKOVER" | "COMPUTER_AUTO" | "ABANDON" | "ADMIN" | null;
+            decidedBy: "SCORE" | "LAST_DEAL" | "COIN_FLIP" | "NO_SHOW" | "WALKOVER" | "COMPUTER_AUTO" | "ABANDON" | "ADMIN" | null;
             /** @description The final total, or the running total while the match is being played */
             scoreA: number | null;
             scoreB: number | null;
@@ -3740,7 +3718,7 @@ export interface components {
             /** @example Dawn */
             nameEn: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @enum {string} */
             status: "SCHEDULED" | "REGISTRATION_OPEN" | "REGISTRATION_CLOSED" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
             /**
@@ -3786,7 +3764,7 @@ export interface components {
             nameAr: string;
             nameEn: string;
             /** @enum {string} */
-            mode: "TRIX" | "COMPLEX" | "MIXED";
+            mode: "SYRIAN" | "RUSSIAN";
             /** @example 04:00 */
             registrationOpensAt: string;
             /** @example 05:00 */
@@ -3805,11 +3783,8 @@ export interface components {
             nameAr: string;
             /** @example Dawn */
             nameEn: string;
-            /**
-             * @description MIXED is not offered in ranked tournaments
-             * @enum {string}
-             */
-            mode: "TRIX" | "COMPLEX";
+            /** @enum {string} */
+            mode: "SYRIAN" | "RUSSIAN";
             /**
              * @description Damascus time, HH:mm
              * @example 04:00
@@ -3831,11 +3806,8 @@ export interface components {
         UpdateSlotDto: {
             nameAr?: string;
             nameEn?: string;
-            /**
-             * @description MIXED is not offered in ranked tournaments
-             * @enum {string}
-             */
-            mode?: "TRIX" | "COMPLEX";
+            /** @enum {string} */
+            mode?: "SYRIAN" | "RUSSIAN";
             /** @example 04:00 */
             registrationOpensAt?: string;
             /** @example 05:00 */

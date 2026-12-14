@@ -16,7 +16,7 @@ import {
 import { api } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 import { useFormat, useT } from "@i18n";
-import type { AdminRoom, Paged, RoomPhase } from "@/types/admin";
+import { MATCH_MODE_SEATS, type AdminRoom, type Paged, type RoomPhase } from "@/types/admin";
 import { ModeTags, PageHeader, ShortId, useReasonPrompt } from "@components/admin-ui";
 
 const { Text, Title } = Typography;
@@ -169,7 +169,7 @@ export default function RoomsPage() {
       title: t("Mode"),
       key: "mode",
       width: 170,
-      render: (_, r) => <ModeTags mode={r.mode} teamMode={r.teamMode} />,
+      render: (_, r) => <ModeTags mode={r.mode} />,
     },
     {
       title: t("Status"),
@@ -222,9 +222,9 @@ export default function RoomsPage() {
                     ))}
                 </Space>
               ))}
-            {r.members.length < 4 && (
+            {r.members.length < MATCH_MODE_SEATS[r.mode] && (
               <Text type="secondary" style={{ fontSize: 12 }}>
-                {t("{n} empty seats (bots fill them)", { n: 4 - r.members.length })}
+                {t("{n} empty seats (bots fill them)", { n: MATCH_MODE_SEATS[r.mode] - r.members.length })}
               </Text>
             )}
             {r.phase === "READY_CHECK" && (

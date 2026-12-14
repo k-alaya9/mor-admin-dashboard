@@ -33,8 +33,9 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { intlLocale, useFormat, useT } from "@i18n";
-import type { MatchPersona } from "@/types/admin";
-import { BotIdentity } from "@components/admin-ui";
+import type { MatchMode, MatchPersona } from "@/types/admin";
+import { BotIdentity, ModeTags } from "@components/admin-ui";
+import { scoreOrDash } from "@/lib/points";
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -69,7 +70,6 @@ type BracketNode = {
   decidedBy:
     | "SCORE"
     | "LAST_DEAL"
-    | "TRIX_FINISH"
     | "COIN_FLIP"
     | "NO_SHOW"
     | "WALKOVER"
@@ -90,7 +90,7 @@ type Tournament = {
   slotId: string;
   nameAr: string;
   nameEn: string;
-  mode: "TRIX" | "COMPLEX";
+  mode: MatchMode;
   status: TournamentStatus;
   slotDate: string;
   registrationOpensAt: string;
@@ -127,8 +127,7 @@ const NODE_STATUS_LABELS: Record<BracketNode["status"], string> = {
 
 const DECISION_LABELS: Record<string, string> = {
   SCORE: "Score",
-  LAST_DEAL: "Last Deal",
-  TRIX_FINISH: "Trix Finish",
+  LAST_DEAL: "Last round",
   COIN_FLIP: "Coin Flip",
   NO_SHOW: "No Show",
   WALKOVER: "Walkover",
@@ -471,7 +470,7 @@ export default function TournamentDetailsPage() {
           <Card>
             <Text type="secondary">{t("Mode")}</Text>
             <div style={{ marginTop: 12 }}>
-              <Tag color="blue">{t(tournament.mode)}</Tag>
+              <ModeTags mode={tournament.mode} />
             </div>
           </Card>
         </Col>
@@ -588,7 +587,7 @@ export default function TournamentDetailsPage() {
                                   )}
                                 </Col>
                                 <Col>
-                                  <Text strong>{node.scoreA ?? "—"}</Text>
+                                  <Text strong>{scoreOrDash(node.scoreA)}</Text>
                                 </Col>
                               </Row>
 
@@ -616,7 +615,7 @@ export default function TournamentDetailsPage() {
                                   )}
                                 </Col>
                                 <Col>
-                                  <Text strong>{node.scoreB ?? "—"}</Text>
+                                  <Text strong>{scoreOrDash(node.scoreB)}</Text>
                                 </Col>
                               </Row>
 

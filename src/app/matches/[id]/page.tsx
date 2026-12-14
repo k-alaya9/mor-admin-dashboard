@@ -223,7 +223,7 @@ export default function MatchDetailPage() {
     const s = bySeat(n);
     return s ? seatName(s, t, locale) : t("Seat {n}", { n: n + 1 });
   };
-  const partnership = match.teamMode === "PARTNERSHIP";
+  const partnership = match.mode === "SYRIAN";
 
   const seatColumns: TableColumnsType<AdminMatchSeat> = [
     { title: t("Seat"), dataIndex: "seat", width: 70, render: (v: number) => v + 1 },
@@ -325,7 +325,7 @@ export default function MatchDetailPage() {
                 <ContextTag value={match.contextType} />
               </Descriptions.Item>
               <Descriptions.Item label={t("Mode")}>
-                <ModeTags mode={match.mode} teamMode={match.teamMode} />
+                <ModeTags mode={match.mode} />
               </Descriptions.Item>
               {match.contextRefId && (
                 <Descriptions.Item label={match.contextType === "TOURNAMENT" ? t("Tournament") : t("Reference")}>
@@ -454,12 +454,12 @@ export default function MatchDetailPage() {
                     {t("Moves")}: <Text strong>{replay.actions?.length ?? 0}</Text>
                   </Text>
                   <Text>
-                    {t("Deals")}: <Text strong>{replay.deals?.length ?? 0}</Text>
+                    {t("Deals")}: <Text strong>{replay.rounds?.length ?? 0}</Text>
                   </Text>
                   {replay.live && <Tag color="processing">{t("Only the deals dealt so far are shown.")}</Tag>}
                 </Space>
                 <Collapse
-                  items={(replay.deals as ReplayDeal[]).map((d) => ({
+                  items={(replay.rounds as ReplayDeal[]).map((d) => ({
                     key: String(d.index),
                     label: (
                       <Space wrap>
