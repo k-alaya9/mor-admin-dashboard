@@ -1,5 +1,6 @@
 
 import axios from "axios";
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY } from "@/lib/storage-keys";
 
 const baseURL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -14,7 +15,7 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const accessToken = localStorage.getItem("trix_access_token");
+    const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
 
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
@@ -42,9 +43,9 @@ api.interceptors.response.use(
         code === "AUTH_REQUIRED";
 
       if (isAuthError && !isLoginRequest) {
-        localStorage.removeItem("trix_access_token");
-        localStorage.removeItem("trix_refresh_token");
-        localStorage.removeItem("trix_user");
+        localStorage.removeItem(ACCESS_TOKEN_KEY);
+        localStorage.removeItem(REFRESH_TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
 
         if (window.location.pathname !== "/login") {
           window.location.replace("/login");

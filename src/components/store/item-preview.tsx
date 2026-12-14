@@ -145,7 +145,7 @@ function CardFacePreview({ asset, size }: { asset: PreviewAsset | null; size: Si
 
 /** The light that sweeps over a shimmering name or frame, as the apps draw it: a soft band crossing every 2.6 s. */
 const SHIMMER_CSS = `
-@keyframes trix-shimmer-sweep {
+@keyframes mor-shimmer-sweep {
   0% { background-position: 150% 0; }
   60%, 100% { background-position: -50% 0; }
 }`;
@@ -183,7 +183,7 @@ function NameColorPreview({ data, size }: { data: Record<string, unknown>; size:
                 backgroundRepeat: "no-repeat",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
-                animation: "trix-shimmer-sweep 2.6s ease-in-out infinite",
+                animation: "mor-shimmer-sweep 2.6s ease-in-out infinite",
               }
             : { color }
         }
@@ -254,7 +254,7 @@ function AvatarFramePreview({ data, asset, size }: { data: Record<string, unknow
               backgroundImage: SHIMMER_BAND,
               backgroundSize: "250% 100%",
               backgroundRepeat: "no-repeat",
-              animation: "trix-shimmer-sweep 2.6s ease-in-out infinite",
+              animation: "mor-shimmer-sweep 2.6s ease-in-out infinite",
               WebkitMaskImage: `url("${asset.url}")`,
               maskImage: `url("${asset.url}")`,
               WebkitMaskSize: "contain",

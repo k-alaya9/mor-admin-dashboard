@@ -40,6 +40,7 @@ import { useLocale } from "@contexts/locale";
 import type { BotPersona, BotPersonaGender, BotPersonasResponse } from "@/types/admin";
 import { PageHeader, personaName } from "@components/admin-ui";
 import { AvatarCropper, type AvatarCropHandle } from "@components/avatar-cropper";
+import { USER_KEY } from "@/lib/storage-keys";
 
 const { Text } = Typography;
 
@@ -63,7 +64,7 @@ type PersonaFormValues = {
 /** The signed-in admin's role, from the same localStorage entry the rest of the dashboard reads. */
 function readRole(): string | null {
   try {
-    const stored = localStorage.getItem("trix_user");
+    const stored = localStorage.getItem(USER_KEY);
     if (!stored) return null;
     const user = JSON.parse(stored);
     return user.role ?? user.user?.role ?? null;

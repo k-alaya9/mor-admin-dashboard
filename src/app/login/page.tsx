@@ -57,7 +57,7 @@ export default function LoginPage() {
         <div className={styles.formBox}>
           <div className={styles.mobileBrand}>
             <BrandMark size={40} />
-            <span style={{ fontWeight: 700, fontSize: 18 }}>{t("Trix Admin")}</span>
+            <span style={{ fontWeight: 700, fontSize: 18 }}>{t("Mor Admin")}</span>
           </div>
 
           <h1 className={styles.heading}>{t("Welcome back")}</h1>
@@ -115,7 +115,7 @@ export default function LoginPage() {
             </div>
           ))}
         </div>
-        <span className={`${styles.wordmark} ${kufi.className}`}>تركس</span>
+        <span className={`${styles.wordmark} ${kufi.className}`}>مور</span>
         <span className={styles.admin} style={locale === "ar" ? { letterSpacing: 0 } : undefined}>
           {t("ADMIN PANEL")}
         </span>

@@ -22,6 +22,8 @@ import { api } from "@lib/api";
 import { useRouter } from "next/navigation";
 import { useFormat, useT } from "@i18n";
 import { useLocale } from "@contexts/locale";
+import { USER_KEY } from "@/lib/storage-keys";
+
 type AdminRole = "ADMIN" | "SUPER_ADMIN";
 
 type AdminUser = {
@@ -82,7 +84,7 @@ const [checkingAccess, setCheckingAccess] = useState(true);
 
 useEffect(() => {
   try {
-    const storedUser = localStorage.getItem("trix_user");
+    const storedUser = localStorage.getItem(USER_KEY);
 
     if (!storedUser) {
       router.replace("/login");
@@ -148,7 +150,7 @@ useEffect(() => {
 
   useEffect(() => {
     try {
-      const storedUser = localStorage.getItem("trix_user");
+      const storedUser = localStorage.getItem(USER_KEY);
 
       if (storedUser) {
         const user = JSON.parse(storedUser);

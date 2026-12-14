@@ -23,8 +23,8 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Trix Admin",
-  description: "Trix Game Administration Dashboard",
+  title: "Mor Admin",
+  description: "Mor Game Administration Dashboard",
   icons: { icon: "/favicon.ico" },
 };
 

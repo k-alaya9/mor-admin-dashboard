@@ -35,6 +35,8 @@ import { useT } from "@i18n";
 import { usePathname } from "next/navigation";
 import { Header } from "@components/header";
 import { BrandTitle } from "@components/brand";
+import { USER_KEY } from "@/lib/storage-keys";
+
 type Props = {
   children: ReactNode;
   defaultMode: "light" | "dark";
@@ -55,7 +57,7 @@ const i18nProvider = {
 };
 useEffect(() => {
   try {
-    const storedUser = localStorage.getItem("trix_user");
+    const storedUser = localStorage.getItem(USER_KEY);
 
     if (storedUser) {
       const user = JSON.parse(storedUser);

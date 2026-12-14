@@ -1,4 +1,7 @@
-# trix-admin
+# mor-admin
+
+The admin dashboard of Mor (مور), a team rummy card game: Next.js and [Refine](https://refine.dev), talking to the
+Mor backend (`NEXT_PUBLIC_API_URL`, default `http://localhost:3001`). The work log is in `docs/progress/`.
 
 <div align="center" style="margin: 30px;">
     <a href="https://refine.dev">

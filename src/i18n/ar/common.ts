@@ -23,7 +23,7 @@ export const common: Record<string, string> = {
   "Switch to Arabic": "التبديل إلى العربية",
   "Switch to English": "التبديل إلى الإنكليزية",
   ADMIN: "إدارة",
-  Trix: "تركس",
+  Mor: "مور",
   "role.SUPER_ADMIN": "مشرف عام",
   "role.ADMIN": "مشرف",
   "role.PLAYER": "لاعب",

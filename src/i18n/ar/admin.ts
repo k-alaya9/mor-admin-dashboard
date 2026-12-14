@@ -140,7 +140,7 @@ export const admin: Record<string, string> = {
     "تعذّر تغيير كلمة المرور. تحقق من كلمة المرور الحالية وحاول مجدداً.",
 
   // Login
-  "Trix Admin": "إدارة تركس",
+  "Mor Admin": "إدارة مور",
   "Welcome back": "أهلاً بعودتك",
   "Sign in to manage players, matches and tournaments.": "سجّل الدخول لإدارة اللاعبين والمباريات والبطولات.",
   "Enter your email": "أدخل بريدك الإلكتروني",

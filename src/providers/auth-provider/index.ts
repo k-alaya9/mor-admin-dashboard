@@ -1,6 +1,7 @@
 
 import type { AuthProvider } from "@refinedev/core";
 import { api } from "@/lib/api";
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY, ADMIN_DEVICE_ID } from "@/lib/storage-keys";
 
 export const authProvider: AuthProvider = {
   login: async ({ email, password }) => {
@@ -9,7 +10,7 @@ export const authProvider: AuthProvider = {
         email,
         password,
         device: {
-          deviceId: "trix-admin-web",
+          deviceId: ADMIN_DEVICE_ID,
           platform: "WEB",
           appVersion: "1.0.0",
         },
@@ -17,9 +18,9 @@ export const authProvider: AuthProvider = {
 
       const { accessToken, refreshToken, user } = response.data;
 
-      localStorage.setItem("trix_access_token", accessToken);
-      localStorage.setItem("trix_refresh_token", refreshToken);
-      localStorage.setItem("trix_user", JSON.stringify(user));
+      localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
 
       return {
         success: true,
@@ -38,9 +39,9 @@ export const authProvider: AuthProvider = {
   },
 
   logout: async () => {
-    localStorage.removeItem("trix_access_token");
-    localStorage.removeItem("trix_refresh_token");
-    localStorage.removeItem("trix_user");
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
 
     return {
       success: true,
@@ -49,7 +50,7 @@ export const authProvider: AuthProvider = {
   },
 
   check: async () => {
-    const token = localStorage.getItem("trix_access_token");
+    const token = localStorage.getItem(ACCESS_TOKEN_KEY);
 
     if (token) {
       return { authenticated: true };
@@ -63,7 +64,7 @@ export const authProvider: AuthProvider = {
   },
 
   getIdentity: async () => {
-    const user = localStorage.getItem("trix_user");
+    const user = localStorage.getItem(USER_KEY);
     return user ? JSON.parse(user) : null;
   },
 
