@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Alert,
@@ -36,6 +36,17 @@ import { useFormat, useT } from "@i18n";
 import { useLocale } from "@contexts/locale";
 import type { AdminMatchDetail, AdminMatchReplay, AdminMatchSeat } from "@/types/admin";
 import {
+  teamOf,
+  type CompletedRound,
+  type GameView,
+  type ReplayAction,
+  type ReplayLogEntry,
+  type ReplayRound,
+  type RoundEnd,
+} from "@/lib/mor";
+import { recordedScore, scoreOrDash } from "@/lib/points";
+import { CardChip, CardRow, MeldLine } from "@components/mor-cards";
+import {
   ContextTag,
   MatchStatusTag,
   ModeTags,
@@ -48,75 +59,16 @@ import {
 const { Title, Text } = Typography;
 const ENDPOINT = "/api/v1/admin/matches";
 
-const SUIT_SYMBOL: Record<string, string> = { S: "♠", H: "♥", D: "♦", C: "♣" };
-
-function CardChip({ card }: { card: string }) {
-  const suit = card.slice(-1);
-  const rank = card.slice(0, -1);
-  const red = suit === "H" || suit === "D";
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 1,
-        padding: "1px 6px",
-        borderRadius: 6,
-        background: "#FBF7EE",
-        color: red ? "#C2332C" : "#1C1C1C",
-        border: "1px solid #E2D8C3",
-        fontWeight: 700,
-        fontSize: 13,
-        lineHeight: "20px",
-        direction: "ltr",
-        fontVariantNumeric: "tabular-nums",
-      }}
-    >
-      {rank}
-      {SUIT_SYMBOL[suit] ?? suit}
-      {"︎"}
-    </span>
-  );
-}
-
-function Hand({ cards }: { cards: string[] }) {
-  const t = useT();
-  if (!cards?.length) return <Text type="secondary">{t("No cards")}</Text>;
-  return (
-    <span style={{ display: "flex", flexWrap: "wrap", gap: 4, direction: "ltr" }}>
-      {cards.map((c) => (
-        <CardChip key={c} card={c} />
-      ))}
-    </span>
-  );
-}
-
-type DealSummary = {
-  index: number;
-  kingdom: number;
-  owner: number;
-  contract: string;
-  scores: number[];
-  doubled?: { card: string; seat: number }[];
+const SOURCE_COLOR: Record<ReplayLogEntry["source"], string> = {
+  PLAYER: "blue",
+  BOT: "default",
+  TIMEOUT: "orange",
+  DISCONNECTED: "red",
+  SERVER: "purple",
 };
 
-type GameView = {
-  phase?: string;
-  currentSeat?: number | null;
-  totals?: number[];
-  kingdomOwners?: number[];
-  completedDeals?: DealSummary[];
-  deal?: {
-    index: number;
-    kingdom: number;
-    owner: number;
-    contract: string | null;
-    hands: string[][];
-    doubled: { card: string; seat: number }[];
-  } | null;
-};
-
-type ReplayDeal = { index: number; startingHands: string[][]; kingdom?: number; owner?: number; contract?: string; scores?: number[] };
+/** The rows of the rounds table: one per round played, with each team's score. */
+type RoundRow = CompletedRound & { key: number };
 
 export default function MatchDetailPage() {
   const t = useT();
@@ -216,25 +168,40 @@ export default function MatchDetailPage() {
   }
 
   const game = (match.game ?? null) as GameView | null;
+  const rules = game?.config?.rules;
+  const round = game?.round ?? null;
   const seats = [...match.seats].sort((a, b) => a.seat - b.seat);
+  const seatCount = game?.config?.seats ?? seats.length;
+  const seatNumbers = Array.from({ length: seatCount }, (_, n) => n);
+  const syrian = match.mode === "SYRIAN";
   const bySeat = (n: number) => seats.find((s) => s.seat === n);
   const nameOf = (n: number | null | undefined) => {
     if (n === null || n === undefined) return "—";
     const s = bySeat(n);
     return s ? seatName(s, t, locale) : t("Seat {n}", { n: n + 1 });
   };
-  const partnership = match.mode === "SYRIAN";
+  /** A team by its players: "Ali & Sara" in SYRIAN, the one name in RUSSIAN. */
+  const teamName = (team: number) =>
+    seatNumbers
+      .filter((n) => teamOf(n) === team)
+      .map(nameOf)
+      .join(" & ");
+  const teams = [0, 1];
+  const endText = (end: RoundEnd | null | undefined) => {
+    if (!end) return "—";
+    return end.reason === "CLOSED" ? t("Closed by {name}", { name: nameOf(end.closer) }) : t("The stock ran out");
+  };
 
   const seatColumns: TableColumnsType<AdminMatchSeat> = [
     { title: t("Seat"), dataIndex: "seat", width: 70, render: (v: number) => v + 1 },
     { title: t("Player"), key: "player", render: (_, s) => <SeatLine seat={s} showScore={false} /> },
-    ...(partnership
+    ...(syrian
       ? [
           {
             title: t("Team"),
             key: "team",
             width: 90,
-            render: (_: unknown, s: AdminMatchSeat) => (s.team === null ? "—" : <Tag>{t("Team {n}", { n: s.team + 1 })}</Tag>),
+            render: (_: unknown, s: AdminMatchSeat) => <Tag>{t("Team {n}", { n: s.team + 1 })}</Tag>,
           },
         ]
       : []),
@@ -244,7 +211,7 @@ export default function MatchDetailPage() {
       width: 100,
       render: (_, s) => (
         <Text strong style={{ fontVariantNumeric: "tabular-nums" }}>
-          {s.finalScore ?? game?.totals?.[s.seat] ?? "—"}
+          {scoreOrDash(s.finalScore ?? game?.totals?.[s.team])}
         </Text>
       ),
     },
@@ -268,22 +235,112 @@ export default function MatchDetailPage() {
       : []),
   ];
 
-  const dealColumns: TableColumnsType<DealSummary> = [
-    { title: "#", dataIndex: "index", width: 50, render: (v: number) => v + 1 },
-    { title: t("Kingdom"), dataIndex: "kingdom", width: 90, render: (v: number) => v + 1 },
-    { title: t("Owner"), dataIndex: "owner", render: (v: number) => nameOf(v) },
-    { title: t("Contract"), dataIndex: "contract", render: (v: string) => <Tag>{t(v)}</Tag> },
-    ...[0, 1, 2, 3].map((n) => ({
-      title: nameOf(n),
-      key: `s${n}`,
+  const scoreCell = (value: number | undefined, strong = false) => (
+    <Text strong={strong} style={{ fontVariantNumeric: "tabular-nums", color: value !== undefined && value < 0 ? token.colorError : undefined }}>
+      {value === undefined ? "—" : recordedScore(value)}
+    </Text>
+  );
+
+  const roundColumns: TableColumnsType<RoundRow> = [
+    { title: "#", dataIndex: "number", width: 50 },
+    { title: t("Dealer"), dataIndex: "dealer", render: (v: number) => nameOf(v) },
+    { title: t("Ending"), key: "end", render: (_, r) => endText(r.end) },
+    ...teams.map((team) => ({
+      title: syrian ? t("Team {n}", { n: team + 1 }) : nameOf(team),
+      key: `team${team}`,
       align: "end" as const,
-      render: (_: unknown, d: DealSummary) => (
-        <Text style={{ fontVariantNumeric: "tabular-nums", color: d.scores[n] < 0 ? token.colorError : undefined }}>
-          {d.scores[n]}
-        </Text>
-      ),
+      render: (_: unknown, r: RoundRow) => scoreCell(r.scores[team]),
     })),
   ];
+
+  /** One round's breakdown: how each team made its score. */
+  const breakdownOf = (r: RoundRow) => {
+    const parts: { key: keyof RoundRow["breakdown"][number]; label: string }[] = [
+      { key: "projects", label: t("Projects") },
+      { key: "closeBonus", label: t("Closing bonus") },
+      { key: "tableCards", label: t("Cards on the table") },
+      { key: "handCards", label: t("Cards left in hand") },
+      { key: "noMor", label: t("No mor taken") },
+      { key: "total", label: t("Total") },
+    ];
+    return (
+      <Table
+        size="small"
+        pagination={false}
+        rowKey="key"
+        dataSource={parts}
+        columns={[
+          { title: "", dataIndex: "label", render: (v: string, p) => <Text strong={p.key === "total"}>{v}</Text> },
+          ...teams.map((team) => ({
+            title: syrian ? t("Team {n}", { n: team + 1 }) : nameOf(team),
+            key: `b${team}`,
+            align: "end" as const,
+            render: (_: unknown, p: (typeof parts)[number]) => scoreCell(r.breakdown?.[team]?.[p.key], p.key === "total"),
+          })),
+        ]}
+      />
+    );
+  };
+
+  const actionText = (a: ReplayAction): ReactNode => {
+    switch (a.type) {
+      case "KEEP_FIRST_DRAW":
+        return t("Kept the first card");
+      case "REJECT_FIRST_DRAW":
+        return t("Turned down the first card");
+      case "DRAW_STOCK":
+        return t("Drew from the stock");
+      case "TAKE_PILE":
+        return t("Took the pile");
+      case "MELD":
+        return (
+          <Space size={6} wrap>
+            {t("New meld")}
+            <CardRow cards={a.cards} />
+          </Space>
+        );
+      case "ADD_TO_MELD":
+        return (
+          <Space size={6} wrap>
+            {t("Added to meld {id}", { id: a.meldId })}
+            <CardRow cards={a.cards} />
+          </Space>
+        );
+      case "DISCARD":
+        return (
+          <Space size={6}>
+            {t("Discarded")}
+            <CardChip card={a.card} />
+          </Space>
+        );
+      default:
+        return JSON.stringify(a);
+    }
+  };
+
+  const actionColumns: TableColumnsType<ReplayLogEntry> = [
+    { title: "#", dataIndex: "seq", width: 60 },
+    { title: t("Time"), dataIndex: "at", width: 170, render: (v: number) => dateTime(new Date(v).toISOString()) },
+    { title: t("Player"), dataIndex: "seat", width: 160, render: (v: number) => nameOf(v) },
+    {
+      title: t("By"),
+      dataIndex: "source",
+      width: 120,
+      render: (v: ReplayLogEntry["source"]) => (
+        <Tag color={SOURCE_COLOR[v]} bordered={false}>
+          {t(`SOURCE_${v}`)}
+        </Tag>
+      ),
+    },
+    { title: t("Move"), key: "action", render: (_, e) => actionText(e.action) },
+  ];
+
+  const pileBox = (title: ReactNode, body: ReactNode) => (
+    <div style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: 8, padding: 12 }}>
+      <div style={{ marginBottom: 8 }}>{title}</div>
+      {body}
+    </div>
+  );
 
   return (
     <div style={{ padding: 24 }}>
@@ -341,11 +398,32 @@ export default function MatchDetailPage() {
               <Descriptions.Item label={t("Ended")}>{dateTime(match.endedAt)}</Descriptions.Item>
               {game?.phase && (
                 <Descriptions.Item label={t("Phase")}>
-                  <Tag>{t(game.phase)}</Tag>
+                  <Tag>{t(`PHASE_${game.phase}`)}</Tag>
                 </Descriptions.Item>
               )}
               {game?.currentSeat !== undefined && game?.currentSeat !== null && (
                 <Descriptions.Item label={t("Turn")}>{nameOf(game.currentSeat)}</Descriptions.Item>
+              )}
+              {game?.totals && (
+                <Descriptions.Item label={t("Totals")}>
+                  <Space direction="vertical" size={0}>
+                    {teams.map((team) => (
+                      <Space key={team} size={6}>
+                        <Text type="secondary">{syrian ? t("Team {n}", { n: team + 1 }) : nameOf(team)}:</Text>
+                        {scoreCell(game.totals?.[team], true)}
+                        {game.winner === team && <Tag color="gold" bordered={false}>{t("Winner")}</Tag>}
+                      </Space>
+                    ))}
+                    {rules && (
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {t("Wins at {n}", { n: recordedScore(rules.winAt) })}
+                      </Text>
+                    )}
+                  </Space>
+                </Descriptions.Item>
+              )}
+              {(match.spectatorCount ?? 0) > 0 && (
+                <Descriptions.Item label={t("Spectators")}>{match.spectatorCount}</Descriptions.Item>
               )}
             </Descriptions>
           </Card>
@@ -356,60 +434,162 @@ export default function MatchDetailPage() {
           </Card>
         </Col>
 
-        {game?.deal && (
+        {round && (
           <Col xs={24}>
             <Card
-              title={t("Current deal")}
+              title={t("Round {n}", { n: round.number })}
               extra={
                 <Space wrap>
-                  <Tag>{t("Kingdom {n}", { n: game.deal.kingdom + 1 })}</Tag>
-                  <Tag>{t("Owner: {name}", { name: nameOf(game.deal.owner) })}</Tag>
-                  {game.deal.contract && <Tag color="gold">{t(game.deal.contract)}</Tag>}
+                  <Tag>{t("Dealer: {name}", { name: nameOf(round.dealer) })}</Tag>
+                  <Tag>{t("First to play: {name}", { name: nameOf(round.firstPlayer) })}</Tag>
+                  {round.mustMeld && <Tag color="orange">{t("Took the pile, must meld")}</Tag>}
+                  {round.end && <Tag color="green">{endText(round.end)}</Tag>}
                 </Space>
               }
             >
-              <Space direction="vertical" size={12} style={{ width: "100%" }}>
-                {[0, 1, 2, 3].map((n) => (
-                  <div key={n} style={{ display: "grid", gridTemplateColumns: "160px 1fr", gap: 12, alignItems: "center" }}>
-                    <Text strong={!bySeat(n)?.isBot}>{nameOf(n)}</Text>
-                    <Hand cards={game.deal?.hands?.[n] ?? []} />
-                  </div>
-                ))}
-                {game.deal.doubled?.length > 0 && (
-                  <Space wrap>
-                    <Text type="secondary">{t("Doubled")}:</Text>
-                    {game.deal.doubled.map((d) => (
-                      <Space key={d.card} size={4}>
-                        <CardChip card={d.card} />
-                        <Text type="secondary">{nameOf(d.seat)}</Text>
-                      </Space>
-                    ))}
+              <Space direction="vertical" size={20} style={{ width: "100%" }}>
+                <div>
+                  <Text strong>{t("Hands")}</Text>
+                  <Space direction="vertical" size={10} style={{ width: "100%", marginTop: 8 }}>
+                    {seatNumbers.map((n) => {
+                      const hand = round.hands?.[n] ?? [];
+                      const inTurn = game?.currentSeat === n;
+                      return (
+                        <div key={n} style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: 12, alignItems: "center" }}>
+                          <Space size={6} wrap>
+                            <Text strong={!bySeat(n)?.isBot}>{nameOf(n)}</Text>
+                            {syrian && <Tag bordered={false} style={{ marginInlineEnd: 0 }}>{t("Team {n}", { n: teamOf(n) + 1 })}</Tag>}
+                            <Text type="secondary" style={{ fontSize: 12 }}>({hand.length})</Text>
+                            {inTurn && <Badge status="processing" text={t("In turn")} />}
+                          </Space>
+                          <CardRow cards={hand} sorted />
+                        </div>
+                      );
+                    })}
                   </Space>
-                )}
+                </div>
+
+                <Row gutter={[16, 16]}>
+                  <Col xs={24} lg={8}>
+                    {pileBox(
+                      <Space size={6}>
+                        <Text strong>{t("Discard pile")}</Text>
+                        <Text type="secondary">({round.discard.length})</Text>
+                      </Space>,
+                      round.discard.length ? (
+                        <Space direction="vertical" size={6} style={{ width: "100%" }}>
+                          <Space size={6}>
+                            <Text type="secondary">{t("Top")}:</Text>
+                            <CardChip card={round.discard[round.discard.length - 1]} />
+                          </Space>
+                          <CardRow cards={[...round.discard].reverse()} />
+                        </Space>
+                      ) : (
+                        <Text type="secondary">{t("Empty")}</Text>
+                      ),
+                    )}
+                  </Col>
+                  <Col xs={24} lg={8}>
+                    {pileBox(
+                      <Space size={6}>
+                        <Text strong>{t("Stock")}</Text>
+                        <Text type="secondary">({round.stock.length})</Text>
+                      </Space>,
+                      round.stock.length ? (
+                        <Collapse
+                          size="small"
+                          ghost
+                          items={[
+                            {
+                              key: "stock",
+                              label: t("Show the stock, top first"),
+                              children: <CardRow cards={round.stock} />,
+                            },
+                          ]}
+                        />
+                      ) : (
+                        <Text type="secondary">{t("Empty")}</Text>
+                      ),
+                    )}
+                  </Col>
+                  <Col xs={24} lg={8}>
+                    {pileBox(
+                      <Space size={6} wrap>
+                        <Text strong>{t("Mors")}</Text>
+                        {teams.map((team) => (
+                          <Tag key={team} color={round.morTaken?.[team] ? "green" : "default"} bordered={false} style={{ marginInlineEnd: 0 }}>
+                            {syrian ? t("Team {n}", { n: team + 1 }) : nameOf(team)}:{" "}
+                            {round.morTaken?.[team] ? t("taken") : t("not taken")}
+                          </Tag>
+                        ))}
+                      </Space>,
+                      round.mors.length ? (
+                        <Space direction="vertical" size={8} style={{ width: "100%" }}>
+                          {round.mors.map((mor, i) => (
+                            <div key={i}>
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                                {t("Mor {n}", { n: i + 1 })} ({mor.length})
+                              </Text>
+                              <CardRow cards={mor} sorted />
+                            </div>
+                          ))}
+                        </Space>
+                      ) : (
+                        <Text type="secondary">{t("Both mors are taken.")}</Text>
+                      ),
+                    )}
+                  </Col>
+                </Row>
+
+                <Row gutter={[16, 16]}>
+                  {teams.map((team) => {
+                    const melds = round.melds.filter((m) => m.team === team);
+                    return (
+                      <Col xs={24} lg={12} key={team}>
+                        {pileBox(
+                          <Space size={6} wrap>
+                            <Text strong>{t("Melds of {team}", { team: syrian ? t("Team {n}", { n: team + 1 }) : nameOf(team) })}</Text>
+                            {syrian && <Text type="secondary" style={{ fontSize: 12 }}>{teamName(team)}</Text>}
+                          </Space>,
+                          melds.length ? (
+                            <Space direction="vertical" size={8} style={{ width: "100%" }}>
+                              {melds.map((m) => (
+                                <MeldLine key={m.id} meld={m} rules={rules} />
+                              ))}
+                            </Space>
+                          ) : (
+                            <Text type="secondary">{t("No melds yet")}</Text>
+                          ),
+                        )}
+                      </Col>
+                    );
+                  })}
+                </Row>
               </Space>
             </Card>
           </Col>
         )}
 
         <Col xs={24}>
-          <Card title={t("Deals played")} styles={{ body: { paddingTop: 8 } }}>
-            {game?.completedDeals?.length ? (
-              <Table<DealSummary>
-                rowKey="index"
-                columns={dealColumns}
-                dataSource={game.completedDeals}
+          <Card title={t("Rounds played")} styles={{ body: { paddingTop: 8 } }}>
+            {game?.completedRounds?.length ? (
+              <Table<RoundRow>
+                rowKey="key"
+                columns={roundColumns}
+                dataSource={game.completedRounds.map((r) => ({ ...r, key: r.number }))}
+                expandable={{ expandedRowRender: breakdownOf }}
                 pagination={false}
                 size="small"
-                scroll={{ x: 760 }}
+                scroll={{ x: 640 }}
                 summary={() =>
                   game.totals ? (
                     <Table.Summary.Row>
                       <Table.Summary.Cell index={0} colSpan={4}>
                         <Text strong>{t("Total")}</Text>
                       </Table.Summary.Cell>
-                      {[0, 1, 2, 3].map((n) => (
-                        <Table.Summary.Cell key={n} index={4 + n} align="end">
-                          <Text strong style={{ fontVariantNumeric: "tabular-nums" }}>{game.totals?.[n]}</Text>
+                      {teams.map((team) => (
+                        <Table.Summary.Cell key={team} index={4 + team} align="end">
+                          {scoreCell(game.totals?.[team], true)}
                         </Table.Summary.Cell>
                       ))}
                     </Table.Summary.Row>
@@ -417,7 +597,7 @@ export default function MatchDetailPage() {
                 }
               />
             ) : (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("No deal finished yet.")} />
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("No round finished yet.")} />
             )}
           </Card>
         </Col>
@@ -441,7 +621,7 @@ export default function MatchDetailPage() {
             {!replay ? (
               <Space direction="vertical">
                 <Text type="secondary">
-                  {t("Every move and the hands of each deal as dealt. Use it to settle a claim that a deal was unfair.")}
+                  {t("Every move and the hands of each round as dealt. Use it to settle a claim that a deal was unfair.")}
                 </Text>
                 <Button type="primary" icon={<HistoryOutlined />} loading={replayLoading} onClick={() => void loadReplay()}>
                   {t("Load replay")}
@@ -454,32 +634,60 @@ export default function MatchDetailPage() {
                     {t("Moves")}: <Text strong>{replay.actions?.length ?? 0}</Text>
                   </Text>
                   <Text>
-                    {t("Deals")}: <Text strong>{replay.rounds?.length ?? 0}</Text>
+                    {t("Rounds")}: <Text strong>{replay.rounds?.length ?? 0}</Text>
                   </Text>
-                  {replay.live && <Tag color="processing">{t("Only the deals dealt so far are shown.")}</Tag>}
+                  {replay.firstDealer !== null && replay.firstDealer !== undefined && (
+                    <Text>
+                      {t("First dealer")}: <Text strong>{nameOf(replay.firstDealer)}</Text>
+                    </Text>
+                  )}
+                  {replay.live && <Tag color="processing">{t("Only the rounds dealt so far are shown.")}</Tag>}
+                  {replay.live && <Tag>{t("The decks are given once the match has ended.")}</Tag>}
                 </Space>
                 <Collapse
-                  items={(replay.rounds as ReplayDeal[]).map((d) => ({
-                    key: String(d.index),
-                    label: (
-                      <Space wrap>
-                        <Text strong>{t("Deal {n}", { n: d.index + 1 })}</Text>
-                        {d.contract && <Tag>{t(d.contract)}</Tag>}
-                        {d.owner !== undefined && <Text type="secondary">{t("Owner: {name}", { name: nameOf(d.owner) })}</Text>}
-                      </Space>
-                    ),
-                    children: (
-                      <Space direction="vertical" size={10} style={{ width: "100%" }}>
-                        {d.startingHands.map((hand, n) => (
-                          <div key={n} style={{ display: "grid", gridTemplateColumns: "160px 1fr 70px", gap: 12, alignItems: "center" }}>
-                            <Text>{nameOf(n)}</Text>
-                            <Hand cards={hand} />
-                            <Text style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{d.scores?.[n] ?? ""}</Text>
-                          </div>
-                        ))}
-                      </Space>
-                    ),
-                  }))}
+                  items={[
+                    ...(replay.rounds as ReplayRound[]).map((r) => ({
+                      key: `r${r.index}`,
+                      label: (
+                        <Space wrap>
+                          <Text strong>{t("Round {n}", { n: r.index + 1 })}</Text>
+                          <Text type="secondary">{t("Dealer: {name}", { name: nameOf(r.dealer) })}</Text>
+                          {r.end && <Tag bordered={false}>{endText(r.end)}</Tag>}
+                          {r.scores &&
+                            teams.map((team) => (
+                              <Tag key={team} bordered={false}>
+                                {syrian ? t("Team {n}", { n: team + 1 }) : nameOf(team)}: {recordedScore(r.scores?.[team] ?? 0)}
+                              </Tag>
+                            ))}
+                        </Space>
+                      ),
+                      children: (
+                        <Space direction="vertical" size={10} style={{ width: "100%" }}>
+                          <Text type="secondary">{t("The hands as dealt")}</Text>
+                          {r.startingHands.map((hand, n) => (
+                            <div key={n} style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: 12, alignItems: "center" }}>
+                              <Text>{nameOf(n)}</Text>
+                              <CardRow cards={hand} sorted />
+                            </div>
+                          ))}
+                        </Space>
+                      ),
+                    })),
+                    {
+                      key: "moves",
+                      label: <Text strong>{t("Every move")}</Text>,
+                      children: (
+                        <Table<ReplayLogEntry>
+                          rowKey="seq"
+                          size="small"
+                          columns={actionColumns}
+                          dataSource={(replay.actions ?? []) as ReplayLogEntry[]}
+                          pagination={{ pageSize: 50, showSizeChanger: false }}
+                          scroll={{ x: 760 }}
+                        />
+                      ),
+                    },
+                  ]}
                 />
               </Space>
             )}
