@@ -27,6 +27,26 @@ Follows `mor-admin-check-1.md`, which could not see a match in progress.
 
 - In Arabic, "Mode" and "Type" were both "النوع", so the overview showed the word twice. "Mode" is now "النمط".
 
-## Not checked
+## Rooms, a tournament with a bracket, the overview counters
 
-- Rooms with members, tournaments with a bracket, the overview's live counters (none existed in the test data).
+Same build of the backend (`533dd42`, still its HEAD), same containers. Four players signed in by email (the code
+printed by the console email provider), all test accounts on this local database.
+
+| Item | Result |
+| --- | --- |
+| `npm run lint` after `2533242` | **Ran**: clean except the existing `react-hooks/exhaustive-deps` warning in `src/app/users/page.tsx`. |
+| `npm run build` after `2533242` | **Ran**: passes. |
+| A private room with players | **Ran.** `MOR-5163`, SYRIAN, three players: the rooms page shows the code, سوري ٢ ضد ٢, the players by seat, "1 empty seat" and the counters (1 open, 3 players). A second room, `MOR-5187`, RUSSIAN with one player, shows "1 empty seat", so the count follows the mode. |
+| A tournament with a bracket | **Ran.** A slot made through the admin API (RUSSIAN, registration at 16:29, start at 16:34 Damascus), four players registered (4 of minimum 4). The list showed it with registration open; at 16:34 the scheduler drew two semi-finals and a final, and the detail page showed them in progress with "open match" and "force advance", the final waiting. Nobody joined the matches, so after the join window the backend decided both semi-finals as no-shows and the final as a walkover; the page showed the tournament finished, the ratings after the penalty (1490) and each pairing's decision in Arabic. |
+| Bracket scores of played matches | **Not run.** No player was connected to play the tournament matches (the load script plays only unranked matches), so no pairing ended on scores. The page shows `scoreA` / `scoreB` through `scoreOrDash` (phase 1). |
+| The overview's live counters | **Ran.** With the two rooms open: players 10, matches in progress 0 (6 today), today's tournaments 4, open rooms 2, searching 0 (0 in public rooms), and today's tournaments listed with mode, registered count and status. Cross-checked against the API: 0 matches in progress, 4 tournaments today. A match in progress was seen on the counters only indirectly (the earlier part of this check). |
+
+### Found, not fixed (not part of the Mor change)
+
+- **The dashboard signs out after 15 minutes.** `src/lib/api.ts` (from the Trix copy) clears the session on any 401
+  and never uses the refresh token, and the backend's access token lasts 900 s (`JWT_ACCESS_TTL_SECONDS`). Seen during
+  this check. A refresh on 401 would keep an admin signed in; left as a follow-up.
+
+### Not run
+
+- Public (quick match) rooms in their waiting and ready-check phases: they need players searching over the socket.
