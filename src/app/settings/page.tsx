@@ -28,6 +28,8 @@ import {
 import { api } from "@/lib/api";
 import { resetCurrencyNameCache } from "@/lib/use-currency-name";
 import { useFormat, useT, type TranslateVars } from "@i18n";
+import { RULES_SETTINGS, RulesForm, rulesProblems } from "@components/rules-form";
+import type { MorRules } from "@/lib/mor";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -153,8 +155,19 @@ function SettingCard({
       nextValue = { ar: name.ar.trim(), en: name.en.trim() };
     }
 
+    // A mode's rules: the form keeps the object; refuse what the backend would refuse.
+    const rulesMode = RULES_SETTINGS[setting.key];
+    if (rulesMode) {
+      const problems = rulesProblems(value as MorRules, rulesMode, t);
+      if (problems.length > 0) {
+        message.error(problems[0]);
+        return;
+      }
+    }
+
     // Generic object/array editor.
     if (
+      !rulesMode &&
       setting.key !== "game.botMoveDelayMs" &&
       setting.key !== "rating.tiers" &&
       setting.key !== "store.currencyName" &&
@@ -193,9 +206,11 @@ function SettingCard({
   const isBotDelay = setting.key === "game.botMoveDelayMs";
   const isTiers = setting.key === "rating.tiers";
   const isCurrencyName = setting.key === "store.currencyName";
+  const rulesMode = RULES_SETTINGS[setting.key];
   const isGenericObject =
     typeof setting.value === "object" &&
     setting.value !== null &&
+    !rulesMode &&
     !isBotDelay &&
     !isTiers &&
     !isCurrencyName;
@@ -251,10 +266,21 @@ function SettingCard({
           <Text type="secondary">{setting.description}</Text>
         )}
 
-        <div>
-          <Text type="secondary">{t("Default value:")} </Text>
-          <Text code>{formatValue(setting.default, t)}</Text>
-        </div>
+        {!rulesMode && (
+          <div>
+            <Text type="secondary">{t("Default value:")} </Text>
+            <Text code>{formatValue(setting.default, t)}</Text>
+          </div>
+        )}
+
+        {rulesMode && (
+          <RulesForm
+            mode={rulesMode}
+            value={value as MorRules}
+            defaults={setting.default as MorRules}
+            onChange={setValue}
+          />
+        )}
 
         {isBoolean && (
           <Space>
@@ -461,7 +487,7 @@ function SettingCard({
           </div>
         )}
 
-        {!isBoolean && !isNumber && !isBotDelay && !isTiers && !isGenericObject && !isCurrencyName && (
+        {!isBoolean && !isNumber && !isBotDelay && !isTiers && !isGenericObject && !isCurrencyName && !rulesMode && (
           <Input
             value={String(value ?? "")}
             onChange={(event) => setValue(event.target.value)}
