@@ -149,6 +149,5 @@ export const admin: Record<string, string> = {
   "Login failed": "فشل تسجيل الدخول",
   "Administrators only. All actions are recorded in the audit log.":
     "للمشرفين فقط. تُسجَّل كل الإجراءات في سجل التدقيق.",
-  "ADMIN PANEL": "لوحة الإدارة",
   "Daily tournaments · Ranking · Play with friends": "بطولات يومية · تصنيف · العب مع أصدقائك",
 };

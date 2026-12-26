@@ -1,9 +1,40 @@
 html, body { margin: 0; }
+/* Native scrollbars and controls follow the theme. */
+html { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
 body {
-  background: #16262C;
+  background: #17130F;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-html[data-theme="light"] body { background: #F7EBD2; }
-/* Page titles a touch tighter */
-.ant-typography h1, .ant-typography h2 { letter-spacing: -0.2px; }
+html[data-theme="light"] body { background: #F7F3EE; }
+/* Page titles in the app's display face (Baloo Bhaijaan 2), as in its AppText.title */
+h1.ant-typography, h2.ant-typography, h3.ant-typography {
+  font-family: var(--font-baloo), var(--font-plex-arabic), system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* An outlined primary button is orange text on the page: on white it takes the darker orange (AppColors.brandInk). */
+html[data-theme="light"] .ant-btn-primary.ant-btn-background-ghost:not(:disabled) {
+  color: #A35400;
+  border-color: #A35400;
+}
+
+/* antd writes a table's "no data" text in its disabled colour, too faint to read. */
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder > td,
+.ant-empty .ant-empty-description { color: #B3A89C !important; }
+html[data-theme="light"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder > td,
+html[data-theme="light"] .ant-empty .ant-empty-description { color: #6B6158 !important; }
+
+/* Refine's sider: its title and collapse bars are one surface with the header and the menu. */
+.ant-layout-sider-children > div:first-child,
+.ant-layout-sider-trigger > .ant-btn { background-color: transparent !important; }
+.ant-layout-sider-children { scrollbar-width: thin; }
+
+/* Refine puts the phone's menu button just under the header, over the page title. It goes in the header, which is empty
+   on that side. */
+.ant-layout > .ant-btn-lg.ant-btn-icon-only {
+  top: 12px !important;
+  inset-inline-start: 12px !important;
+  border-radius: 10px !important;
+}

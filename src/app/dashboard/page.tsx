@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Col, Empty, List, Row, Skeleton, Space, Tag, theme, Typography } from "antd";
-import { tints } from "@theme";
+import { displayFont, tints } from "@theme";
 import {
   AppstoreOutlined,
   FireOutlined,
@@ -143,7 +143,7 @@ function StatCard({
           {loading ? (
             <Skeleton.Input active size="small" style={{ width: 72, minWidth: 72 }} />
           ) : (
-            <span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: "tabular-nums", color: token.colorText }}>
+            <span style={{ fontFamily: displayFont, fontSize: 32, fontWeight: 800, lineHeight: 1.1, fontVariantNumeric: "tabular-nums", color: token.colorText }}>
               {value}
             </span>
           )}
@@ -292,7 +292,7 @@ export default function DashboardPage() {
           title={t("Players")}
           value={fmt(players)}
           icon={<TeamOutlined />}
-          tint={token.colorPrimary}
+          tint={tints.gold}
           loading={loading && !players}
           onClick={() => router.push("/users")}
         />
@@ -327,7 +327,7 @@ export default function DashboardPage() {
           title={t("Searching for a match")}
           value={rooms ? roomFmt(rooms.searching, rooms.capped) : "—"}
           icon={<SearchOutlined />}
-          tint={tints.purple}
+          tint={tints.red}
           loading={loading && !rooms}
           hint={rooms ? t("{n} in public rooms", { n: roomFmt(rooms.inPublic, rooms.capped) }) : undefined}
           onClick={() => router.push("/rooms?visibility=PUBLIC")}

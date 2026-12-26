@@ -1,63 +1,61 @@
 import { theme, type ThemeConfig } from "antd";
 
 /**
- * Brand colours, taken from the mobile app (`lib/ui/theme/app_colors.dart`): gold for what should catch the eye, the
- * table's teal blue, and dark brown for text on gold.
+ * Brand colours, taken from the mobile app (`lib/ui/theme/app_colors.dart`): the logo's orange for the one thing to do
+ * next, always with dark ink on it (white on the orange is too pale to read), and the table's marble and gold.
  */
 export const brand = {
-  gold: "#F2AE2A", // AppColors.gold
-  goldDeep: "#C2851A", // AppColors.goldDeep
-  goldLight: "#FFD36E", // AppColors.homeGoldLight
-  blue: "#159DAB", // AppColors.flatBlue
-  blueDeep: "#0E7C88", // AppColors.flatBlueDeep
-  ink: "#3E2419", // AppColors.onGold
+  orange: "#F4911C", // AppColors.brand
+  orangeDeep: "#D97A0C", // AppColors.brandDeep
+  onBrand: "#2A1A0A", // AppColors.onBrand: text and icons on the orange
+  tableGold: "#C2A56E", // AppColors.tableGold
 };
 
 /** The app's two palettes, named as in `AppColors` (light value, dark value). */
 const app = {
   light: {
-    background: "#F7EBD2", // flatBackground / appBgMid
-    row: "#FFF8E7", // flatRow / glassFill
-    rowPressed: "#F0DFBC", // flatRowPressed
-    input: "#FFFDF6", // inputFill
-    hairline: "#E0CDA6", // hairline
-    border: "#C9AE80", // inputBorder
-    goldTint: "#FBE7B8", // goldTint
-    textPrimary: "#573326",
-    textSecondary: "#7A5847",
-    textTertiary: "#866650",
-    goldLink: "#8A5E0C",
-    positive: "#2E8B3D",
-    danger: "#E5344A",
-    info: "#0E7C88",
+    brandInk: "#A35400", // the orange as text on the surfaces
+    brandHover: "#F7A33F",
+    brandPress: "#D97A0C",
+    brandTint: "#FDEBD3",
+    surface: "#FFFFFF",
+    surface2: "#F7F3EE",
+    line: "#E6DDD2",
+    border: "#D6CABB", // a step darker than `line`, so an input's edge shows on white
+    ink: "#1F1A15",
+    inkMuted: "#6B6158",
+    teamThem: "#3E6FB0",
+    positive: "#1D7A45",
+    negative: "#C0362C",
   },
   dark: {
-    background: "#16262C", // flatBackground / appBgMid
-    panel: "#1D3139", // flatPanel
-    row: "#25414B", // flatRow
-    bar: "#2B4852", // flatBar
-    frame: "#0F1B20", // woodRim / appBgBottom
-    hairline: "#2E4A55", // hairline
-    border: "#3E5F6B", // glassBorder
-    textPrimary: "#F3E6CC",
-    textSecondary: "#CDB99A",
-    textTertiary: "#B8A383",
-    goldLink: "#FFC857",
-    positive: "#4CC25F",
-    danger: "#FF6B7D",
-    info: "#4FC3CF",
+    brandInk: "#F4911C",
+    brandHover: "#FFA53A", // AppColors.brandPress in the dark theme
+    brandPress: "#D97A0C",
+    brandTint: "#3A2610",
+    surface: "#17130F",
+    surface2: "#221C16",
+    raised: "#2C251D", // popups and hovered rows, one step above surface2
+    line: "#3A3128",
+    border: "#4D4236",
+    ink: "#F5EFE8",
+    inkMuted: "#B3A89C",
+    teamThem: "#8DB4EA",
+    positive: "#5CC98A",
+    negative: "#FF7B6E",
   },
-  busy: "#E6801F", // AppColors.busy, the app's orange
 };
+
+/** The app's display face (Baloo Bhaijaan 2), for titles and big numbers, as in `AppText.displayFamily`. */
+export const displayFont = "var(--font-baloo), var(--font-plex-arabic), system-ui, sans-serif";
 
 const shared: ThemeConfig["token"] = {
   borderRadius: 10,
-  borderRadiusLG: 14,
+  borderRadiusLG: 16,
   fontFamily:
-    "var(--font-plex), var(--font-plex-arabic), system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "var(--font-plex-arabic), system-ui, -apple-system, 'Segoe UI', sans-serif",
   fontSize: 14,
   controlHeight: 38,
-  colorWarning: app.busy,
 };
 
 const d = app.dark;
@@ -65,56 +63,67 @@ export const darkTheme: ThemeConfig = {
   algorithm: theme.darkAlgorithm,
   token: {
     ...shared,
-    colorPrimary: brand.gold,
-    colorLink: d.goldLink,
-    colorInfo: d.info,
+    colorPrimary: d.brandInk,
+    colorLink: d.brandInk,
+    colorLinkHover: d.brandHover,
+    colorInfo: d.teamThem,
     colorSuccess: d.positive,
-    colorError: d.danger,
-    colorBgLayout: d.background,
-    colorBgContainer: d.panel,
-    colorBgElevated: d.row,
+    colorWarning: brand.orange,
+    colorError: d.negative,
+    // Tag texts (antd's preset colours) that are too dim on their dark grounds.
+    purple7: "#AB8BE6",
+    geekblue7: "#8099EE",
+    magenta7: "#E86CB0",
+    colorBgLayout: d.surface,
+    colorBgContainer: d.surface2,
+    colorBgElevated: d.raised,
     colorBorder: d.border,
-    colorBorderSecondary: d.hairline,
-    colorText: d.textPrimary,
-    colorTextSecondary: d.textSecondary,
-    colorTextTertiary: d.textTertiary,
+    colorBorderSecondary: d.line,
+    colorText: d.ink,
+    colorTextSecondary: d.inkMuted,
+    colorTextTertiary: d.inkMuted,
+    colorTextDescription: d.inkMuted,
+    colorTextPlaceholder: "#9A8F83",
   },
   components: {
     Layout: {
-      bodyBg: d.background,
-      headerBg: d.frame,
-      siderBg: d.frame,
-      triggerBg: d.frame,
-      triggerColor: d.textSecondary,
+      bodyBg: d.surface,
+      headerBg: d.surface2,
+      siderBg: d.surface2,
+      triggerBg: d.surface2,
+      triggerColor: d.inkMuted,
     },
     Menu: {
       itemBg: "transparent",
       subMenuItemBg: "transparent",
-      itemColor: d.textSecondary,
-      itemHoverColor: d.textPrimary,
-      itemHoverBg: "rgba(255,255,255,0.04)",
-      itemSelectedBg: "rgba(242,174,42,0.14)",
-      itemSelectedColor: d.goldLink,
-      itemBorderRadius: 8,
+      itemColor: d.inkMuted,
+      itemHoverColor: d.ink,
+      itemHoverBg: "rgba(255,255,255,0.05)",
+      itemSelectedBg: d.brandTint,
+      itemSelectedColor: d.brandInk,
+      itemBorderRadius: 10,
       itemMarginInline: 10,
       itemHeight: 42,
       activeBarBorderWidth: 0,
     },
     Button: {
-      // Text on gold is the app's dark brown, as on its gold buttons.
-      primaryColor: brand.ink,
-      primaryShadow: "0 4px 14px rgba(242,174,42,0.22)",
+      colorPrimary: brand.orange,
+      colorPrimaryHover: d.brandHover,
+      colorPrimaryActive: d.brandPress,
+      primaryColor: brand.onBrand,
+      primaryShadow: "none",
       fontWeight: 600,
     },
     Table: {
-      headerBg: d.bar,
-      headerColor: d.textSecondary,
+      headerBg: d.raised,
+      headerColor: d.inkMuted,
       headerSplitColor: "transparent",
-      rowHoverBg: d.row,
-      borderColor: d.hairline,
+      rowHoverBg: d.raised,
+      borderColor: d.line,
     },
-    Input: { activeShadow: "0 0 0 3px rgba(242,174,42,0.15)" },
     Tag: { defaultBg: "rgba(255,255,255,0.06)" },
+    // White "on" text needs a deeper orange than the brand's.
+    Switch: { colorPrimary: "#A35A05", colorPrimaryHover: "#B5670C" },
   },
 };
 
@@ -123,52 +132,89 @@ export const lightTheme: ThemeConfig = {
   algorithm: theme.defaultAlgorithm,
   token: {
     ...shared,
-    // The app's light primary is the deep gold it uses for links: the bright gold is too pale on cream for text.
-    colorPrimary: l.goldLink,
-    colorLink: l.goldLink,
-    colorInfo: l.info,
+    // The orange as text: the bright one is too pale on white. Buttons keep the bright orange (below).
+    colorPrimary: l.brandInk,
+    colorLink: l.brandInk,
+    colorLinkHover: "#7F4200",
+    colorInfo: l.teamThem,
     colorSuccess: l.positive,
-    colorError: l.danger,
-    colorBgLayout: l.background,
-    colorBgContainer: l.row,
-    colorBgElevated: l.input,
+    colorWarning: "#C26A08", // between brandPress and brandInk: antd draws icons and tag text with it
+    colorError: l.negative,
+    // antd mixes these grounds from the colours above, and from colours this dark they come out muddy.
+    colorPrimaryBg: l.brandTint,
+    colorPrimaryBgHover: "#FBDDB8",
+    colorPrimaryBorder: "#F2C48C",
+    colorSuccessBg: "#E8F5ED",
+    colorSuccessBorder: "#A9D5BA",
+    colorInfoBg: "#EAF1FA",
+    colorInfoBorder: "#B4CBE8",
+    colorWarningBg: l.brandTint,
+    colorWarningBorder: "#F2C48C",
+    colorErrorBg: "#FCEDEB",
+    colorErrorBorder: "#EDB7B1",
+    // Tag texts (antd's preset colours) that are too pale on their light grounds.
+    gold7: "#8A5A00",
+    orange7: l.brandInk,
+    volcano7: "#AD2102",
+    green7: "#237804",
+    cyan7: "#006D75",
+    colorBgLayout: l.surface2,
+    colorBgContainer: l.surface,
+    colorBgElevated: l.surface,
     colorBorder: l.border,
-    colorBorderSecondary: l.hairline,
-    colorText: l.textPrimary,
-    colorTextSecondary: l.textSecondary,
-    colorTextTertiary: l.textTertiary,
+    colorBorderSecondary: l.line,
+    colorText: l.ink,
+    colorTextSecondary: l.inkMuted,
+    colorTextTertiary: l.inkMuted,
+    colorTextDescription: l.inkMuted,
+    colorTextPlaceholder: "#7A7067",
   },
   components: {
-    Layout: { bodyBg: l.background, headerBg: l.row, siderBg: l.row },
+    Layout: {
+      bodyBg: l.surface2,
+      headerBg: l.surface,
+      siderBg: l.surface,
+      triggerBg: l.surface,
+      triggerColor: l.inkMuted,
+    },
     Menu: {
       itemBg: "transparent",
-      itemColor: l.textSecondary,
-      itemHoverColor: l.textPrimary,
-      itemSelectedBg: "rgba(242,174,42,0.18)",
-      itemSelectedColor: l.goldLink,
-      itemBorderRadius: 8,
+      itemColor: l.inkMuted,
+      itemHoverColor: l.ink,
+      itemSelectedBg: l.brandTint,
+      itemSelectedColor: l.brandInk,
+      itemBorderRadius: 10,
       itemMarginInline: 10,
       itemHeight: 42,
       activeBarBorderWidth: 0,
     },
-    Button: { fontWeight: 600 },
+    Button: {
+      colorPrimary: brand.orange,
+      colorPrimaryHover: l.brandHover,
+      colorPrimaryActive: l.brandPress,
+      primaryColor: brand.onBrand,
+      primaryShadow: "none",
+      fontWeight: 600,
+    },
+    Switch: { colorPrimary: l.brandInk, colorPrimaryHover: "#8F4A00" },
     Table: {
-      headerBg: l.rowPressed,
-      headerColor: l.textSecondary,
+      headerBg: l.surface2,
+      headerColor: l.inkMuted,
       headerSplitColor: "transparent",
-      rowHoverBg: l.goldTint,
-      borderColor: l.hairline,
+      rowHoverBg: l.surface2,
+      borderColor: l.line,
     },
   },
 };
 
 /** Categorical tints for the stat tiles, from the app's palette, distinct from one another in both modes. */
 export const tints = {
-  orange: app.busy,
-  blue: brand.blue,
-  green: "#3DA64A", // AppColors.online
-  purple: "#9B7BE0", // the app has no purple: kept so five tiles stay apart
+  orange: brand.orangeDeep,
+  gold: "#A8874A", // tableGold, a step darker so the icon shows on white
+  blue: "#5B8BCB", // between the two values of AppColors.teamThem
+  green: "#2F9A5D", // between the two values of AppColors.positive
+  red: "#D9574C", // between the two values of AppColors.negative
 };
 
 /** Header bar background, the same as Layout.headerBg above. */
-export const headerBg = { light: l.row, dark: d.frame };
+export const headerBg = { light: l.surface, dark: d.surface2 };

@@ -234,7 +234,7 @@ export default function TokenPurchasesPage() {
           <Input.Search
             allowClear
             placeholder={t("Player ID (UUID)")}
-            style={{ width: 340 }}
+            style={{ width: "min(340px, calc(100vw - 100px))" }}
             onSearch={(value) => {
               const trimmed = value.trim();
               if (trimmed && !UUID.test(trimmed)) {

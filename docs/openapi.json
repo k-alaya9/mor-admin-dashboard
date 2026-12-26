@@ -299,7 +299,7 @@
         ]
       },
       "delete": {
-        "description": "Erases the profile and picture, frees the phone number and the email, signs out every device. Players only; this cannot be undone.",
+        "description": "Erases the profile and picture, frees the email, signs out every device. Players only; this cannot be undone.",
         "operationId": "AccountController_deleteMe",
         "parameters": [],
         "responses": {
@@ -452,7 +452,7 @@
             "bearer": []
           }
         ],
-        "summary": "A player's public profile (never includes the phone number)",
+        "summary": "A player's public profile (never includes the email)",
         "tags": [
           "users"
         ]
@@ -556,70 +556,6 @@
         "summary": "Client-visible settings required to render game UI",
         "tags": [
           "settings"
-        ]
-      }
-    },
-    "/api/v1/auth/otp/request": {
-      "post": {
-        "operationId": "AuthController_requestOtp",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestOtpDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OtpRequestResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Send a 6-digit login code by SMS",
-        "tags": [
-          "auth"
-        ]
-      }
-    },
-    "/api/v1/auth/otp/verify": {
-      "post": {
-        "operationId": "AuthController_verifyOtp",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VerifyOtpDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OtpLoginResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Verify the code; creates the account on first sign-in",
-        "tags": [
-          "auth"
         ]
       }
     },
@@ -980,7 +916,7 @@
     },
     "/api/v1/me/email/verify": {
       "post": {
-        "description": "Adds my email, or replaces the one I have. `EMAIL_TAKEN` (409) when another account holds it: said only now, after the code proved the address is mine. Answers with my account.",
+        "description": "Replaces my email with this one. `EMAIL_TAKEN` (409) when another account holds it: said only now, after the code proved the address is mine. Answers with my account.",
         "operationId": "IdentifiersController_verifyEmail",
         "parameters": [],
         "requestBody": {
@@ -1019,135 +955,9 @@
         ]
       }
     },
-    "/api/v1/me/phone/request": {
-      "post": {
-        "operationId": "IdentifiersController_requestPhone",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestOtpDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OtpRequestResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Send an SMS code to a phone number I want to sign in with",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/api/v1/me/phone/verify": {
-      "post": {
-        "description": "Adds my phone, or replaces the one I have. `PHONE_TAKEN` (409) when another account holds it: said only now, after the code proved the number is mine. Answers with my account.",
-        "operationId": "IdentifiersController_verifyPhone",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PhoneCodeDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "PHONE_TAKEN"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Make that phone number mine, with the code that was sent to it",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/api/v1/me/email": {
-      "delete": {
-        "description": "Only while I still have a phone: `LAST_LOGIN_IDENTIFIER` (409) otherwise. Nothing to remove is not an error.",
-        "operationId": "IdentifiersController_removeEmail",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "409": {
-            "description": "LAST_LOGIN_IDENTIFIER"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Stop signing in with my email",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/api/v1/me/phone": {
-      "delete": {
-        "description": "Only while I still have an email: `LAST_LOGIN_IDENTIFIER` (409) otherwise. Nothing to remove is not an error.",
-        "operationId": "IdentifiersController_removePhone",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "409": {
-            "description": "LAST_LOGIN_IDENTIFIER"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Stop signing in with my phone",
-        "tags": [
-          "me"
-        ]
-      }
-    },
     "/api/v1/admin/users": {
       "get": {
-        "description": "Includes banned and deleted accounts and admins. Filter by role, status or deleted; `q` searches username, display name, email, phone and id.",
+        "description": "Includes banned and deleted accounts and admins. Filter by role, status or deleted; `q` searches username, display name, email and id.",
         "operationId": "AdminUsersController_listUsers",
         "parameters": [
           {
@@ -1174,7 +984,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Start of a username, display name, email or phone number (international form, +963…), or a whole user id",
+            "description": "Start of a username, display name or email, or a whole user id",
             "schema": {
               "maxLength": 60,
               "type": "string"
@@ -6594,18 +6404,9 @@
               "BANNED"
             ]
           },
-          "phone": {
-            "type": "object",
-            "nullable": true,
-            "example": "+963933123456"
-          },
           "email": {
             "type": "object",
             "nullable": true
-          },
-          "phoneVerified": {
-            "type": "boolean",
-            "description": "The phone was proved with a code (always true for a player who has one; an admin has no phone)"
           },
           "emailVerified": {
             "type": "boolean",
@@ -6653,7 +6454,6 @@
           "id",
           "role",
           "status",
-          "phoneVerified",
           "emailVerified",
           "username",
           "language",
@@ -6886,17 +6686,17 @@
           "value"
         ]
       },
-      "RequestOtpDto": {
+      "RequestEmailOtpDto": {
         "type": "object",
         "properties": {
-          "phone": {
+          "email": {
             "type": "string",
-            "example": "0933 123 456",
-            "description": "Any common way of writing the number; normalized to E.164 on the server"
+            "example": "ali@example.com",
+            "description": "Case and stray spaces do not matter"
           }
         },
         "required": [
-          "phone"
+          "email"
         ]
       },
       "OtpRequestResponseDto": {
@@ -6943,12 +6743,13 @@
           "appVersion"
         ]
       },
-      "VerifyOtpDto": {
+      "VerifyEmailOtpDto": {
         "type": "object",
         "properties": {
-          "phone": {
+          "email": {
             "type": "string",
-            "example": "+963933123456"
+            "example": "ali@example.com",
+            "description": "Case and stray spaces do not matter"
           },
           "code": {
             "type": "string",
@@ -6959,7 +6760,7 @@
           }
         },
         "required": [
-          "phone",
+          "email",
           "code",
           "device"
         ]
@@ -6999,41 +6800,6 @@
           "expiresIn",
           "user",
           "isNewUser"
-        ]
-      },
-      "RequestEmailOtpDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "example": "ali@example.com",
-            "description": "Case and stray spaces do not matter"
-          }
-        },
-        "required": [
-          "email"
-        ]
-      },
-      "VerifyEmailOtpDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "example": "ali@example.com",
-            "description": "Case and stray spaces do not matter"
-          },
-          "code": {
-            "type": "string",
-            "example": "042917"
-          },
-          "device": {
-            "$ref": "#/components/schemas/DeviceDto"
-          }
-        },
-        "required": [
-          "email",
-          "code",
-          "device"
         ]
       },
       "GuestLoginDto": {
@@ -7263,23 +7029,6 @@
           "code"
         ]
       },
-      "PhoneCodeDto": {
-        "type": "object",
-        "properties": {
-          "phone": {
-            "type": "string",
-            "example": "+963933123456"
-          },
-          "code": {
-            "type": "string",
-            "example": "042917"
-          }
-        },
-        "required": [
-          "phone",
-          "code"
-        ]
-      },
       "AdminUserResponseDto": {
         "type": "object",
         "properties": {
@@ -7301,10 +7050,6 @@
               "ACTIVE",
               "BANNED"
             ]
-          },
-          "phone": {
-            "type": "object",
-            "nullable": true
           },
           "email": {
             "type": "object",
@@ -7505,10 +7250,6 @@
               "ACTIVE",
               "BANNED"
             ]
-          },
-          "phone": {
-            "type": "object",
-            "nullable": true
           },
           "email": {
             "type": "object",
@@ -8007,7 +7748,7 @@
           },
           "url": {
             "type": "string",
-            "example": "https://trix.example.com/i/K7M2QX4P"
+            "example": "https://mor.example.com/i/K7M2QX4P"
           },
           "shareText": {
             "description": "A message with the link, for the share sheet",
@@ -8979,13 +8720,13 @@
           },
           "code": {
             "type": "object",
-            "example": "TRX-1234",
+            "example": "MOR-1234",
             "nullable": true,
             "description": "Null in a public room (no code)."
           },
           "link": {
             "type": "object",
-            "example": "https://trix.example.com/r/TRX-1234",
+            "example": "https://mor.example.com/r/MOR-1234",
             "nullable": true,
             "description": "Null in a public room (no code, so no link)."
           },
@@ -9073,7 +8814,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "example": "TRX-1234",
+            "example": "MOR-1234",
             "description": "The room code, as typed or taken from a link (case, spaces and a missing dash do not matter)"
           }
         },
@@ -9215,7 +8956,7 @@
           },
           "code": {
             "type": "object",
-            "example": "TRX-1234",
+            "example": "MOR-1234",
             "nullable": true,
             "description": "Null in a public room (no code)."
           },
@@ -10182,7 +9923,7 @@
           },
           "productId": {
             "type": "string",
-            "example": "trix_monthly",
+            "example": "mor_monthly",
             "description": "The product id of the subscription"
           }
         },

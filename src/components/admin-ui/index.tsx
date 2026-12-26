@@ -133,7 +133,7 @@ export function SeatLine({ seat, showScore = true }: { seat: AdminMatchSeat; sho
           {recordedScore(seat.finalScore)}
         </Text>
       )}
-      {winner && <CrownFilled style={{ color: brand.gold }} />}
+      {winner && <CrownFilled style={{ color: brand.orange }} />}
     </Space>
   );
 }

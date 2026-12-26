@@ -341,7 +341,7 @@ export default function StoreItemsPage() {
           dataSource={items}
           loading={loading}
           pagination={false}
-          scroll={{ x: 1100 }}
+          scroll={{ x: 1300 }}
           locale={{
             emptyText: loadError
               ? t("Could not load store items.")

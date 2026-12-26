@@ -227,7 +227,7 @@ export default function MatchesPage() {
             onSearch={applyUser}
             allowClear
             placeholder={t("Player ID")}
-            style={{ width: 340 }}
+            style={{ width: "min(340px, calc(100vw - 100px))" }}
           />
           <Button
             onClick={() => {

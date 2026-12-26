@@ -85,7 +85,7 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({ sticky = true 
             </span>
             <Avatar
               src={user?.avatarUrl || user?.avatar}
-              style={{ background: token.colorPrimary, color: mode === "light" ? "#FFFFFF" : brand.ink, fontWeight: 700 }}
+              style={{ background: brand.orange, color: brand.onBrand, fontWeight: 700 }}
             >
               {display.charAt(0).toUpperCase()}
             </Avatar>

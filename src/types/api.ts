@@ -33,7 +33,7 @@ export interface paths {
         post?: never;
         /**
          * Delete my account
-         * @description Erases the profile and picture, frees the phone number and the email, signs out every device. Players only; this cannot be undone.
+         * @description Erases the profile and picture, frees the email, signs out every device. Players only; this cannot be undone.
          */
         delete: operations["AccountController_deleteMe"];
         options?: never;
@@ -89,7 +89,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A player's public profile (never includes the phone number) */
+        /** A player's public profile (never includes the email) */
         get: operations["UsersController_getProfile"];
         put?: never;
         post?: never;
@@ -147,40 +147,6 @@ export interface paths {
         get: operations["ClientSettingsController_getClientSettings"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/otp/request": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a 6-digit login code by SMS */
-        post: operations["AuthController_requestOtp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/otp/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify the code; creates the account on first sign-in */
-        post: operations["AuthController_verifyOtp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -408,87 +374,10 @@ export interface paths {
         put?: never;
         /**
          * Make that email mine, with the code that was sent to it
-         * @description Adds my email, or replaces the one I have. `EMAIL_TAKEN` (409) when another account holds it: said only now, after the code proved the address is mine. Answers with my account.
+         * @description Replaces my email with this one. `EMAIL_TAKEN` (409) when another account holds it: said only now, after the code proved the address is mine. Answers with my account.
          */
         post: operations["IdentifiersController_verifyEmail"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/phone/request": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send an SMS code to a phone number I want to sign in with */
-        post: operations["IdentifiersController_requestPhone"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/phone/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Make that phone number mine, with the code that was sent to it
-         * @description Adds my phone, or replaces the one I have. `PHONE_TAKEN` (409) when another account holds it: said only now, after the code proved the number is mine. Answers with my account.
-         */
-        post: operations["IdentifiersController_verifyPhone"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Stop signing in with my email
-         * @description Only while I still have a phone: `LAST_LOGIN_IDENTIFIER` (409) otherwise. Nothing to remove is not an error.
-         */
-        delete: operations["IdentifiersController_removeEmail"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/phone": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Stop signing in with my phone
-         * @description Only while I still have an email: `LAST_LOGIN_IDENTIFIER` (409) otherwise. Nothing to remove is not an error.
-         */
-        delete: operations["IdentifiersController_removePhone"];
         options?: never;
         head?: never;
         patch?: never;
@@ -503,7 +392,7 @@ export interface paths {
         };
         /**
          * List users, newest first
-         * @description Includes banned and deleted accounts and admins. Filter by role, status or deleted; `q` searches username, display name, email, phone and id.
+         * @description Includes banned and deleted accounts and admins. Filter by role, status or deleted; `q` searches username, display name, email and id.
          */
         get: operations["AdminUsersController_listUsers"];
         put?: never;
@@ -2715,11 +2604,7 @@ export interface components {
             role: "PLAYER" | "ADMIN" | "SUPER_ADMIN";
             /** @enum {string} */
             status: "ACTIVE" | "BANNED";
-            /** @example +963933123456 */
-            phone?: Record<string, never> | null;
             email?: Record<string, never> | null;
-            /** @description The phone was proved with a code (always true for a player who has one; an admin has no phone) */
-            phoneVerified: boolean;
             /** @description The email was proved with a code: true for a player who has one, false for an admin (whose email a super admin typed in) */
             emailVerified: boolean;
             username: string;
@@ -2804,12 +2689,12 @@ export interface components {
              */
             value: Record<string, never>;
         };
-        RequestOtpDto: {
+        RequestEmailOtpDto: {
             /**
-             * @description Any common way of writing the number; normalized to E.164 on the server
-             * @example 0933 123 456
+             * @description Case and stray spaces do not matter
+             * @example ali@example.com
              */
-            phone: string;
+            email: string;
         };
         OtpRequestResponseDto: {
             /** @example 300 */
@@ -2828,9 +2713,12 @@ export interface components {
             /** @example 1.4.2 */
             appVersion: string;
         };
-        VerifyOtpDto: {
-            /** @example +963933123456 */
-            phone: string;
+        VerifyEmailOtpDto: {
+            /**
+             * @description Case and stray spaces do not matter
+             * @example ali@example.com
+             */
+            email: string;
             /** @example 042917 */
             code: string;
             device: components["schemas"]["DeviceDto"];
@@ -2850,23 +2738,6 @@ export interface components {
             user: components["schemas"]["UserResponseDto"];
             /** @description True when this sign-in created the account */
             isNewUser: boolean;
-        };
-        RequestEmailOtpDto: {
-            /**
-             * @description Case and stray spaces do not matter
-             * @example ali@example.com
-             */
-            email: string;
-        };
-        VerifyEmailOtpDto: {
-            /**
-             * @description Case and stray spaces do not matter
-             * @example ali@example.com
-             */
-            email: string;
-            /** @example 042917 */
-            code: string;
-            device: components["schemas"]["DeviceDto"];
         };
         GuestLoginDto: {
             device: components["schemas"]["DeviceDto"];
@@ -2946,19 +2817,12 @@ export interface components {
             /** @example 042917 */
             code: string;
         };
-        PhoneCodeDto: {
-            /** @example +963933123456 */
-            phone: string;
-            /** @example 042917 */
-            code: string;
-        };
         AdminUserResponseDto: {
             id: string;
             /** @enum {string} */
             role: "PLAYER" | "ADMIN" | "SUPER_ADMIN" | "GUEST";
             /** @enum {string} */
             status: "ACTIVE" | "BANNED";
-            phone?: Record<string, never> | null;
             email?: Record<string, never> | null;
             username: string;
             displayName?: Record<string, never> | null;
@@ -3009,7 +2873,6 @@ export interface components {
             role: "PLAYER" | "ADMIN" | "SUPER_ADMIN" | "GUEST";
             /** @enum {string} */
             status: "ACTIVE" | "BANNED";
-            phone?: Record<string, never> | null;
             email?: Record<string, never> | null;
             username: string;
             displayName?: Record<string, never> | null;
@@ -3145,7 +3008,7 @@ export interface components {
              * @example K7M2QX4P
              */
             code: string;
-            /** @example https://trix.example.com/i/K7M2QX4P */
+            /** @example https://mor.example.com/i/K7M2QX4P */
             url: string;
             /** @description A message with the link, for the share sheet */
             shareText: components["schemas"]["ShareTextDto"];
@@ -3457,12 +3320,12 @@ export interface components {
             id: string;
             /**
              * @description Null in a public room (no code).
-             * @example TRX-1234
+             * @example MOR-1234
              */
             code: Record<string, never> | null;
             /**
              * @description Null in a public room (no code, so no link).
-             * @example https://trix.example.com/r/TRX-1234
+             * @example https://mor.example.com/r/MOR-1234
              */
             link: Record<string, never> | null;
             /** @enum {string} */
@@ -3495,7 +3358,7 @@ export interface components {
         JoinRoomDto: {
             /**
              * @description The room code, as typed or taken from a link (case, spaces and a missing dash do not matter)
-             * @example TRX-1234
+             * @example MOR-1234
              */
             code: string;
         };
@@ -3546,7 +3409,7 @@ export interface components {
             id: string;
             /**
              * @description Null in a public room (no code).
-             * @example TRX-1234
+             * @example MOR-1234
              */
             code: Record<string, never> | null;
             /** @enum {string} */
@@ -3869,7 +3732,7 @@ export interface components {
             purchaseToken: string;
             /**
              * @description The product id of the subscription
-             * @example trix_monthly
+             * @example mor_monthly
              */
             productId: string;
         };
@@ -5006,52 +4869,6 @@ export interface operations {
             };
         };
     };
-    AuthController_requestOtp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestOtpDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OtpRequestResponseDto"];
-                };
-            };
-        };
-    };
-    AuthController_verifyOtp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VerifyOtpDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OtpLoginResponseDto"];
-                };
-            };
-        };
-    };
     AuthController_requestEmailOtp: {
         parameters: {
             query?: never;
@@ -5334,114 +5151,13 @@ export interface operations {
             };
         };
     };
-    IdentifiersController_requestPhone: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestOtpDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OtpRequestResponseDto"];
-                };
-            };
-        };
-    };
-    IdentifiersController_verifyPhone: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PhoneCodeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponseDto"];
-                };
-            };
-            /** @description PHONE_TAKEN */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    IdentifiersController_removeEmail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description LAST_LOGIN_IDENTIFIER */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    IdentifiersController_removePhone: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description LAST_LOGIN_IDENTIFIER */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     AdminUsersController_listUsers: {
         parameters: {
             query?: {
                 /** @description Opaque cursor from the previous page (`nextCursor`) */
                 cursor?: string;
                 limit?: number;
-                /** @description Start of a username, display name, email or phone number (international form, +963…), or a whole user id */
+                /** @description Start of a username, display name or email, or a whole user id */
                 q?: string;
                 role?: "PLAYER" | "ADMIN" | "SUPER_ADMIN" | "GUEST";
                 status?: "ACTIVE" | "BANNED";

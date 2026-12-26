@@ -1,17 +1,41 @@
+/* The way in, as in the mobile app: the marble table with its corner work, the brand card in front of an ace and a king,
+   and the form on a plain surface. Light and dark follow `html[data-theme]`; the marble is the same in both. */
 .page {
+  --surface: #ffffff;
+  --ink: #1f1a15;
+  --ink-muted: #6b6158;
+  --brand-ink: #a35400;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  background: radial-gradient(ellipse 120% 90% at 30% -10%, #24404a 0%, #16262c 55%, #0f1b20 100%);
-  color: #f3e6cc;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:global(html[data-theme="dark"]) .page {
+  --surface: #17130f;
+  --ink: #f5efe8;
+  --ink-muted: #b3a89c;
+  --brand-ink: #f4911c;
 }
 
 .formSide {
   position: relative;
+  z-index: 1; /* its buttons lie on the table on a phone */
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 24px;
+  padding: 72px 24px 48px;
+}
+
+.tools {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  display: flex;
+  gap: 4px;
 }
 
 .formBox {
@@ -19,174 +43,191 @@
   max-width: 380px;
 }
 
-.mobileBrand {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 28px;
+.eyebrow {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand-ink);
 }
 
 .heading {
   margin: 0 0 6px;
-  font-size: 30px;
+  font-family: var(--font-baloo), var(--font-plex-arabic), system-ui, sans-serif;
+  font-size: 34px;
   font-weight: 700;
-  color: #f3e6cc;
   line-height: 1.2;
 }
 
 .sub {
-  margin: 0 0 30px;
-  font-size: 14px;
-  color: #cdb99a;
-}
-
-.formBox :global(.ant-form-item-label > label) {
-  color: #cdb99a;
-  font-size: 13px;
+  margin: 0 0 28px;
+  font-size: 15px;
+  color: var(--ink-muted);
 }
 
 .formBox :global(.ant-input-affix-wrapper) {
-  height: 50px;
+  height: 52px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.28);
-  border-color: rgba(255, 255, 255, 0.1);
 }
 
-.formBox :global(.ant-input-affix-wrapper input) {
-  background: transparent;
+.prefix {
+  color: var(--ink-muted);
 }
 
 .submit {
-  height: 50px !important;
+  height: 52px !important;
+  margin-top: 4px;
   border-radius: 14px !important;
-  border: 0 !important;
   font-weight: 700 !important;
-  font-size: 15px !important;
-  color: #3e2419 !important;
-  background: linear-gradient(180deg, #ffd36e 0%, #f2ae2a 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(242, 174, 42, 0.28) !important;
-}
-
-.submit:hover {
-  filter: brightness(1.06);
+  font-size: 16px !important;
 }
 
 .foot {
-  margin-top: 28px;
-  font-size: 12px;
-  color: #b8a383;
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--ink-muted);
 }
 
-/* Brand panel (right) */
-.felt {
+/* The table */
+.table {
   position: relative;
   width: 46%;
-  max-width: 640px;
+  max-width: 720px;
   flex-shrink: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 38%, #1bb0c0 0%, #159dab 60%, #0e7c88 100%);
-  box-shadow: inset 1px 0 0 rgba(242, 174, 42, 0.3);
+  background: radial-gradient(circle at 50% 45%, #dedede 0%, #d3d3d3 45%, #c4c4c4 100%);
 }
 
-.felt::before {
-  content: "";
+.corner {
   position: absolute;
-  inset: 22px;
-  border: 1px solid rgba(255, 248, 231, 0.22);
-  border-radius: 28px;
+  width: 150px;
+  height: auto;
   pointer-events: none;
 }
 
+.topLeft { top: 8px; left: 8px; }
+.topRight { top: 8px; right: 8px; transform: scaleX(-1); }
+.bottomLeft { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.bottomRight { bottom: 8px; right: 8px; transform: scale(-1); }
+
+/* Fanned left to right in every language, as a hand of cards. Every size below is a share of the card's width. */
 .fan {
+  --w: 230px;
   position: relative;
-  width: 300px;
-  height: 190px;
-  margin-bottom: 6px;
+  direction: ltr;
+  width: var(--w);
+  height: calc(var(--w) / 0.7);
 }
 
 .card {
   position: absolute;
-  width: 96px;
-  height: 138px;
-  border-radius: 12px;
-  background: #fbf7ee;
-  border: 1px solid #e2d8c3;
   box-sizing: border-box;
-  color: #1c1c1c;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
-  transform-origin: 50% 120%;
-  transition: transform 0.35s ease;
+  border-radius: calc(var(--w) * 0.075);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 18px rgba(0, 0, 0, 0.15);
+  animation: deal 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 
-.red {
-  color: #c2332c;
+.side {
+  top: 8%;
+  left: 12%;
+  width: 76%;
+  height: 76%;
+  background: #ffffff;
+  border: 1px solid #e6ddd2;
+  color: #1a1a1a;
+  font-family: var(--font-baloo), sans-serif;
 }
 
-.rank {
+.red { color: #c62828; }
+
+.ace { transform: translateX(-47%) rotate(-15deg); }
+.king { transform: translateX(47%) rotate(14deg); animation-delay: 0.08s; }
+
+.index {
   position: absolute;
-  top: 7px;
-  left: 9px;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
+  top: 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: calc(var(--w) * 0.17);
+  font-weight: 800;
+  line-height: 0.95;
 }
 
-.rankBottom {
-  top: auto;
-  left: auto;
-  bottom: 7px;
-  right: 9px;
-  transform: rotate(180deg);
-}
+.ace .index { left: 7%; }
+.king .index { right: 7%; }
 
-.suit {
-  position: absolute;
+.front {
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 50px;
+  padding: 12%;
+  background: #f4911c;
+  color: #ffffff;
+  text-align: center;
+  animation-delay: 0.18s;
 }
 
-.c1 { left: 28px; top: 34px; transform: rotate(-22deg); }
-.c2 { left: 80px; top: 12px; transform: rotate(-8deg); }
-.c3 { left: 128px; top: 12px; transform: rotate(8deg); }
-.c4 { left: 176px; top: 34px; transform: rotate(22deg); }
-
-.felt:hover .c1 { transform: rotate(-27deg) translateY(-4px); }
-.felt:hover .c4 { transform: rotate(27deg) translateY(-4px); }
+.front::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--w) * 0.045);
+  border: 1.2px solid rgba(255, 255, 255, 0.55);
+  border-radius: calc(var(--w) * 0.05);
+}
 
 .wordmark {
-  font-size: 88px;
-  line-height: 1;
-  color: #ffd36e;
-  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-baloo), var(--font-plex-arabic), sans-serif;
+  font-size: calc(var(--w) * 0.27);
+  font-weight: 800;
+  line-height: 1.15;
 }
 
-.admin {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 6px;
-  color: #fff8e7;
-  opacity: 0.9;
+.panel {
+  margin-top: 6px;
+  font-size: calc(var(--w) * 0.068);
+  font-weight: 700;
+  line-height: 1.4;
+  color: #2a1a0a;
 }
 
-.tagline {
-  margin-top: 10px;
-  font-size: 14px;
-  color: #fff8e7;
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotate(20deg);
+  }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
+
+/* A phone: the table is a band above the form. */
 @media (max-width: 900px) {
-  .felt {
-    display: none;
+  .page {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
   }
-  .mobileBrand {
-    display: flex;
+  .formSide {
+    flex: none;
+    padding: 28px 20px 32px;
   }
+  /* On the marble, so the buttons keep dark ink in both themes. */
+  .tools {
+    top: auto;
+    bottom: calc(100% + 8px);
+    inset-inline-end: 12px;
+  }
+  .tools :global(.ant-btn) { color: #23201c !important; }
+  .table {
+    width: 100%;
+    max-width: none;
+    height: 250px;
+  }
+  .corner { width: 84px; }
+  .fan { --w: 136px; }
 }

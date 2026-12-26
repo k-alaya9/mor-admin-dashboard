@@ -22,8 +22,8 @@ export type PreviewInput = {
 
 type Size = "large" | "small";
 
-const FELT_FALLBACK = "#0F3A2B";
-const RIM_FALLBACK = "#D4A94E";
+const FELT_FALLBACK = "#D3D3D3";
+const RIM_FALLBACK = "#C2A56E";
 
 function colour(value: unknown, fallback: string): string {
   return typeof value === "string" && COLOUR_PATTERN.test(value) ? value : fallback;
@@ -77,12 +77,12 @@ function CardBackPreview({ asset, size }: { asset: PreviewAsset | null; size: Si
     width,
     aspectRatio: "0.7",
     borderRadius: 8,
-    border: "2px solid #D4A94E",
+    border: "2px solid #FFFFFF",
     boxShadow: "0 6px 18px rgba(0, 0, 0, 0.3)",
-    backgroundColor: "#15301F",
+    backgroundColor: "#F4911C",
     backgroundImage: asset
       ? `url("${asset.url}")`
-      : "repeating-linear-gradient(45deg, #1F3A30 0 8px, #0F2019 8px 16px)",
+      : "repeating-linear-gradient(45deg, #F4911C 0 8px, #D97A0C 8px 16px)",
     backgroundSize: "cover",
     backgroundPosition: "center",
     flexShrink: 0,
@@ -117,13 +117,13 @@ function CardFacePreview({ asset, size }: { asset: PreviewAsset | null; size: Si
             height,
             borderRadius: 6,
             border: "1px solid rgba(0, 0, 0, 0.18)",
-            background: "#F7F4EC",
+            background: "#FFFFFF",
             boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
             overflow: "hidden",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "#1A1405",
+            color: "#1A1A1A",
             fontWeight: 700,
             fontSize: size === "large" ? 14 : 9,
             ...(sheet
@@ -195,8 +195,8 @@ function NameColorPreview({ data, size }: { data: Record<string, unknown>; size:
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: size === "large" ? 10 : 2, alignItems: "center" }}>
       {shimmer && <ShimmerStyle />}
-      {name("#FFF8E7")}
-      {size === "large" && name("#1D3139")}
+      {name("#FFFFFF")}
+      {size === "large" && name("#221C16")}
     </div>
   );
 }

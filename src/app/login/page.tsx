@@ -1,29 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
+import Image from "next/image";
 import { useLogin } from "@refinedev/core";
 import { Alert, Button, Form, Input } from "antd";
-import { LockOutlined, MailOutlined } from "@ant-design/icons";
-import { Libre_Baskerville, Reem_Kufi } from "next/font/google";
+import { LockOutlined, MailOutlined, MoonOutlined, SunOutlined } from "@ant-design/icons";
 import { BrandMark } from "@components/brand";
 import { useT } from "@i18n";
+import { ColorModeContext } from "@contexts/color-mode";
 import { useLocale } from "@contexts/locale";
+import tableCorner from "./table-corner.webp";
 import styles from "./login.module.css";
 
-const kufi = Reem_Kufi({ subsets: ["arabic"], weight: ["700"], display: "swap" });
-const serif = Libre_Baskerville({ subsets: ["latin"], weight: ["700"], display: "swap" });
-
-const CARDS = [
-  { rank: "A", suit: "♠︎", red: false, cls: styles.c1 },
-  { rank: "K", suit: "♥︎", red: true, cls: styles.c2 },
-  { rank: "Q", suit: "♣︎", red: false, cls: styles.c3 },
-  { rank: "J", suit: "♦︎", red: true, cls: styles.c4 },
-];
+const CORNERS = [styles.topLeft, styles.topRight, styles.bottomLeft, styles.bottomRight];
 
 export default function LoginPage() {
   const { mutate: login, isPending } = useLogin();
   const t = useT();
   const { locale, setLocale } = useLocale();
+  const { mode, setMode } = useContext(ColorModeContext);
   const [error, setError] = useState("");
 
   const onFinish = (values: { email: string; password: string }) => {
@@ -44,22 +39,27 @@ export default function LoginPage() {
 
   return (
     <div className={styles.page}>
-      {/* Form (left) */}
+      {/* Form */}
       <section className={styles.formSide}>
-        <Button
-          type="text"
-          onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
-          aria-label={locale === "ar" ? t("Switch to English") : t("Switch to Arabic")}
-          style={{ position: "absolute", top: 20, insetInlineEnd: 20, color: "#F3E6CC", fontWeight: 700 }}
-        >
-          {locale === "ar" ? "EN" : "ع"}
-        </Button>
+        <div className={styles.tools}>
+          <Button
+            type="text"
+            onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
+            aria-label={locale === "ar" ? t("Switch to English") : t("Switch to Arabic")}
+            style={{ fontWeight: 700 }}
+          >
+            {locale === "ar" ? "EN" : "ع"}
+          </Button>
+          <Button
+            type="text"
+            shape="circle"
+            aria-label={t("Toggle colour mode")}
+            icon={mode === "light" ? <MoonOutlined /> : <SunOutlined />}
+            onClick={() => setMode(mode === "light" ? "dark" : "light")}
+          />
+        </div>
         <div className={styles.formBox}>
-          <div className={styles.mobileBrand}>
-            <BrandMark size={40} />
-            <span style={{ fontWeight: 700, fontSize: 18 }}>{t("Mor Admin")}</span>
-          </div>
-
+          <p className={styles.eyebrow}>{t("Mor Admin")}</p>
           <h1 className={styles.heading}>{t("Welcome back")}</h1>
           <p className={styles.sub}>{t("Sign in to manage players, matches and tournaments.")}</p>
 
@@ -74,7 +74,7 @@ export default function LoginPage() {
             >
               <Input
                 size="large"
-                prefix={<MailOutlined style={{ color: "#B8A383" }} />}
+                prefix={<MailOutlined className={styles.prefix} />}
                 placeholder="admin@example.com"
                 autoComplete="username"
               />
@@ -87,7 +87,7 @@ export default function LoginPage() {
             >
               <Input.Password
                 size="large"
-                prefix={<LockOutlined style={{ color: "#B8A383" }} />}
+                prefix={<LockOutlined className={styles.prefix} />}
                 placeholder={t("Password")}
                 autoComplete="current-password"
               />
@@ -95,7 +95,7 @@ export default function LoginPage() {
 
             {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
 
-            <Button htmlType="submit" size="large" block loading={isPending} className={styles.submit}>
+            <Button type="primary" htmlType="submit" size="large" block loading={isPending} className={styles.submit}>
               {t("Sign In")}
             </Button>
           </Form>
@@ -104,22 +104,32 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* Brand panel (right) */}
-      <section className={styles.felt} aria-hidden="true">
+      {/* The app's table: the brand card in front of an ace and a king */}
+      <section className={styles.table} aria-hidden="true">
+        {CORNERS.map((corner) => (
+          <Image key={corner} src={tableCorner} alt="" unoptimized priority className={`${styles.corner} ${corner}`} />
+        ))}
         <div className={styles.fan}>
-          {CARDS.map((c) => (
-            <div key={c.rank} className={`${styles.card} ${c.red ? styles.red : ""} ${c.cls}`}>
-              <span className={`${styles.rank} ${serif.className}`}>{c.rank}</span>
-              <span className={styles.suit}>{c.suit}</span>
-              <span className={`${styles.rank} ${styles.rankBottom} ${serif.className}`}>{c.rank}</span>
-            </div>
-          ))}
+          <div className={`${styles.card} ${styles.side} ${styles.ace}`}>
+            <span className={styles.index}>
+              <span>A</span>
+              <span>{"\u2660\uFE0E"}</span>
+            </span>
+          </div>
+          <div className={`${styles.card} ${styles.side} ${styles.king} ${styles.red}`}>
+            <span className={styles.index}>
+              <span>K</span>
+              <span>{"\u2665\uFE0E"}</span>
+            </span>
+          </div>
+          <div className={`${styles.card} ${styles.front}`}>
+            <BrandMark disc={false} size="42%" />
+            <span className={styles.wordmark}>{t("Mor")}</span>
+            <span className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}>
+              {t("Daily tournaments · Ranking · Play with friends")}
+            </span>
+          </div>
         </div>
-        <span className={`${styles.wordmark} ${kufi.className}`}>مور</span>
-        <span className={styles.admin} style={locale === "ar" ? { letterSpacing: 0 } : undefined}>
-          {t("ADMIN PANEL")}
-        </span>
-        <span className={styles.tagline}>{t("Daily tournaments · Ranking · Play with friends")}</span>
       </section>
     </div>
   );
